@@ -97,6 +97,8 @@ export const WORDS = {
   lastTurn: 'Level 5. Lower it this turn or the game ends.',
   unknown: 'Unknown',
   noChange: 'No change',
+  bankDown: 'Lower', // profit rose, but not by a whole level yet
+  bankUp: 'Higher',
   pressure: 'A stronger AI raises the stakes.',
   step: (n) => `Step ${n} of 3`,
   // WHY each number moves. Working text, shown under every effect row. Rewrite in your own words.

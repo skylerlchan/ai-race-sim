@@ -71,7 +71,9 @@ function effects(fx, state, why = {}, ev = '') {
       const lb = levelOf(to);
       bar = `${segs(state[k], to)}<b>${la === lb ? esc(W.noChange) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
     } else if (state && k === 'income') {
-      bar = `${segs(bankLevel(state), bankLevel(after(state, { income: v })))}${bar}`;
+      const la = bankLevel(state);
+      const lb = bankLevel(after(state, { income: v }));
+      bar = `${segs(la, lb)}<b>${la === lb ? esc(v > 0 ? W.bankDown : W.bankUp) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -229,7 +231,8 @@ const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, ha
 function dilemma() {
   const d = DILEMMAS[g.dilemma];
   const w = W.dilemmas[g.dilemma];
-  const SIG = 'M6 34C16 6 26 6 30 30S44 46 52 22 66 4 74 30 92 42 100 20 118 10 126 32 146 40 156 24 182 18 214 28';
+  // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
+  const SIG = 'M8 36C14 10 30 2 28 14C26 26 14 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o], `${g.dilemma}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
@@ -424,7 +427,7 @@ function renderPlay() {
     const path = line.querySelector('path');
     const pen = line.querySelector('.pen');
     const len = path.getTotalLength();
-    const SIGN_MS = 1500; // a full signature, held
+    let heldFor = 0; // ms the pen has been held: the longer you hold, the faster it writes
     let p = 0;
     let busy = false;
     let held = false;
@@ -462,8 +465,9 @@ function renderPlay() {
     // One frame: the pen moves forward while held, and slides back when released.
     const frame = (now) => {
       const dt = Math.min(50, now - last); last = now;
-      const ease = 0.55 + 0.9 * Math.sin(Math.PI * Math.min(1, p + 0.08)); // slow start, quick middle, careful finish
-      const next = held ? p + (dt / SIGN_MS) * ease : p - dt / 260;
+      if (held) heldFor += dt;
+      const rate = (0.25 + 1.1 * (heldFor / 1000)) / 1000; // starts slow, then speeds up: about 1.1 s for the whole name
+      const next = held ? p + dt * rate : p - dt / 260;
       const at = draw(next);
       if (held && lastAt) {
         const speed = Math.hypot(at.x - lastAt.x, at.y - lastAt.y) / Math.max(1, dt); // path units per ms
@@ -479,7 +483,7 @@ function renderPlay() {
       if (busy || e.target.closest('a')) return;
       e.preventDefault();
       order.setPointerCapture?.(e.pointerId);
-      held = true;
+      held = true; heldFor = 0;
       order.classList.add('holding');
       sound.sfx.penDown();
       cancelAnimationFrame(raf);
@@ -497,7 +501,7 @@ function renderPlay() {
     order.addEventListener('pointercancel', release);
     order.addEventListener('lostpointercapture', release);
     // Keys 1 and 2 hold the pen until the signature is done.
-    const auto = () => { if (busy) return; held = true; order.classList.add('holding'); sound.sfx.penDown(); last = performance.now(); raf = requestAnimationFrame(frame); };
+    const auto = () => { if (busy) return; held = true; heldFor = 0; order.classList.add('holding'); sound.sfx.penDown(); last = performance.now(); raf = requestAnimationFrame(frame); };
     (signOrder ??= {})[opt] = auto;
     draw(0);
   });

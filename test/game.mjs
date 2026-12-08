@@ -14,7 +14,10 @@ const pickTech = {
   careful: (s) => ready(s, REDUCES(worst(s))), // only ever lowers its worst risk
   smart: (s) => (level(s, worst(s)) >= 4 ? ready(s, REDUCES(worst(s))) : ready(s, CAP) ?? ready(s, ALL)),
 };
-const pickOption = { racer: () => 'a', careful: () => 'b', smart: (s) => (level(s, worst(s)) >= 3 ? 'b' : 'a') };
+// The racing choice is the one that pays more each year. The cautious choice is the other one.
+const paying = (s) => ((DILEMMAS[s.dilemma].a.income || 0) >= (DILEMMAS[s.dilemma].b.income || 0) ? 'a' : 'b');
+const costly = (s) => (paying(s) === 'a' ? 'b' : 'a');
+const pickOption = { racer: paying, careful: costly, smart: (s) => (level(s, worst(s)) >= 3 ? costly(s) : paying(s)) };
 
 function play(strategy, seed) {
   let s = newGame(seed);

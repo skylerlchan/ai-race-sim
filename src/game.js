@@ -37,7 +37,7 @@ export const TECHS = {
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1, income: -1 } },
   g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1, income: -1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1, income: -1 } },
-  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { compute: 3, tension: 1 } },
+  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { income: 1, tension: 1 } },
   g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -2 } },
 };
 
@@ -63,15 +63,15 @@ const DILEMMA_IDS = Object.keys(DILEMMAS);
 // Crises arrive in this order, on turns the player cannot predict. It tests one thing the player did or did not do.
 // needs: { tech } or { stat, max } where max is the highest level allowed.
 export const CRISES = [
-  { id: 'hearings', year: 2027, art: 'treaty', needs: { tech: 'p1' }, pass: { compute: 2 }, fail: { unrest: 1 } },
-  { id: 'ballot', year: 2028, art: 'held', needs: { stat: 'unrest', max: 2 }, pass: { compute: 4 }, fail: { unrest: 1 } },
-  { id: 'theft', year: 2029, art: 'engineer', needs: { tech: 's2b' }, pass: { compute: 2 }, fail: { risk: 1, tension: 1 } },
+  { id: 'hearings', year: 2027, art: 'treaty', needs: { tech: 'p1' }, pass: { income: 1 }, fail: { unrest: 1 } },
+  { id: 'ballot', year: 2028, art: 'held', needs: { stat: 'unrest', max: 2 }, pass: { income: 1 }, fail: { unrest: 1 } },
+  { id: 'theft', year: 2029, art: 'engineer', needs: { tech: 's2b' }, pass: { income: 1 }, fail: { risk: 1, tension: 1 } },
   { id: 'covert', year: 2029, art: 'treaty', needs: { tech: 'g1' }, pass: { tension: -1 }, fail: { risk: 1, tension: 1 } },
   { id: 'safetycase', year: 2031, art: 'test', needs: { tech: 's2a' }, pass: { risk: -1 }, fail: { risk: 1, unrest: 1 } },
-  { id: 'dividend', year: 2033, art: 'held', needs: { tech: 'p3b' }, pass: { compute: 3 }, fail: { unrest: 2 } },
+  { id: 'dividend', year: 2033, art: 'held', needs: { tech: 'p3b' }, pass: { income: 1 }, fail: { unrest: 2 } },
   { id: 'dissolve', year: 2034, art: 'treaty', needs: { tech: 'g4' }, pass: { tension: -1 }, fail: { tension: 2 } },
-  { id: 'pause', year: 2035, art: 'contract', needs: { stat: 'risk', max: 3 }, pass: { unrest: -1 }, fail: { compute: -4, tension: 1 } },
-  { id: 'work', year: 2036, art: 'engineer', needs: { tech: 'p2b' }, pass: { compute: 3 }, fail: { unrest: 1 } },
+  { id: 'pause', year: 2035, art: 'contract', needs: { stat: 'risk', max: 3 }, pass: { unrest: -1 }, fail: { income: -1, tension: 1 } },
+  { id: 'work', year: 2036, art: 'engineer', needs: { tech: 'p2b' }, pass: { income: 1 }, fail: { unrest: 1 } },
   { id: 'trust', year: 2039, art: 'loop', needs: { tech: 's3a' }, pass: { risk: -1 }, fail: { risk: 2 } },
 ];
 // Investors pay out when AI XP crosses these marks.
@@ -208,7 +208,7 @@ export function endTurn(state) {
 
   if (rng(s) < INCIDENT[level(s, 'risk')]) {
     s.accidents++;
-    apply(s, { unrest: 1, compute: -2 });
+    apply(s, { unrest: 1, income: -1 });
     events.push({ type: 'accident' });
     s.log.push({ t: s.turn, k: 'accident' });
   }
