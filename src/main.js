@@ -128,7 +128,7 @@ function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
     else { la = levelOf(state[k]); lb = end ? levelOf(end[k]) : levelOf(after(state, { [k]: v })[k]); }
     const past = blown ? blown === k : (k === 'income' ? v < 0 && state.income + v < 1 : state[k] + v > 5);
     const bar = past ? `${segs(5, 5, 5, 'breach')}<b class="d bad">${esc(W.past5)}</b>`
-      : `${segs(la, lb)}<b class="d ${lb > la ? 'bad' : lb < la ? 'good' : 'none'}">${esc(W.lv)} ${la === lb ? la : `${la}→${lb}`}</b>`;
+      : segs(la, lb); // the bar shows the change, so no level number
     const e = ev && fx[k] && EVIDENCE[`${ev}.${k}`];
     const src = e || (ev && fx[k] && EVIDENCE[RELATED[`${ev}.${k}`]]);
     const text = [fx[k] ? (e?.reason ?? why[k]) : null, ywhy[k]].filter(Boolean).join(' ');
