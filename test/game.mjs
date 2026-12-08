@@ -101,5 +101,16 @@ if ((results.random?.aligned || 0) > 6) { console.log('random play should almost
   const arts = TIMELINE.map((id) => DILEMMAS[id].art);
   if (new Set(arts).size !== arts.length) { console.log('two scenarios share a picture:', arts); bad = true; }
 }
+// Every indicator a yearly scenario moves has a news or research link, and so do the year's rival breakthrough and incident.
+{
+  const { EVIDENCE } = await import('../src/evidence.js');
+  const { RELATED, YEAR_SOURCES } = await import('../src/related.js');
+  const { TIMELINE } = await import('../src/game.js');
+  for (const id of TIMELINE) for (const o of ['a', 'b']) for (const k of [...METERS, 'income']) {
+    if (!DILEMMAS[id][o][k]) continue;
+    if (!EVIDENCE[`${id}.${o}.${k}`] && !EVIDENCE[RELATED[`${id}.${o}.${k}`]]) { console.log('no source for', `${id}.${o}.${k}`); bad = true; }
+  }
+  for (const v of Object.values(YEAR_SOURCES)) if (!EVIDENCE[v]) { console.log('no year source', v); bad = true; }
+}
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

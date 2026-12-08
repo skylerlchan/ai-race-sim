@@ -1,6 +1,6 @@
 import { SOURCES } from './sources.js';
 import { EVIDENCE } from './evidence.js';
-import { RELATED } from './related.js';
+import { RELATED, YEAR_SOURCES } from './related.js';
 import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, revenue, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
@@ -115,10 +115,10 @@ function effects(fx, state, why = {}, ev = '') {
 // and under it the reason with the source named as a link. A row that goes past 5 shows a flashing full bar.
 const ROW_ORDER = [...METERS, 'income'];
 function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
-  const yfx = {}; const ywhy = {};
+  const yfx = {}; const ywhy = {}; const ysrc = {};
   for (const e of res?.events ?? []) {
-    if (e.type === 'rival') { yfx.peer = (yfx.peer || 0) + 1; ywhy.peer = W.yearRival; }
-    if (e.type === 'accident') { yfx.unrest = (yfx.unrest || 0) + 1; yfx.income = (yfx.income || 0) - 1; ywhy.unrest = ywhy.income = W.yearIncident; }
+    if (e.type === 'rival') { yfx.peer = (yfx.peer || 0) + 1; ywhy.peer = W.yearRival; ysrc.peer = EVIDENCE[YEAR_SOURCES.rival]; }
+    if (e.type === 'accident') { yfx.unrest = (yfx.unrest || 0) + 1; yfx.income = (yfx.income || 0) - 1; ywhy.unrest = ywhy.income = W.yearIncident; ysrc.unrest = ysrc.income = EVIDENCE[YEAR_SOURCES.incident]; }
   }
   const end = res && !blown ? res.state : null;
   return ROW_ORDER.filter((k) => fx[k] || yfx[k]).map((k) => {
@@ -127,13 +127,14 @@ function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
     if (k === 'income') { la = bankLevel(state); lb = end ? bankLevel(end) : bankLevel(after(state, { income: v })); }
     else { la = levelOf(state[k]); lb = end ? levelOf(end[k]) : levelOf(after(state, { [k]: v })[k]); }
     const past = blown ? blown === k : (k === 'income' ? v < 0 && state.income + v < 1 : state[k] + v > 5);
+    if (!past && la === lb) return ''; // nothing changes on this row, so it is not shown
     const bar = past ? `${segs(5, 5, 5, 'breach')}<b class="d bad">${esc(W.past5)}</b>`
       : segs(la, lb); // the bar shows the change, so no level number
     const e = ev && fx[k] && EVIDENCE[`${ev}.${k}`];
     const src = e || (ev && fx[k] && EVIDENCE[RELATED[`${ev}.${k}`]]);
     const text = [fx[k] ? (e?.reason ?? why[k]) : null, ywhy[k]].filter(Boolean).join(' ');
-    const link = src ? ` <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.source)} ↗</a>` : '';
-    return `<span class="orow">${icon(k, 15)}<em>${esc(W.stats[k])}</em><span class="obar">${bar}</span>${text || src ? `<small class="oreason">${esc(text)}${link}</small>` : ''}</span>`;
+    const link = [src, ysrc[k]].filter(Boolean).filter((x, i, all) => all.indexOf(x) === i).map((x) => ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)} ↗</a>`).join('');
+    return `<span class="orow">${icon(k, 15)}<em>${esc(W.stats[k])}</em><span class="obar">${bar}</span>${text || link ? `<small class="oreason">${esc(text)}${link}</small>` : ''}</span>`;
   }).join('');
 }
 

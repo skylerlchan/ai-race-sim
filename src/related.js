@@ -16,4 +16,13 @@ export const RELATED = {
   'contract.b.income': 'contract.a.income',
   'chips.a.income': 'chips.a.tension', 'chips.a.peer': 'chips.a.risk', 'chips.b.income': 'chips.a.tension', 'chips.b.peer': 'chips.b.risk',
   'hotline.a.income': 'hotline.b.tension', 'hotline.b.income': 'hotline.b.tension',
+  // The seven yearly scenarios: every row that moves an indicator shows a link (added 2026-12-09, topic pairings).
+  'test.b.risk': 'lied.b.risk', 'successor.b.risk': 'successor.a.risk',
+  'theft.a.risk': 'theft.fail.risk', 'theft.a.tension': 'theft.fail.tension', 'theft.a.income': 'board.a.income',
+  'theft.b.risk': 'theft.fail.risk', 'theft.b.tension': 's2b.tension', 'theft.b.income': 'theft.pass.income', 'theft.b.peer': 's2b.tension',
+  'work.a.unrest': 'work.fail.unrest', 'work.a.income': 'jobs.a.income', 'work.b.unrest': 'work.pass.income', 'work.b.income': 'jobs.b.income',
+  'trust.a.risk': 'trust.fail.risk', 'trust.a.income': 'c4.income', 'trust.a.peer': 'c4.income', 'trust.b.risk': 'trust.pass.risk', 'trust.b.peer': WAIT,
 };
+
+// What the year brings after a scenario is signed: the source shown on those rows.
+export const YEAR_SOURCES = { rival: 'chips.a.risk', incident: 'trust.fail.risk' };
