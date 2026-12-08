@@ -45,11 +45,11 @@ export const TECHS = {
 
 // Each scenario: the scene art, the meter it is about, and two options.
 export const DILEMMAS = {
-  test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
-  successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2, peer: -1 }, b: { income: -1, peer: 1 } },
-  lied: { art: 'test', tag: 'risk', a: { income: -1, risk: 1 }, b: { income: -2, risk: -1, peer: 1 } },
+  test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { risk: -1, income: -1, peer: 1 } },
+  successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2, peer: -1 }, b: { risk: -1, income: -1, peer: 1 } },
+  lied: { art: 'test', tag: 'risk', a: { peer: -1, income: -1, risk: 1 }, b: { income: -2, risk: -1, peer: 1 } },
   engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, peer: 1 } },
-  board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
+  board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { risk: -1, income: -1, peer: 1 } },
   jobs: { art: 'engineer', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1, unrest: -1 } },
   fakes: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1, unrest: -1 } },
   weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1, income: -1, peer: 1 }, b: { income: 1, unrest: 1 } },

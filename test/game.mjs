@@ -61,9 +61,10 @@ for (const [id, t] of Object.entries(TECHS)) {
   if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('needs a gain and a cost:', id); bad = true; }
   if (!((t.fx[OWN[t.branch]] || 0) < 0)) { console.log(`must lower ${OWN[t.branch]}:`, id); bad = true; }
 }
-for (const c of CRISES) for (const o of ['a', 'b']) {
+// Every scenario and crisis option has a gain and a cost too.
+for (const [id, c] of [...Object.entries(DILEMMAS), ...CRISES.map((c) => [c.id, c])]) for (const o of ['a', 'b']) {
   const fx = Object.entries(c[o] || {}).filter(([, v]) => v);
-  if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('crisis option needs a gain and a cost:', c.id, o); bad = true; }
+  if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('option needs a gain and a cost:', id, o); bad = true; }
 }
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
 if (Object.values(results).length && (results.careful.aligned || results.racer.aligned)) { console.log('pure caution and pure racing must both fail'); bad = true; }
