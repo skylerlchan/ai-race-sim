@@ -246,6 +246,8 @@ body { background: var(--bg); color: var(--txt); }
 .link { stroke: #223046; stroke-width: 3; stroke-linecap: round; }
 .link.on { stroke: var(--b); stroke-width: 4; filter: drop-shadow(0 0 5px var(--b)); }
 .blabel { fill: var(--b); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.btag rect { fill: #0a0f17; stroke: var(--b); stroke-width: 1.2; stroke-opacity: 0.55; }
+.btag { pointer-events: none; }
 
 .node { outline: none; color: var(--b); }
 .node .disc { fill: #0c1119; stroke: var(--b); stroke-width: 2.5; stroke-linejoin: round; transition: fill 0.2s; }

@@ -177,10 +177,11 @@ function board() {
       ${want === id && !g.owned[id] ? `<g class="wanted" transform="translate(0 -40)">${iconG('accident', 0.6)}</g>` : ''}
     </g>`);
   }
-  const OFF = { cap: [-84, 5], safety: [-8, -42], people: [8, -42], geo: [-72, 6] };
-  const labels = Object.entries(OFF).map(([b, [dx, dy]]) => {
-    const [x, y] = xy({ cap: 'c1', safety: 's1', people: 'p1', geo: 'g1' }[b]);
-    return `<text class="blabel ${b}" x="${(x + dx).toFixed(0)}" y="${(y + dy).toFixed(0)}">${esc(W.branches[b])}</text>`;
+  // Each branch name sits in open space past the tip of its branch, so no hexagon or price covers it.
+  const TAG = { cap: [-67, -372], safety: [-288, 52], people: [288, 38], geo: [0, 306] };
+  const labels = Object.entries(TAG).map(([b, [x, y]]) => {
+    const w = W.branches[b].length * 10.4 + 26;
+    return `<g class="btag ${b}" transform="translate(${x} ${y})"><rect x="${(-w / 2).toFixed(0)}" y="-13" width="${w.toFixed(0)}" height="26" rx="13"/><text class="blabel" y="4.5" text-anchor="middle">${esc(W.branches[b])}</text></g>`;
   }).join('');
   return `<svg class="board" viewBox="-400 -418 800 772" role="group" aria-label="${esc(W.title)}">
     <circle class="halo" r="58"/>
