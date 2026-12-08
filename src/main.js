@@ -544,7 +544,7 @@ function ending() {
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     ${card()}
-    <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
+    <p class="lead">${text(e.body)}</p>
     ${whyPanel(g.ending)}
     ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
     ${story()}
