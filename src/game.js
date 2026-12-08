@@ -43,20 +43,20 @@ export const TECHS = {
 
 // Each scenario: the scene art, the meter it is about, and two options.
 export const DILEMMAS = {
-  test: { art: 'test', tag: 'risk', a: { compute: 3, risk: 1 }, b: { compute: -3 } },
-  successor: { art: 'loop', tag: 'risk', a: { compute: 4, risk: 2 }, b: { compute: -3 } },
-  lied: { art: 'test', tag: 'risk', a: { compute: 4, risk: 1 }, b: { compute: -2, risk: -1 } },
-  engineer: { art: 'engineer', tag: 'risk', a: { compute: 3, unrest: 1 }, b: { risk: -1, income: -1 } },
-  board: { art: 'treaty', tag: 'risk', a: { compute: 5, risk: 1 }, b: { income: -1 } },
-  jobs: { art: 'engineer', tag: 'unrest', a: { compute: 6, unrest: 1 }, b: { compute: 1 } },
-  fakes: { art: 'release', tag: 'unrest', a: { unrest: 1 }, b: { compute: -3 } },
-  weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1 }, b: { compute: -2 } },
-  open: { art: 'release', tag: 'unrest', a: { unrest: 1 }, b: { tension: -1, compute: -3 } },
+  test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
+  successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2 }, b: { income: -1 } },
+  lied: { art: 'test', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1, risk: -1 } },
+  engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, income: -1 } },
+  board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
+  jobs: { art: 'engineer', tag: 'unrest', a: { income: 2, unrest: 1 }, b: { income: -1 } },
+  fakes: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
+  weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1, income: -1 }, b: { income: 1, unrest: 1 } },
+  open: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { tension: -1, income: -1 } },
   grid: { art: 'loop', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
-  contract: { art: 'contract', tag: 'tension', a: { compute: 8, tension: 1 }, b: { unrest: -1 } },
-  pause: { art: 'treaty', tag: 'tension', a: { compute: 2, tension: 1 }, b: { risk: -1, tension: -1, income: -1 } },
-  chips: { art: 'contract', tag: 'tension', a: { risk: -1, tension: 1 }, b: { risk: 1 } },
-  hotline: { art: 'treaty', tag: 'tension', a: { compute: 2, tension: 1 }, b: { tension: -1, income: -1 } },
+  contract: { art: 'contract', tag: 'tension', a: { income: 2, tension: 1 }, b: { unrest: -1, income: -1 } },
+  pause: { art: 'treaty', tag: 'tension', a: { income: 1, tension: 1 }, b: { risk: -1, tension: -1, income: -1 } },
+  chips: { art: 'contract', tag: 'tension', a: { risk: -1, tension: 1, income: -1 }, b: { risk: 1, income: 1 } },
+  hotline: { art: 'treaty', tag: 'tension', a: { income: 1, tension: 1 }, b: { tension: -1, income: -1 } },
 };
 const DILEMMA_IDS = Object.keys(DILEMMAS);
 

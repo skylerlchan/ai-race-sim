@@ -150,7 +150,7 @@ function needText(n) {
 function moneyMeter(pv) {
   const lv = bankLevel(g);
   const to = pv ? bankLevel({ income: pv.income ?? g.income }) : lv;
-  return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b>$${g.income}B${esc(W.perYear)}</b></div>${segs(lv, to)}</div>`;
+  return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${segs(lv, to)}</div>`;
 }
 
 function leftPanel() {
