@@ -19,7 +19,9 @@ const pickTech = {
 const options = (s) => (s.phase === 'crisis' ? CRISES[s.crisisIndex % CRISES.length] : DILEMMAS[s.dilemma]);
 const paying = (s) => ((options(s).a.income || 0) >= (options(s).b.income || 0) ? 'a' : 'b');
 const costly = (s) => (paying(s) === 'a' ? 'b' : 'a');
-const pickOption = { racer: paying, careful: costly, smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? paying(s) : costly(s)) };
+let lcg = 1; const rand = () => ((lcg = (lcg * 1103515245 + 12345) % 2147483648) / 2147483648); // the random player's dice, not the game's
+pickTech.random = (s) => (rand() < 0.5 ? ready(s, ALL.filter(() => rand() < 0.4)) : undefined);
+const pickOption = { racer: paying, careful: costly, smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? paying(s) : costly(s)), random: () => (rand() < 0.5 ? 'a' : 'b') };
 
 function play(strategy, seed) {
   let s = newGame(seed);
@@ -34,7 +36,7 @@ function play(strategy, seed) {
 let bad = false;
 const seen = new Set();
 const results = {};
-for (const strategy of ['racer', 'careful', 'smart']) {
+for (const strategy of ['racer', 'careful', 'smart', 'random']) {
   const counts = {};
   let cap = 0;
   for (let seed = 1; seed <= 300; seed++) {
@@ -45,7 +47,7 @@ for (const strategy of ['racer', 'careful', 'smart']) {
     cap += s.cap;
     if (s.blown ? s.turn > ROUNDS || s.hist.length !== s.turn : s.turn !== ROUNDS || s.hist.length !== ROUNDS) { console.log('a game lasts', ROUNDS, 'rounds unless an indicator blows past 5:', strategy, seed, s.turn); bad = true; }
     for (const k of ['cap', 'compute', ...METERS]) if (!Number.isFinite(s[k]) || s[k] < 0) bad = true;
-    if (seed === 9 && JSON.stringify(play(strategy, 9)) !== JSON.stringify(s)) bad = true;
+    if (seed === 9 && strategy !== 'random' && JSON.stringify(play(strategy, 9)) !== JSON.stringify(s)) bad = true;
   }
   results[strategy] = counts;
   console.log(strategy.padEnd(8), 'avg AI level', (cap / 300).toFixed(1), JSON.stringify(counts));
@@ -69,5 +71,15 @@ for (const [id, c] of [...Object.entries(DILEMMAS), ...CRISES.map((c) => [c.id, 
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
 if (Object.values(results).length && (results.careful.aligned || results.racer.aligned)) { console.log('pure caution and pure racing must both fail'); bad = true; }
 if (seen.size < 3) { console.log('different play should reach different endings:', [...seen]); bad = true; }
+// The game is the same every time, so one known path must always win. Found by a look-ahead search.
+const WIN = [['s1'], 'a', ['c1', 's2b'], 'a', ['p1'], 'b', [], 'b', ['c2b', 'g1'], 'a', ['s2a'], 'a', ['g2a', 'spy'], 'b'];
+{
+  let s = newGame(1);
+  for (const step of WIN) {
+    if (Array.isArray(step)) { for (const id of step) s = buy(s, id); s = endTurn(s).state; } else s = answer(s, step).state;
+  }
+  if (s.ending !== 'aligned') { console.log('the known winning path no longer wins:', s.ending, s.turn); bad = true; }
+}
+if ((results.random?.aligned || 0) > 6) { console.log('random play should almost never win:', results.random.aligned); bad = true; }
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

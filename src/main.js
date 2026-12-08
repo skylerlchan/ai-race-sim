@@ -241,14 +241,17 @@ function info() {
 // The scene art was drawn for a lab with safety and happiness scores.
 const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
+// Words for a scenario. Three of them began as crises, so their words live with the crises.
+const scenWords = (id) => W.dilemmas[id] ?? { title: W.crises[id], ...W.crisisOptions[id] };
+
 // A scenario or a crisis: either way the player signs one of two orders.
 function dilemma() {
   const isCrisis = g.phase === 'crisis';
   const id = isCrisis ? g.crisis : g.dilemma;
   const d = isCrisis ? CRISES.find((x) => x.id === id) : DILEMMAS[id];
-  const w = isCrisis ? { title: W.crises[id], ...W.crisisOptions[id] } : W.dilemmas[id];
-  const why = isCrisis ? W.whyCrisis[id] : W.why[id];
-  const intro = isCrisis ? W.crisisIntro?.[id] : W.dilemmaIntro?.[id];
+  const w = scenWords(id);
+  const why = W.why[id] ?? W.whyCrisis[id];
+  const intro = W.dilemmaIntro?.[id] ?? W.crisisIntro?.[id];
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
@@ -283,7 +286,7 @@ function story() {
     let rows = '';
     if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
     for (const e of list) {
-      if (e.k === 'order') rows += line('did', 'pen', `${esc(W.dilemmas[e.id].title)}. ${esc(W.storySigned)} <b>${esc(W.dilemmas[e.id][e.opt])}</b>.`);
+      if (e.k === 'order') rows += line('did', 'pen', `${esc(scenWords(e.id).title)}. ${esc(W.storySigned)} <b>${esc(scenWords(e.id)[e.opt])}</b>.`);
       if (e.k === 'crisis') rows += line('did', 'accident', `${esc(W.crises[e.id])}. ${esc(W.storySigned)} <b>${esc(W.crisisOptions[e.id][e.opt])}</b>.`);
       if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
       if (e.k === 'rival') rows += line('bad', 'peer', `<b>${esc(W.rivalNews)}</b>`);
@@ -408,7 +411,7 @@ function renderPlay() {
     ${leftPanel()}
     <div class="mid">
       <div class="boardwrap">${board()}<div class="wallet"><b>$${g.compute}B${delta('compute')}</b><small>(${esc(W.nextYear)} +$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
+      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}</button></aside>
     </div>
     ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
   </div>`;
@@ -614,7 +617,7 @@ function turn() {
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
-  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.dilemmas[id].title); }, 450); }
+  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.crisisIntro?.[id] || scenWords(id).title); }, 450); }
   if (g.phase === 'crisis') {
     const c = CRISES.find((x) => x.id === g.crisis);
     sound.sfx.hit();

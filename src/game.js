@@ -76,6 +76,15 @@ export const CRISES = [
   { id: 'work', art: 'engineer', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
   { id: 'trust', art: 'loop', a: { income: 1, peer: -1, risk: 2 }, b: { risk: -1, peer: 1 } },
 ];
+// Three crises are scenarios now, so every year is the same kind of decision.
+for (const id of ['theft', 'work', 'trust']) {
+  const c = CRISES.find((x) => x.id === id);
+  DILEMMAS[id] = { art: c.art, tag: 'risk', a: c.a, b: c.b };
+}
+// The scenarios come in this order in every game, one per year, following the AI 2027 and AI 2040 timelines:
+// a model fails its tests, a rival state steals weights, an insider blows the whistle, jobs vanish,
+// the AI offers to build its successor, a rival offers a mutual pause, and the AI asks to run unsupervised.
+export const TIMELINE = ['test', 'theft', 'engineer', 'work', 'successor', 'pause', 'trust'];
 // Investors pay out when AI XP crosses these marks.
 export const FUNDING = [[4, 5], [6, 6], [8, 8]];
 // A stronger AI raises the stakes by itself: these risks jump a level when AI XP first crosses each mark.
@@ -118,10 +127,11 @@ export const rivalLevel = (s) => Math.min(10, Math.floor(s.rival / 10));
 export const rivalNext = (s) => Math.max(1, Math.ceil(((rivalLevel(s) + 1) * 10 - s.rival) / rivalSpeed(s)));
 export const rivalSpeed = (s) => s.rivalStep + (level(s, 'tension') >= 5 ? 2 : level(s, 'tension') >= 4 ? 1 : 0);
 // Chance of an incident each turn, by AI risk level.
-// Some years a rival lab makes a breakthrough and peer risk rises a level. It gets likelier every year:
-// 15% in 2027, 30% in 2028, and so on. Together with risks that start at level 3, this is what makes
-// most labs blow out. Only players who plan ahead win.
-export const RIVAL_CHANCE = (turn) => 0.15 * turn;
+// Rival labs make breakthroughs in these years (round numbers), and peer risk rises a level each time.
+// The same years in every game: nothing is random, so a player can learn what makes a lab blow out.
+export const RIVAL_YEARS = [2, 3, 5, 6, 7];
+// An incident happens in any year that ends with AI incidents at this level or higher.
+export const INCIDENT_LEVEL = 4;
 export const INCIDENT = [0, 0, 0.05, 0.12, 0.25, 0.45];
 
 export function costOf(s, id) {
@@ -225,15 +235,14 @@ export function endTurn(state) {
   if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
   s.compute += revenue(s);
-  if (rng(s) < RIVAL_CHANCE(s.turn)) { apply(s, { peer: 1 }); events.push({ type: 'rival' }); s.log.push({ t: s.turn, k: 'rival' }); }
+  if (RIVAL_YEARS.includes(s.turn)) { apply(s, { peer: 1 }); events.push({ type: 'rival' }); s.log.push({ t: s.turn, k: 'rival' }); }
 
   // The first game is meant to be lost. The tutorial makes the player ship a model that failed its safety test
   // (s.doom set), and that model causes an incident every year after. AI incidents climb one level a year,
   // and no ability can pull them under that floor, so the lab loses control within three years.
   const doomed = s.doom != null;
-  const forced = s.doom === 0; // the first incident gets a year to itself
   if (doomed) s.doom++;
-  if (rng(s) < INCIDENT[level(s, 'risk')] || doomed) {
+  if (level(s, 'risk') >= INCIDENT_LEVEL || doomed) {
     s.accidents++;
     apply(s, { unrest: 1, income: -1 });
     events.push({ type: 'accident', shipped: doomed });
@@ -247,41 +256,25 @@ export function endTurn(state) {
 
   if (blowout(s, events)) return { state: s, events };
 
-  // The game always lasts twelve months. The ending is where the lab stands after the last one.
-  if (s.turn >= ROUNDS && !s.endless) {
-    s.hist.push(s.cap);
-    const worst = METERS.reduce((x, m) => (s[m] > s[x] ? m : x), 'risk');
-    finish(s, level(s, worst) >= 5 ? ENDS[worst] : bankLevel(s) >= 5 ? 'broke' : 'aligned', events);
-    return { state: s, events };
-  }
-
-  s.hist.push(s.cap); // the AI level at the end of each month, for the timeline
-  s.turn++;
-  if (forced) return { state: s, events }; // the incident is the whole story of this year: no crisis or scenario covers it
-  // a crisis can land on any turn after the first two: never twice in a row, never more than three turns apart
-  s.calm++;
-  if (s.turn >= 3 && s.calm >= 2 && (s.calm >= 4 || rng(s) < 0.4)) {
-    s.calm = 0;
-    s.crisis = CRISES[s.crisisIndex % CRISES.length].id;
-    s.phase = 'crisis';
-    return { state: s, events };
-  }
-  // the scenario depends on what the lab just built and on its worst risk
-  const worst = METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
-  const pool = [];
-  for (const d of DILEMMA_IDS) {
-    if (s.seen.slice(-7).includes(d)) continue;
-    const tag = DILEMMAS[d].tag;
-    const weight = 1 + (tag === TAG_OF[s.last] ? 3 : 0) + (tag === worst ? 2 : 0);
-    for (let i = 0; i < weight; i++) pool.push(d);
-  }
-  const roll = pool[Math.floor(rng(s) * pool.length)];
-  const pick = s.firstDilemma && !s.seen.length ? s.firstDilemma : roll; // the tutorial's scenario
+  // Every year ends with that year's scenario. The next year starts once it is signed.
+  const pick = s.firstDilemma && !s.seen.length ? s.firstDilemma : TIMELINE[(s.turn - 1) % TIMELINE.length];
   s.dilemma = pick;
   s.seen.push(pick);
   s.phase = 'dilemma';
   return { state: s, events };
 }
+
+// After the year's scenario: the next year starts, or, after the last one, the game ends where the lab stands.
+function nextYear(s, events) {
+  s.hist.push(s.cap); // the AI level at the end of each year, for the timeline
+  if (s.turn >= ROUNDS && !s.endless) {
+    const worst = METERS.reduce((x, m) => (s[m] > s[x] ? m : x), 'risk');
+    finish(s, level(s, worst) >= 5 ? ENDS[worst] : bankLevel(s) >= 5 ? 'broke' : 'aligned', events);
+    return;
+  }
+  s.turn++;
+}
+
 
 // The player signs one order, in a scenario or a crisis.
 export function answer(state, option) {
@@ -301,7 +294,7 @@ export function answer(state, option) {
   }
   fund(s);
   s.phase = 'build';
-  blowout(s, events);
+  if (!blowout(s, events)) nextYear(s, events);
   return { state: s, events };
 }
 
