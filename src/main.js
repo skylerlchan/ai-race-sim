@@ -290,7 +290,7 @@ function info() {
     : st === 'gated' ? `<span class="cant gatedmsg">${icon('lock', 14)} ${esc(W.gated)}. ${unmet(g, sel).map((u) => `${esc(W.needs)} ${esc(W.stats[u.stat])} ${esc(W.levelMax(u.max))}`).join('. ')}</span>`
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch} ${kills ? 'doomed' : ''}">
-    <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
+    <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small>${kills ? `<em class="shutnote">${esc(W.willShut)}</em>` : ''}</div></div>
     <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${lensRow(PH.techs[sel])}${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span></div>
     ${action}
   </div>`;
@@ -382,7 +382,7 @@ function dilemma() {
     const parts = [ev.some((e) => e.type === 'rival') && W.yearRival, ev.some((e) => e.type === 'accident') && W.yearIncident].filter(Boolean);
     return parts.length ? `<p class="yearend">${icon('accident', 14)}<span><b>${esc(W.yearThen)}</b> ${parts.map(esc).join(' ')}</span></p>` : '';
   };
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${after(o)}${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><span class="ktop"><kbd>${n}</kbd>${kill[o] && o !== shut ? `<em class="shutnote">${esc(W.signShut)}</em>` : ''}</span><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${after(o)}${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
