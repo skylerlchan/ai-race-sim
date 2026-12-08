@@ -6,6 +6,7 @@ export const WORDS = {
   title: 'AI Race Dilemma',
   welcome: 'Welcome to the AI Race Dilemma',
   begin: 'Click to begin',
+  withSound: 'Play with sound on',
   skip: 'Skip',
   // The opening news montage. Every headline is the real headline of a real article, opened and checked on 2026-12-08.
   newsChannel: 'World News',

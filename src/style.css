@@ -763,3 +763,5 @@ body { background: var(--bg); color: var(--txt); }
 .card[data-card="0"].on::after { animation-delay: 0.5s; }
 .card.on .third { animation-delay: 0s; animation-duration: 0.25s; } .card[data-card="0"].on .third { animation-delay: 0.5s; }
 .card.on .win { animation-duration: 0.4s, 3.8s; }
+.soundnote { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font: 600 14px var(--disp); letter-spacing: 0.2em; text-transform: uppercase; color: #ffd23f; }
+.soundnote::before { content: "🔊"; margin-right: 8px; letter-spacing: 0; filter: grayscale(1) brightness(1.6); }
