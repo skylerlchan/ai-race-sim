@@ -429,7 +429,8 @@ function renderPlay() {
           if (!pt) return;
           const below = tut === 4 || tut <= 1 || a.top < 170; // under the order cards (so no text is covered), or no room above
           pt.classList.toggle('below', below);
-          pt.style.cssText = `left:${Math.min(innerWidth - 140, Math.max(140, a.left + a.width / 2))}px;top:${below ? a.bottom + 8 : a.top - 6}px`;
+          const half = Math.min(innerWidth / 2, (pt.offsetWidth || 280) / 2 + 16); // keep the whole tag on screen, however wide it is
+          pt.style.cssText = `left:${Math.min(innerWidth - half, Math.max(half, a.left + a.width / 2))}px;top:${below ? a.bottom + 8 : a.top - 6}px`;
         });
       }
       tutFollow = requestAnimationFrame(place);
