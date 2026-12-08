@@ -120,13 +120,14 @@ export const sfx = {
 let layers = [];
 export function layer(key, { rate = 1, volume = 1 } = {}) {
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=7`);
+  const a = new Audio(`audio/${key}.mp3?v=8`);
   a.playbackRate = rate;
   a.volume = volume;
   layers.push(a);
   a.addEventListener('ended', () => { layers = layers.filter((x) => x !== a); });
   if (musicBus) musicBus.gain.setTargetAtTime(0.4, ctx.currentTime, 0.1);
   a.play().catch(() => {});
+  return a;
 }
 
 export function stopVoice() {
@@ -142,7 +143,7 @@ const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim()
 export function say(key, text) {
   stopVoice();
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=7`);
+  const a = new Audio(`audio/${key}.mp3?v=8`);
   a.volume = 1;
   currentVoice = a;
   // lower the music while someone is speaking
@@ -166,8 +167,8 @@ export function say(key, text) {
 }
 
 // ---------- music ----------
-// An original score, synthesized live. An opening theme for the title sequence, then a slow
-// ambient loop that speeds up and sours as the AI grows more capable.
+// An original score, synthesized live. An opening theme for the title sequence, then an adaptive
+// loop that follows the risks, the AI's alignment and the scene (see setMood below).
 let musicBus = null;
 let score = null;
 let musicTimer = null;
@@ -249,7 +250,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.6, news: 3.4, crisis: 40.8, question: 41.0, title: 45.4, menu: 48.6 };
+export const INTRO = { welcome: 0.6, news: 3.4, crisis: 21.9, question: 21.9, title: 26.3, menu: 29.5 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;
@@ -288,28 +289,193 @@ export function playIntro() {
   introTimers.push(setTimeout(() => playAmbient(), 47000));
 }
 
-const CHORDS = [[38, 45, 53, 57, 64], [34, 41, 50, 53, 57], [31, 43, 50, 58, 62], [33, 45, 52, 55, 60]];
+// ---------- the adaptive score ----------
+// One loop that follows the game. main.js calls setMood() after every move.
+//   intensity 0..1: how close the world is to breaking (the worst risk level, plus AI level). Faster tempo, more layers, drums.
+//   alignment 0..1: how safe the AI is (AI risk level). Aligned is major and bright. Misaligned is minor, with a sour half step.
+//   scene: build | dilemma (thin, a ticking clock) | crisis (war drums) | good / bad (an ending).
+// Everything glides at bar lines, so the music never jumps mid-phrase.
+const mood = { intensity: 0.2, alignment: 0.7, scene: 'build' };
+const live = { intensity: 0.2, alignment: 0.7 };
+let noiseBuf = null;
+
+// Chords as MIDI notes, root first. Three harmonic worlds in D.
+const PROG = {
+  bright: [[38, 50, 54, 57, 64], [45, 49, 52, 57, 64], [47, 50, 54, 59, 66], [43, 50, 55, 59, 62]], // D  A  Bm  G (I V vi IV)
+  minor: [[38, 50, 53, 57, 62], [34, 46, 50, 53, 58], [41, 48, 53, 57, 60], [36, 48, 52, 55, 60]], // Dm Bb F  C (i VI III VII)
+  dark: [[38, 50, 53, 57, 62], [39, 51, 55, 58, 63], [38, 50, 53, 56, 62], [45, 49, 52, 55, 58]], // Dm Eb Ddim A7b9 (Phrygian)
+};
+const BELL = [74, 76, 78, 81, 83, 86];
+
+export function setMood(m) {
+  const scene = m.scene ?? mood.scene;
+  const sceneChanged = scene !== mood.scene;
+  Object.assign(mood, m);
+  if (!score && scene !== 'good' && scene !== 'bad') return;
+  if (sceneChanged && (scene === 'good' || scene === 'bad')) return playEnding(scene);
+  if (sceneChanged && ctx) {
+    // pull the volume back on a quiet scene, push it on a crisis
+    const v = scene === 'dilemma' ? 0.75 : scene === 'crisis' ? 1.15 : 1;
+    if (score) score.gain.setTargetAtTime(v, ctx.currentTime, 0.6);
+    if (scene === 'crisis') impact();
+  }
+}
+
+function hit({ t0, dur = 0.08, gain = 0.1, type = 'highpass', freq = 7000, q = 0.7, rise = false }) {
+  if (!score) return;
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = ctx.createBiquadFilter();
+  f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ctx.createGain();
+  if (rise) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + dur); g.gain.setTargetAtTime(0, t0 + dur, 0.02); }
+  else { g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); }
+  src.loop = true;
+  src.connect(f).connect(g).connect(score);
+  src.start(t0, Math.random() * 0.5);
+  src.stop(t0 + dur + 0.05);
+}
+
+function kick(t0, gain = 0.5, low = 40) {
+  if (!score) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.frequency.setValueAtTime(140, t0);
+  o.frequency.exponentialRampToValueAtTime(low, t0 + 0.18);
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+  o.connect(g).connect(score);
+  o.start(t0);
+  o.stop(t0 + 0.5);
+}
+
+function tom(t0, gain = 0.4, f0 = 110) {
+  if (!score) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.frequency.setValueAtTime(f0, t0);
+  o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t0 + 0.4);
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7);
+  o.connect(g).connect(score);
+  o.start(t0);
+  o.stop(t0 + 0.75);
+  hit({ t0, dur: 0.12, gain: gain * 0.4, type: 'bandpass', freq: 300, q: 0.8 });
+}
+
+// A low boom and a reversed swell: the moment a crisis lands.
+function impact() {
+  if (!score) return;
+  const t = ctx.currentTime + 0.02;
+  kick(t, 0.9, 30);
+  tom(t + 0.01, 0.6, 70);
+  [26, 38, 39].forEach((m) => voice({ m, t0: t, dur: 1.2, gain: 0.07, attack: 0.01, release: 3, cutoff: 900, sweep: 200 }));
+}
+
+function playEnding(kind) {
+  stopMusic(1.5);
+  if (!ensureMusic() || !on) return;
+  setTimeout(() => {
+    if (!on) return;
+    newScore();
+    const t = ctx.currentTime + 0.1;
+    if (kind === 'good') {
+      // the slow resolution: IV, then a long, open D major
+      [43, 55, 59, 62, 67, 71].forEach((m) => voice({ m, t0: t, dur: 2.6, type: 'triangle', gain: m < 50 ? 0.07 : 0.03, attack: 1.2, release: 2, cutoff: 1600 }));
+      [38, 50, 54, 57, 62, 66, 69, 74].forEach((m) => voice({ m, t0: t + 3, dur: 7, type: 'triangle', gain: m < 50 ? 0.08 : 0.03, attack: 1.6, release: 5, cutoff: 1200, sweep: 3200 }));
+      [74, 78, 81, 86, 90].forEach((m, i) => voice({ m, t0: t + 3.6 + i * 0.45, dur: 0.2, type: 'sine', gain: 0.04, attack: 0.01, release: 3, detune: 3 }));
+    } else {
+      // the collapse: a falling minor cluster over a low pulse that slows and stops
+      [26, 38, 39, 45, 51].forEach((m) => voice({ m, t0: t, dur: 6, gain: 0.04, attack: 0.3, release: 5, cutoff: 1400, sweep: 120 }));
+      for (let i = 0; i < 6; i++) kick(t + i * (0.7 + i * 0.25), 0.55 - i * 0.07, 32);
+    }
+  }, 900);
+}
 
 export function playAmbient() {
   if (!ensureMusic() || !on) return;
+  if (mood.scene === 'good' || mood.scene === 'bad') mood.scene = 'build';
   newScore();
-  let bar = 0;
-  let next = ctx.currentTime + 0.1;
+  let step = 0;
+  let chord = PROG.minor[0];
+  let next = ctx.currentTime + 0.15;
   const schedule = () => {
-    if (!score || ctx.currentTime < next - 0.6) return;
-    const len = 5.2 / (1 + 0.55 * tension);
-    const chord = CHORDS[bar % CHORDS.length];
-    chord.forEach((m) => voice({ m, t0: next, dur: len - 0.6, type: 'triangle', gain: 0.03, attack: 1.4, release: 1.6, cutoff: 900 + 1400 * tension, detune: 6 }));
-    voice({ m: chord[0] - 12, t0: next, dur: len - 0.4, type: 'sine', gain: 0.1, attack: 0.6, release: 1, detune: 0 });
-    if (tension > 0.6) voice({ m: chord[0] + 13, t0: next, dur: len - 1, gain: 0.012 + 0.02 * (tension - 0.6), attack: 2, release: 1, cutoff: 1800 });
-    for (let i = 0; i < 8; i++) {
-      const at = next + (i * len) / 8;
-      if (Math.random() < 0.3 + 0.45 * tension) voice({ m: chord[1 + Math.floor(Math.random() * 4)] + (Math.random() < 0.5 ? 12 : 24), t0: at, dur: 0.12, type: 'triangle', gain: 0.035, attack: 0.008, release: 0.9, detune: 4 });
-      if (tension > 0.4 && i % 2 === 0) voice({ m: chord[0], t0: at, dur: 0.1, gain: 0.03 + 0.03 * tension, attack: 0.01, release: 0.25, cutoff: 500 });
+    if (!score) return;
+    while (next < ctx.currentTime + 0.25) {
+      const scene = mood.scene;
+      const crisis = scene === 'crisis';
+      const dilemma = scene === 'dilemma';
+      const bar = Math.floor(step / 16);
+      const s = step % 16;
+      if (s === 0) {
+        // glide toward the target mood once per bar
+        live.intensity += (mood.intensity - live.intensity) * 0.5;
+        live.alignment += (mood.alignment - live.alignment) * 0.5;
+        const world = live.alignment > 0.62 ? 'bright' : live.alignment > 0.35 ? 'minor' : 'dark';
+        chord = (crisis ? PROG.dark : PROG[world])[bar % 4];
+      }
+      const I = crisis ? Math.max(0.85, live.intensity) : dilemma ? Math.min(0.35, live.intensity) : live.intensity;
+      const A = live.alignment;
+      const bpm = dilemma ? 72 : 78 + 50 * I + (crisis ? 14 : 0);
+      const sixteenth = 60 / bpm / 4;
+      const t = next;
+      const barLen = sixteenth * 16;
+      const bright = 700 + 2600 * I + 900 * A;
+
+      // 1. pad: the chord, held for the bar, brighter as stakes rise
+      if (s === 0) {
+        chord.slice(1).forEach((m) => voice({ m, t0: t, dur: barLen * 0.9, type: 'sawtooth', gain: 0.018 + 0.012 * A, attack: barLen * 0.35, release: barLen * 0.6, cutoff: bright * 0.6, sweep: bright, detune: 9 }));
+        voice({ m: chord[0] - 12, t0: t, dur: barLen * 0.95, type: 'sine', gain: 0.09, attack: 0.3, release: 0.8, detune: 0 });
+      }
+      // 2. bass pulse: eighths, then sixteenths in a crisis
+      if (!dilemma && I > 0.25 && (crisis ? true : s % 2 === 0)) {
+        const oct = crisis && s % 4 === 2 ? 12 : 0;
+        voice({ m: chord[0] + oct, t0: t, dur: sixteenth * 0.8, type: 'sawtooth', gain: 0.03 + 0.04 * I, attack: 0.005, release: 0.12, cutoff: 300 + 500 * I, detune: 4 });
+      }
+      // 3. arpeggio: climbs the chord; denser and higher with intensity
+      const arpEvery = I > 0.7 ? 1 : I > 0.4 ? 2 : 4;
+      if (!dilemma && I > 0.15 && s % arpEvery === 0) {
+        const tones = chord.slice(1);
+        const m = tones[(s / arpEvery) % tones.length] + (I > 0.55 ? 12 : 0) + (s >= 8 && I > 0.8 ? 12 : 0);
+        voice({ m, t0: t, dur: sixteenth * 0.9, type: A > 0.5 ? 'triangle' : 'square', gain: 0.018 + 0.014 * I, attack: 0.004, release: 0.25 + 0.4 * A, cutoff: bright, detune: 3 });
+      }
+      // 4. drums: kick, then hats, then a backbeat as the risks climb
+      if (!dilemma) {
+        if (I > 0.35 && (s === 0 || s === 8 || (I > 0.75 && (s === 6 || s === 14)))) kick(t, 0.32 + 0.3 * I);
+        if (I > 0.45 && s % (I > 0.7 ? 1 : 2) === 0) hit({ t0: t, dur: 0.035, gain: (s % 4 === 2 ? 0.05 : 0.025) * (0.6 + I) });
+        if (I > 0.6 && (s === 4 || s === 12)) { hit({ t0: t, dur: 0.18, gain: 0.12 + 0.1 * I, type: 'bandpass', freq: 1800, q: 0.6 }); voice({ m: 50, t0: t, dur: 0.05, type: 'triangle', gain: 0.03, attack: 0.002, release: 0.1, detune: 0 }); }
+      }
+      // 5. crisis: war drums on every beat and a brass stab on the sour half step
+      if (crisis) {
+        if (s % 4 === 0 || s === 14) tom(t, 0.35, s === 14 ? 140 : 95);
+        if (s === 0 && bar % 2 === 1) [51, 55, 58].forEach((m) => voice({ m, t0: t, dur: 0.25, type: 'sawtooth', gain: 0.05, attack: 0.01, release: 0.5, cutoff: 2400, detune: 12 }));
+      }
+      // 6. misaligned: a high, nervous half-step tremolo that grows as AI risk grows
+      if (A < 0.45 && I > 0.3 && !dilemma && s % 2 === 0) {
+        const m = chord[1] + 24 + (s % 4 === 0 ? 0 : 1);
+        voice({ m, t0: t, dur: sixteenth * 1.6, type: 'sawtooth', gain: 0.006 + 0.016 * (0.45 - A) / 0.45 * I, attack: 0.01, release: 0.08, cutoff: 3600, detune: 14 });
+      }
+      // 7. aligned: glass bells that answer each other, sparse and warm
+      if (A > 0.6 && !crisis && (s === 6 || s === 14) && Math.random() < 0.55) {
+        voice({ m: BELL[(bar * 2 + s) % BELL.length] - (chord[0] % 12 === 2 ? 0 : 2), t0: t, dur: 0.15, type: 'sine', gain: 0.03 * A, attack: 0.005, release: 2.4, detune: 2 });
+      }
+      // 8. dilemma: a clock that ticks while you decide, with a slow heartbeat
+      if (dilemma) {
+        if (s % 4 === 0) hit({ t0: t, dur: 0.03, gain: 0.07, type: 'bandpass', freq: s % 8 === 0 ? 3200 : 2400, q: 8 });
+        if (s === 0 || s === 3) kick(t, s ? 0.18 : 0.28, 36);
+      }
+      // a rising swell into every fourth bar when the stakes are high
+      if (s === 8 && bar % 4 === 3 && I > 0.5) hit({ t0: t, dur: barLen / 2, gain: 0.05, type: 'bandpass', freq: 900 + 2000 * I, q: 0.5, rise: true });
+
+      next += sixteenth;
+      step++;
     }
-    next += len;
-    bar++;
   };
   schedule();
-  musicTimer = setInterval(schedule, 200);
+  musicTimer = setInterval(schedule, 40);
 }

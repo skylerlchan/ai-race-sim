@@ -69,9 +69,11 @@ export function runIntro(root, { direct = false, onPlay }) {
   const cine = root.querySelector('.cine');
   const stars = sky(cine.querySelector('.sky'));
   let timers = [];
+  let stop = () => {}; // halts the news montage
   const phase = (p) => { cine.className = `cine phase-${p}`; };
   const at = (sec, fn) => timers.push(setTimeout(fn, sec * 1000));
   const menu = (fromSkip) => {
+    stop();
     timers.forEach(clearTimeout); timers = [];
     stars.warp(0.0006);
     phase('menu');
@@ -86,23 +88,37 @@ export function runIntro(root, { direct = false, onPlay }) {
     const cue = sound.INTRO;
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
-    // One headline at a time. Nobody talks over anybody.
-    const paces = [3.73, 3.01, 3.7, 4.2, 3.93]; // seconds on screen: each anchor, sped up, finishes before the next starts
-    const unit = (cue.crisis - cue.news) / paces.reduce((x, y) => x + y, 0);
-    let when = cue.news;
-    W.news.forEach((n, i) => {
-      at(when, () => {
-        phase('news');
-        cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
-        sound.sfx.cut();
-        setTimeout(() => sound.layer(`news-${i}`, { rate: 1.45 }), i ? 0 : 500); // fast reads sound urgent. The first waits for the slam.
-        if (i === 0) sound.sfx.sting();
-      });
-      when += paces[i] * unit;
-    });
-    at(cue.question, () => { cine.querySelectorAll('video').forEach((v) => v.pause()); phase('question'); sound.stopVoice(); sound.sfx.hit(); setTimeout(() => sound.say('question', W.subtitle), 600); });
-    at(cue.title, () => { phase('title'); sound.stopVoice(); });
-    at(cue.menu, () => menu(false));
+    // One headline at a time, back to back: the next card starts the moment the anchor before it stops talking.
+    const paces = [3.13, 3.05, 3.52, 4.12, 3.84]; // how long each sped-up read lasts, in seconds. Used when sound is off.
+    const RATE = 1.45; // fast reads sound urgent
+    let live = true; // false once the player skips or the montage is over
+    stop = () => { live = false; };
+    const endNews = () => {
+      if (!live) return;
+      live = false;
+      phase('question'); sound.stopVoice(); sound.sfx.hit();
+      timers.push(setTimeout(() => sound.say('question', W.subtitle), 600));
+      at(cue.title - cue.question, () => { phase('title'); sound.stopVoice(); });
+      at(cue.menu - cue.question, () => menu(false));
+    };
+    const playCard = (i) => {
+      if (!live) return;
+      if (i >= W.news.length) return endNews();
+      phase('news');
+      cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
+      sound.sfx.cut();
+      if (i === 0) sound.sfx.sting();
+      const read = () => {
+        if (!live) return;
+        let done = false;
+        const next = () => { if (!done) { done = true; playCard(i + 1); } };
+        const voice = sound.layer(`news-${i}`, { rate: RATE });
+        if (voice) { voice.addEventListener('ended', () => setTimeout(next, 60)); voice.addEventListener('error', next); }
+        timers.push(setTimeout(next, (paces[i] + (voice ? 2 : 0.1)) * 1000)); // fallback if the clip never ends or sound is off
+      };
+      if (i === 0) timers.push(setTimeout(read, 500)); else read(); // the first read waits for the BREAKING NEWS slam
+    };
+    at(cue.news, () => playCard(0));
   });
   cine.querySelector('.skip').addEventListener('click', () => { sound.unlock(); menu(true); });
   cine.querySelector('#go').addEventListener('click', () => {

@@ -502,8 +502,19 @@ function turn() {
   settle(r.events);
 }
 
+// The score follows the board: the worst risk and the AI level set the intensity, AI risk sets the alignment.
+function musicMood() {
+  if (!g || screen !== 'play') return;
+  const worst = Math.max(...METERS.map((m) => level(g, m)));
+  const intensity = Math.min(1, 0.08 + ((worst - 1) / 4) * 0.65 + (Math.min(g.cap, GOAL) / GOAL) * 0.3 + (rivalLevel(g) > g.cap ? 0.08 : 0));
+  const alignment = (5 - level(g, 'risk')) / 4;
+  const scene = g.phase === 'over' ? (g.ending === 'aligned' ? 'good' : 'bad') : g.phase;
+  sound.setMood({ intensity, alignment, scene });
+}
+
 function render() {
   (screen === 'intro' ? renderIntro : renderPlay)();
+  musicMood();
 }
 
 addEventListener('keydown', (e) => {
