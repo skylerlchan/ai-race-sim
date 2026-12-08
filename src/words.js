@@ -27,7 +27,7 @@ export const WORDS = {
     { clips: ['rot', 'shelves'], head: 'Food is getting spoiled' },
     { clips: ['distress', 'siren'], head: 'People are in distress' },
   ],
-  subtitle: 'Should we build AI at all, and how should we manage the AI race?',
+  subtitle: 'How should we manage the AI race?',
   how: ['Your goal is to raise your AI XP.', 'Balance safety, society and intelligence.', 'Do it safely, and beat the rival to 100.'],
   play: 'Play',
   soundOn: 'Sound on',

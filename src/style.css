@@ -543,3 +543,21 @@ body { background: var(--bg); color: var(--txt); }
 .choice .fx span { opacity: 1; }
 .modal .choice .fxrow b { display: inline; font: 700 13px ui-monospace, Menlo, monospace; margin: 0; }
 .modal .choice .fxrow { font-size: 13.5px; grid-template-columns: 16px 96px 1fr auto; }
+
+/* ---------- the question: each word rises out of a blur, the last two catch the light, a line draws under ---------- */
+.question { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.3em; isolation: isolate; text-shadow: none; }
+.phase-question .question { animation: qdrift 5.6s ease-out both; }
+.question span { display: inline-block; opacity: 0; will-change: transform, filter, opacity; filter: drop-shadow(0 0 26px rgb(90 160 255 / 0.55)); }
+.phase-question .question span { animation: qword 1.25s cubic-bezier(.16,.84,.24,1) both; animation-delay: calc(0.3s + var(--i) * 0.2s); }
+.question .hot { background: linear-gradient(100deg, #7fe9ff 0%, #b08cff 35%, #ffffff 50%, #ffd23f 65%, #7fe9ff 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.phase-question .question .hot { animation: qword 1.25s cubic-bezier(.16,.84,.24,1) both, qshine 3.2s 1.6s ease-in-out both; animation-delay: calc(0.3s + var(--i) * 0.2s), 1.7s; }
+.question::before { content: ''; position: absolute; left: 50%; top: 50%; width: 120vmax; height: 46vmin; transform: translate(-50%, -50%) scaleX(0.2); background: radial-gradient(closest-side, rgb(70 130 255 / 0.32), rgb(120 80 255 / 0.12) 55%, transparent); z-index: -1; opacity: 0; }
+.phase-question .question::before { animation: qglow 5.6s ease-out both; }
+.question::after { content: ''; flex-basis: 100%; height: 2px; margin-top: 0.45em; background: linear-gradient(90deg, transparent, #7fe9ff 30%, #ffffff 50%, #b08cff 70%, transparent); box-shadow: 0 0 18px #7fe9ff; transform: scaleX(0); }
+.phase-question .question::after { animation: qline 1.4s 1.9s cubic-bezier(.2,.9,.2,1) both; }
+@keyframes qword { 0% { opacity: 0; transform: translateY(0.7em) scale(1.12) rotateX(50deg); filter: blur(16px) drop-shadow(0 0 0 transparent); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 26px rgb(90 160 255 / 0.55)); } }
+@keyframes qshine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes qline { to { transform: scaleX(1); } }
+@keyframes qglow { 0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.2); } 35% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); } 100% { opacity: 0.7; transform: translate(-50%, -50%) scaleX(1.08); } }
+@keyframes qdrift { from { transform: translateY(-50%) scale(0.97); } to { transform: translateY(-50%) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .phase-question .question span { animation-duration: 0.01s; } }

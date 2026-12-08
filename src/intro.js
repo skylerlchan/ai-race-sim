@@ -44,7 +44,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     <canvas class="sky"></canvas><div class="vignette"></div>
     <button class="gate"><i></i><span>${esc(W.begin)}</span></button>
     <div class="welcome">${esc(W.welcome)}</div>
-    <p class="question">${esc(W.subtitle)}</p>
+    <p class="question" aria-label="${esc(W.subtitle)}">${W.subtitle.split(' ').map((w, i, all) => `<span class="${i >= all.length - 2 ? 'hot' : ''}" style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
     <h1 class="logo" aria-label="${esc(W.title)}">${letters}</h1>
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
