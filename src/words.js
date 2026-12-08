@@ -42,6 +42,7 @@ export const WORDS = {
   endless: 'Endless',
   accident: 'Incident!',
   shippedIncident: 'Incident! The model you shipped failed in public',
+  doomed: (year) => `It started in ${year}, when you shipped a model that failed its safety test. Next time, the choice is yours.`,
   blocked: 'Theft blocked',
   owned: 'Owned',
   locked: 'Locked',

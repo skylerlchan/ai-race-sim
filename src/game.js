@@ -208,13 +208,22 @@ export function endTurn(state) {
   fund(s);
   s.compute += revenue(s);
 
-  const forced = s.forceIncident; // set by the tutorial after the player ships the failed model
-  s.forceIncident = false;
-  if (rng(s) < INCIDENT[level(s, 'risk')] || forced) {
+  // The first game is meant to be lost. The tutorial makes the player ship a model that failed its safety test
+  // (s.doom set), and that model causes an incident every year after. AI incidents climb one level a year,
+  // and no ability can pull them under that floor, so the lab loses control within three years.
+  const doomed = s.doom != null;
+  const forced = s.doom === 0; // the first incident gets a year to itself
+  if (doomed) s.doom++;
+  if (rng(s) < INCIDENT[level(s, 'risk')] || doomed) {
     s.accidents++;
     apply(s, { unrest: 1, income: -1 });
-    events.push({ type: 'accident', shipped: forced });
+    events.push({ type: 'accident', shipped: doomed });
     s.log.push({ t: s.turn, k: 'accident' });
+  }
+  if (doomed) {
+    s.risk = Math.max(s.risk, 2 + s.doom);
+    apply(s, {});
+    if (level(s, 'risk') >= 5) { s.hist.push(s.cap); finish(s, 'loss', events); return { state: s, events }; }
   }
 
   // The game always lasts twelve months. The ending is where the lab stands after the last one.
@@ -227,6 +236,7 @@ export function endTurn(state) {
 
   s.hist.push(s.cap); // the AI level at the end of each month, for the timeline
   s.turn++;
+  if (forced) return { state: s, events }; // the incident is the whole story of this year: no crisis or scenario covers it
   // a crisis can land on any turn after the first two: never twice in a row, never more than three turns apart
   s.calm++;
   if (s.turn >= 3 && s.calm >= 2 && (s.calm >= 4 || rng(s) < 0.4)) {
@@ -235,7 +245,6 @@ export function endTurn(state) {
     s.phase = 'crisis';
     return { state: s, events };
   }
-  if (forced) return { state: s, events }; // the incident is the whole story of this year: no scenario covers it
   // the scenario depends on what the lab just built and on its worst risk
   const worst = METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
   const pool = [];

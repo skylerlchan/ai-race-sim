@@ -36,7 +36,8 @@ let arriving = false; // true for the first draw after the title sequence
 let tut = null; // tutorial step, or null when it is closed
 let tutFollow = 0; // animation frame that keeps the tutorial spotlight on its target
 let signOrder = null; // { a, b }: signs a scenario order from the keyboard
-let tutSeen = false;
+let tutSeen = false; // only a first-time player gets the tutorial and its lost game
+try { tutSeen = localStorage.getItem('tutSeen') === '1'; } catch { /* storage is optional */ }
 // The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
 // Steps: 0 the goal, 1 unlock two abilities, 2 end the turn, 3 sign an order.
 const TUT_TARGETS = ['.goalbox', '.boardwrap', '#end', '.modal'];
@@ -342,7 +343,7 @@ function ending() {
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
       <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
-    <p class="lead">${text(e.body)}</p>
+    <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
     ${story()}
     ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
@@ -358,7 +359,7 @@ function renderIntro() {
       seenIntro = true;
       g = newGame((Math.random() * 2 ** 31) | 0);
       sel = null; prev = null; arriving = true;
-      tut = tutSeen ? null : 0; tutSeen = true; tutHelp = false; drained = 0;
+      tut = tutSeen ? null : 0; tutSeen = true; try { localStorage.setItem('tutSeen', '1'); } catch { /* storage is optional */ } tutHelp = false; drained = 0;
       if (tut === 0) g.firstDilemma = 'test'; // a first-time player always meets the same first scenario
       sound.setTension(0.2);
       screen = 'play';
@@ -490,7 +491,7 @@ function renderPlay() {
         sound.stopVoice();
         const r = answer(g, opt);
         g = r.state;
-        if (tut === 3) { tut = null; g.forceIncident = true; } // the model that failed its test causes an incident next year
+        if (tut === 3) { tut = null; g.doom = 0; } // the shipped model causes an incident every year: the first game is lost
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
         settle(r.events);
       }, 1250);
