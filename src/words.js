@@ -177,6 +177,7 @@ export const WORDS = {
     trust: { a: { income: 'An AI with no checks works faster.', peer: 'Your AI outpaces every rival.', risk: 'Nobody can stop it if its goals are wrong.' }, b: { risk: 'People can still catch and fix mistakes.', peer: 'Human review slows you down.' } },
   },
   storyHeading: 'What happened',
+  replay: { shut: 'SHUT DOWN ABOVE 5', turn: 'Turning point', lost: (y) => `After ${y}, no path could win.`, notReached: 'Not reached', noOrder: 'No order signed', buys: (n) => `+${n} ${n === 1 ? 'ability' : 'abilities'}` },
   whyBroke: 'Why it broke',
   whyHeld: 'Why it held',
   // Shown when the pointer rests on an indicator. The ethics line under it comes from src/philosophy.js.

@@ -11,6 +11,7 @@ import * as sound from './sound.js';
 import { STORY_TIMES } from './storytimes.js';
 import { PHILOSOPHY as PH } from './philosophy.js';
 import { loadRuns, saveRun, scoreCard, bindRuns } from './runs.js';
+import { replayChart } from './replay.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -401,25 +402,25 @@ function worldOf(s) {
 
 // The ending tells the player's own game back to them, month by month, from the record of what they did.
 function story() {
-  const byMonth = new Map();
-  for (const e of g.log) { if (!byMonth.has(e.t)) byMonth.set(e.t, []); byMonth.get(e.t).push(e); }
-  let n = 0;
-  const line = (cls, ic, html) => `<li class="${cls}" style="--i:${n++}">${icon(ic, 15)}<span>${html}</span></li>`;
-  let out = '';
-  for (const [t, list] of byMonth) {
-    const bought = list.filter((e) => e.k === 'buy').map((e) => W.techs[e.id]);
-    let rows = '';
-    if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
-    for (const e of list) {
-      if (e.k === 'order') rows += line('did', 'pen', `${esc(scenWords(e.id).title)}. ${esc(W.storySigned)} <b>${esc(scenWords(e.id)[e.opt])}</b>.${PH.orders[e.id]?.[e.opt] ? ` <small class="lensname">${esc(PH.orders[e.id][e.opt].lens)}</small>` : ''}`);
-      if (e.k === 'crisis') rows += line('did', 'accident', `${esc(W.crises[e.id])}. ${esc(W.storySigned)} <b>${esc(W.crisisOptions[e.id][e.opt])}</b>.`);
-      if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
-      if (e.k === 'rival') rows += line('bad', 'peer', `<b>${esc(W.rivalNews)}</b>`);
-      if (e.k === 'drain') rows += line('bad', 'risk', `<b>${esc(W.drained())}.</b>`);
-    }
-    out += `<div class="chapter"><time>${yearAt(t)}</time><ul>${rows}</ul></div>`;
-  }
-  return `<section class="panel story"><h2>${esc(W.storyHeading)}</h2><div class="chapters">${out}</div></section>`;
+  const lv = (s) => [...METERS.map((m) => (s.blown === m ? 6 : level(s, m))), s.blown === 'income' ? 6 : bankLevel(s)];
+  const signs = trail.map((x, i) => ({ ...x, i })).filter((x) => x.act[0] === 'sign');
+  const orders = g.log.filter((e) => e.k === 'order' || e.k === 'crisis');
+  const byTurn = new Map(); // year number -> what happened that year
+  signs.forEach((x, n) => {
+    const e = orders[n], after = trail[x.i + 1]?.state ?? g;
+    if (!e) return;
+    const words = e.k === 'order' ? { title: scenWords(e.id).title, choice: scenWords(e.id)[e.opt], lens: PH.orders[e.id]?.[e.opt]?.lens } : { title: W.crises[e.id], choice: W.crisisOptions[e.id][e.opt] };
+    byTurn.set(x.state.turn, { ...words, lv: lv(after) });
+  });
+  const last = Math.min(g.turn, ROUNDS); // a game can also end on an unlock or at the end of a year, with no order signed
+  if (g.phase === 'over') byTurn.set(last, { ...(byTurn.get(last) || {}), lv: lv(g) });
+  const first = trail[0]?.state.turn ?? 1;
+  const years = Array.from({ length: ROUNDS }, (_, i) => {
+    const t = first + i, y = byTurn.get(t);
+    return y ? { year: yearAt(t), ...y, buys: g.log.filter((e) => e.k === 'buy' && e.t === t).map((e) => W.techs[e.id]) } : { year: yearAt(t) };
+  });
+  const turn = lesson && lesson !== 'busy' && lesson !== 'none' ? trail[lesson.index].state.turn - first : null;
+  return `<section class="panel story replay" id="replay"><h2>${esc(W.storyHeading)}</h2>${replayChart({ start: lv(trail[0]?.state ?? g), years, turn: turn != null && years[turn]?.lv ? turn : null, blown: g.blown ?? null })}</section>`;
 }
 
 
@@ -484,7 +485,7 @@ function newRun() {
 function findLesson() {
   lesson = 'busy';
   const moves = trail;
-  const done = (res) => { lesson = res || 'none'; const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHtml(); };
+  const done = (res) => { lesson = res || 'none'; const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHtml(); const rp = document.getElementById('replay'); if (rp) rp.outerHTML = story(); };
   try {
     const worker = new Worker(new URL('./solver.js', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => { done(e.data); worker.terminate(); };
