@@ -1,4 +1,8 @@
-"""Record every spoken line as audio/<key>.mp3 with a neural voice (Microsoft Edge TTS, free).
+"""WARNING: the audio in audio/ now comes from ElevenLabs (voice "Walter - Serious News Anchor",
+model eleven_v4, recorded Dec 8, 2026 on the free plan). Running this script overwrites it with
+Microsoft Edge voices. After a wording change, re-record the changed lines on ElevenLabs instead.
+
+Record every spoken line as audio/<key>.mp3 with a neural voice (Microsoft Edge TTS, free).
 Run again after you change words in src/words.js:
     ~/.local/py/bin/python tools/voices.py
 One voice for every line, with broadcast studio processing:

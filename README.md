@@ -9,7 +9,8 @@ Double-click `play.command`. It serves this folder on your own machine and opens
 Or run `python3 -m http.server 8947 --bind 127.0.0.1` and open http://127.0.0.1:8947/index.html.
 
 - A title sequence plays first: a news montage of six real, dated AI events with screenshots and links to each source, then three cards marked "Scenario" with stock footage, then the main question, with music and recorded voices. "Skip" jumps to the menu.
-- To re-record the voice after changing words: `~/.local/py/bin/python tools/voices.py` (free Microsoft Edge neural voices).
+- Voice: one narrator reads every line. It is the ElevenLabs voice "Walter - Serious News Anchor" (model Eleven v4, free plan, elevenlabs.io). The free plan is for non-commercial use.
+- `tools/voices.py` is the old recorder (Microsoft Edge voices). Running it overwrites the ElevenLabs audio.
 - Glowing hexagons are the abilities you can unlock. Click one, then press "Unlock".
 - Press Space or "End turn". Press 1 or 2 to answer a dilemma.
 
