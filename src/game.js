@@ -9,53 +9,53 @@ export const STRAIN = 10; // strain points that cost one AI level
 
 // The four risks. Each is a whole level from 1 (safe) to 5 (breaking). Every effect moves a full level. There are no partial bars.
 // risk = loss of control over the AI, unrest = society (jobs, datacenters, power bills), tension = geopolitics.
-export const METERS = ['risk', 'unrest', 'tension'];
+export const METERS = ['risk', 'unrest', 'tension', 'peer']; // peer: how close another lab is to winning the race
 export const levelOf = (n) => Math.max(1, Math.min(5, Math.round(n)));
 export const DRAIN = [0, 0, 0, 0, 0, 0]; // off: the AI level is no longer shown, so nothing drains it // strain added every turn, by risk level. Ten strain costs one AI level.
 export const SAFE_LEVEL = 3; // the highest AI risk level you may win with
-const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war' }; // two turns at level 5 end the game
+const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war', peer: 'overtaken' }; // two turns at level 5 end the game
 
 // fx keys: cap (AI level, whole levels only), compute, income, rival, rivalStep, theftProof, and the three risks
 export const TECHS = {
   // ---- intelligence ----
-  c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { income: 1, unrest: 1 } },
-  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 1, unrest: 1 } },
-  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 1, unrest: 1, risk: 1 } },
-  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 1, risk: 1, tension: 1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 2, risk: 3, unrest: 1, tension: 1 } },
+  c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { income: 1, unrest: 1, peer: -1 } },
+  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 1, unrest: 1, peer: -1 } },
+  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 1, unrest: 1, risk: 1, peer: -1 } },
+  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 1, risk: 1, tension: 1, peer: -1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 2, risk: 3, unrest: 1, tension: 1, peer: -2 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1, income: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1, income: -1 } },
   s2b: { branch: 'safety', parent: 's1', cost: 5, pos: [170, 18], icon: 'lock', fx: { tension: -1, income: -1 } },
-  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -2, income: -1 } },
+  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -2, income: -1, peer: 1 } },
   // ---- society ----
   p1: { branch: 'people', parent: 'root', cost: 3, pos: [95, 0], icon: 'book', fx: { unrest: -1, income: -1 } },
   p2b: { branch: 'people', parent: 'p1', cost: 6, pos: [170, 14], icon: 'case', fx: { unrest: -1, income: -1 } },
-  p3a: { branch: 'people', parent: 'p1', cost: 6, pos: [170, -18], icon: 'pillars', fx: { risk: -1, unrest: -1, income: -1 } },
+  p3a: { branch: 'people', parent: 'p1', cost: 6, pos: [170, -18], icon: 'pillars', fx: { risk: -1, unrest: -1, income: -1, peer: 1 } },
   p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 8], icon: 'coins', fx: { unrest: -2, income: -1 } },
   // ---- geopolitics ----
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1, income: -1 } },
-  g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1, income: -1 } },
+  g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1, income: -1, peer: -1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1, income: -1 } },
-  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { income: 1, tension: 1 } },
+  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { income: 1, tension: 1, peer: -1 } },
   g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -1 } },
 };
 
 // Each scenario: the scene art, the meter it is about, and two options.
 export const DILEMMAS = {
-  test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
-  successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2 }, b: { income: -1 } },
-  lied: { art: 'test', tag: 'risk', a: { income: -1, risk: 1 }, b: { income: -2, risk: -1 } },
-  engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, income: -1 } },
-  board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
+  test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
+  successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2, peer: -1 }, b: { income: -1, peer: 1 } },
+  lied: { art: 'test', tag: 'risk', a: { income: -1, risk: 1 }, b: { income: -2, risk: -1, peer: 1 } },
+  engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, income: -1, peer: 1 } },
+  board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
   jobs: { art: 'engineer', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
   fakes: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
-  weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1, income: -1 }, b: { income: 1, unrest: 1 } },
-  open: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { tension: -1, income: -1 } },
+  weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1, income: -1, peer: 1 }, b: { income: 1, unrest: 1 } },
+  open: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { tension: -1, income: -1, peer: 1 } },
   grid: { art: 'loop', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
   contract: { art: 'contract', tag: 'tension', a: { income: 2, tension: 1 }, b: { unrest: -1, income: -1 } },
   pause: { art: 'treaty', tag: 'tension', a: { income: 1, tension: 1 }, b: { risk: -1, tension: -1, income: -1 } },
-  chips: { art: 'contract', tag: 'tension', a: { risk: -1, tension: 1, income: -1 }, b: { risk: 1, income: 1 } },
+  chips: { art: 'contract', tag: 'tension', a: { risk: -1, tension: 1, income: -1, peer: -1 }, b: { risk: 1, income: 1, peer: 1 } },
   hotline: { art: 'treaty', tag: 'tension', a: { income: 1, tension: 1 }, b: { tension: -1, income: -1 } },
 };
 const DILEMMA_IDS = Object.keys(DILEMMAS);
@@ -96,10 +96,10 @@ export function newGame(seed = 1) {
     seed, draws: 0, turn: 1, hist: [], log: [], // log: every decision and its result, for the story told at the end
     phase: 'build', // build | dilemma | crisis | over
     cap: 2, compute: 7, income: 4, strain: 0,
-    risk: 2, unrest: 2, tension: 2,
+    risk: 2, unrest: 2, tension: 2, peer: 2,
     rival: 10, rivalStep: 4, theftProof: 0,
     owned: { root: 1 }, counts: {}, when: {}, last: null, dilemma: null, seen: [], accidents: 0,
-    hot: { risk: 0, unrest: 0, tension: 0 }, peak: 1, pressed: [],
+    hot: { risk: 0, unrest: 0, tension: 0, peer: 0 }, peak: 1, pressed: [],
     crisisIndex: 0, crisis: null, calm: 0, paid: [], news: [],
     ending: null, endless: false, won: false,
   };

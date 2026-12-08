@@ -775,7 +775,7 @@ body { background: var(--bg); color: var(--txt); }
 .stop .stem { display: none; }
 
 /* ---- money: the fourth indicator, more is better ---- */
-.riskbar { grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto; }
+.riskbar { grid-template-columns: auto repeat(5, minmax(0, 1fr)) auto; gap: 8px 16px; }
 .meter.money b { color: var(--gold); }
 .segs.cash .seg { --c: var(--gold); }
 .meter.money.ml1 .segs { animation: flashbar 1s ease-in-out infinite; } .meter.money.ml1 b { color: var(--riv); }

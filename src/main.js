@@ -93,7 +93,7 @@ function effects(fx, state, why = {}, ev = '') {
   return out.join('');
 }
 
-const snap = (s = g) => ({ compute: s.compute, income: s.income, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension });
+const snap = (s = g) => ({ compute: s.compute, income: s.income, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension, peer: s.peer });
 function delta(key) {
   if (!prev) return '';
   const d = snap()[key] - prev[key];

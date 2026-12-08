@@ -11,7 +11,7 @@ const ALL = Object.keys(TECHS);
 
 const pickTech = {
   racer: (s) => ready(s, CAP), // only ever buys intelligence
-  careful: (s) => ready(s, REDUCES(worst(s))), // only ever lowers its worst risk
+  careful: (s) => ready(s, REDUCES(worst(s)).filter((id) => TECHS[id].branch !== 'cap')), // only ever lowers its worst risk, never builds intelligence
   // watches all four bars: grows when bankruptcy is the worst one, otherwise lowers its worst risk
   smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? ready(s, CAP) : level(s, worst(s)) >= 3 ? ready(s, REDUCES(worst(s))) : undefined),
 };

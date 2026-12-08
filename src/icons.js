@@ -34,7 +34,7 @@ const P = {
   mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
 };
 P.money = '<path d="M12 2.5v19M16.5 7.5c-1-1.6-2.5-2.2-4.5-2.2-2.6 0-4.6 1.2-4.6 3.2 0 4.7 9.6 2.1 9.6 6.8 0 2-2 3.3-5 3.3-2.3 0-4.1-.8-5.1-2.3"/>';
-P.compute = P.money; P.env = P.leaf;
+P.peer = '<path d="M5 21V4M5 4h11l-2.5 4 2.5 4H5"/>'; P.compute = P.money; P.env = P.leaf;
 P.pen = '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>';
 P.arrow = '<path d="M12 3v15M5 12l7 7 7-7"/>';
 P.link = '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>';
