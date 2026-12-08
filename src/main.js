@@ -151,7 +151,7 @@ function meter(m, pv) {
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
   const note = ''; // colors only
-  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
+  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}${m === 'peer' ? ` <i class="drift" title="${esc(W.rivalsWhy)}">${esc(W.rivalsDrift)}</i>` : ''}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
 

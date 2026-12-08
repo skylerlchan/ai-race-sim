@@ -843,3 +843,6 @@ body[data-tut="1"] .btag rect { animation: tagpulse 1.3s ease-in-out infinite; }
 .fxrow b .rr { margin-left: 6px; font-size: 0.82em; letter-spacing: 0; opacity: 0.9; }
 .fxrow b .rr.down { color: var(--bad, #f0616d); }
 .fxrow b .rr.up { color: var(--good, #4fd1a5); }
+
+/* Peer risk climbs every year on its own. The tag says so, quietly. */
+.meter .grow .drift { font-style: normal; font-size: 10.5px; letter-spacing: 0.04em; color: var(--bad, #f0616d); opacity: 0.85; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 8px; }

@@ -118,6 +118,9 @@ export const rivalLevel = (s) => Math.min(10, Math.floor(s.rival / 10));
 export const rivalNext = (s) => Math.max(1, Math.ceil(((rivalLevel(s) + 1) * 10 - s.rival) / rivalSpeed(s)));
 export const rivalSpeed = (s) => s.rivalStep + (level(s, 'tension') >= 5 ? 2 : level(s, 'tension') >= 4 ? 1 : 0);
 // Chance of an incident each turn, by AI risk level.
+// Other labs advance every year. This is what makes most labs blow out: standing still loses the race,
+// and building to keep up raises every other risk.
+export const RIVALS = { peer: 1 };
 export const INCIDENT = [0, 0, 0.05, 0.12, 0.25, 0.45];
 
 export function costOf(s, id) {
@@ -221,6 +224,7 @@ export function endTurn(state) {
   if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
   s.compute += revenue(s);
+  apply(s, RIVALS); // other labs never stop: peer risk climbs every year unless the lab keeps building
 
   // The first game is meant to be lost. The tutorial makes the player ship a model that failed its safety test
   // (s.doom set), and that model causes an incident every year after. AI incidents climb one level a year,
