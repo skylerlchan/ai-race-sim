@@ -102,15 +102,16 @@ export const WORDS = {
   stats: { compute: 'Money', cap: 'AI XP', risk: 'AI risk', unrest: 'Unrest', tension: 'Geopolitics', income: 'Money', growth: 'AI XP', rival: 'Rival', rivalStep: 'Rival speed', theftProof: 'Theft-proof' },
   branches: { cap: 'Intelligence', safety: 'Safety', people: 'Society', geo: 'Geopolitics' },
 
+  // Every ability is a real product, practice or policy proposal as of 2026.
   techs: {
-    c1: 'Coding agent', c2a: 'Online learning', c2b: 'Mega datacenter', c3a: 'Neuralese memory', c3b: 'Superhuman coder',
-    c4: 'Superhuman AI researcher', c5: 'Superintelligence', cx: 'More chips',
-    s1: 'Red-team tests', s2a: 'Mechanistic interpretability', s2b: 'Weight security', s3a: 'AI monitors', s3b: 'Alignment team',
-    s4: 'Readable reasoning', sx: 'Safety staff',
-    p1: 'Publish the Spec', p2a: 'Whistleblower protection', p2b: 'Job training', p3a: 'Oversight committee', p3b: 'Citizen\'s dividend',
+    c1: 'Coding agents', c2a: 'Long-term memory', c2b: 'Gigawatt datacenter', c3a: 'Agents with no human review', c3b: 'Fully automated coding',
+    c4: 'AI that does AI research', c5: 'Recursive self-improvement', cx: 'More chips',
+    s1: 'Red-team tests', s2a: 'Interpretability research', s2b: 'Weight security', s3a: 'AI monitors', s3b: 'Alignment team',
+    s4: 'Reasoning you can read', sx: 'Safety staff',
+    p1: 'Publish the model spec', p2a: 'Whistleblower protection', p2b: 'Job retraining', p3a: 'Independent oversight board', p3b: 'Universal basic income',
     px: 'Town halls',
-    g1: 'Compute tracking', g2a: 'Export controls', g2b: 'Verification tech', spy: 'Spy on the rival', sab: 'Sabotage their datacenter',
-    g4: 'International deal', g5: 'Datacenter kill switches',
+    g1: 'Chip tracking', g2a: 'Export controls', g2b: 'Treaty inspections', spy: 'Spy on the rival', sab: 'Cyberattack on their datacenter',
+    g4: 'International AI treaty', g5: 'Emergency shutdown pact',
   },
 
   dilemmas: {
@@ -137,11 +138,11 @@ export const WORDS = {
     theft: 'Spies go after your weights',
     covert: 'The rival hides a covert AGI project',
     safetycase: 'A flawed safety case is approved',
-    dividend: 'Citizens demand a dividend',
-    dissolve: 'The international deal starts to dissolve',
-    pause: 'The world calls a pause at expert-level AI',
-    work: 'Life after work begins',
-    trust: 'It is time to trust the AIs',
+    dividend: 'Citizens demand a basic income',
+    dissolve: 'The AI treaty starts to fall apart',
+    pause: 'Governments call for a pause in AI training',
+    work: 'AI takes over most office jobs',
+    trust: 'The AI asks to run without oversight',
   },
 
   // Shown when the player reaches 100. The world depends on how they got there.
