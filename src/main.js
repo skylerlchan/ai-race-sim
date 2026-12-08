@@ -80,11 +80,13 @@ function effects(fx, state, why = {}, ev = '') {
       const lb = levelOf(to);
       stuck = la === lb;
       bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
+      if (state[k] + v > 5) { stuck = false; bar = `${segs(state[k], 5)}<b class="past">${esc(W.past5)}</b>`; } // this row is what shuts the lab down
     } else if (state && k === 'income') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
       stuck = la === lb;
       bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
+      if (v < 0 && state.income + v < 1) { stuck = false; bar = `${segs(la, 5)}<b class="past">${esc(W.past5)}</b>`; }
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -195,6 +197,12 @@ function xy(id) {
   return [Math.cos(a) * t.pos[0], Math.sin(a) * t.pos[0]];
 }
 
+// What would shut the lab down, so the player is warned before it happens. The game has no dice,
+// so trying the move on a copy of the state is exact. Returns the indicator that would go past 5, or null.
+const shutBy = (r) => (r.phase !== 'over' ? null : r.blown ?? (r.doom != null && r.ending === 'loss' ? 'risk' : null));
+const meterName = (m) => (m === 'income' ? W.stats.income : W.stats[m]);
+const warnRow = (text) => `<p class="doomwarn">${icon('accident', 16)}<span>${esc(text)}</span></p>`;
+
 function board() {
   const links = [];
   const nodes = [];
@@ -210,9 +218,11 @@ function board() {
       : st === 'locked' ? ''
       : st === 'gated' ? `<g class="gate" transform="translate(22 -22)"><circle r="11"/>${iconG('lock', 0.55)}</g>`
       : `<g class="cost" transform="translate(22 -22)"><rect x="-15" y="-10" width="30" height="20" rx="10"/><text y="4">$${costOf(g, id)}</text></g>`;
-    nodes.push(`<g class="node ${t.branch} ${st} ${g.owned[id] ? 'has' : ''} ${sel === id ? 'sel' : ''} ${just === id ? 'just' : ''}" data-tech="${id}" tabindex="0" role="button" aria-label="${esc(W.techs[id])}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+    const kills = st === 'ready' && shutBy(buy(g, id));
+    const warnBadge = kills ? `<g class="doomtag" transform="translate(-22 -22)"><circle r="10"/>${iconG('accident', 0.55)}</g>` : '';
+    nodes.push(`<g class="node ${t.branch} ${st} ${kills ? 'doom' : ''} ${g.owned[id] ? 'has' : ''} ${sel === id ? 'sel' : ''} ${just === id ? 'just' : ''}" data-tech="${id}" tabindex="0" role="button" aria-label="${esc(W.techs[id])}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
       <polygon class="ring" points="${HEX}"/><polygon class="disc" points="${HEX}"/>
-      ${iconG(t.icon, 1.05)}${badge}
+      ${iconG(t.icon, 1.05)}${badge}${warnBadge}
       ${t.repeat && n ? `<g class="count" transform="translate(-22 -22)"><circle r="10"/><text y="4">×${n}</text></g>` : ''}
       ${want === id && !g.owned[id] ? `<g class="wanted" transform="translate(0 -40)">${iconG('accident', 0.6)}</g>` : ''}
     </g>`);
@@ -236,7 +246,8 @@ function info() {
   const t = TECHS[sel];
   const st = statusOf(g, sel);
   const cost = costOf(g, sel);
-  const action = st === 'ready' ? `<button class="unlock" id="unlock">${esc(W.unlock)} $${cost}B</button>`
+  const kills = st === 'ready' && shutBy(buy(g, sel));
+  const action = st === 'ready' ? `${kills ? warnRow(W.willShut(meterName(kills))) : ''}<button class="unlock ${kills ? 'danger' : ''}" id="unlock">${esc(W.unlock)} $${cost}B</button>`
     : st === 'poor' ? `<span class="cant">${esc(W.need(cost - g.compute))}</span>`
     : st === 'gated' ? `<span class="cant gatedmsg">${icon('lock', 14)} ${esc(W.gated)}. ${unmet(g, sel).map((u) => `${esc(W.needs)} ${esc(W.stats[u.stat])} ${esc(W.levelMax(u.max))}`).join('. ')}</span>`
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
@@ -264,11 +275,13 @@ function dilemma() {
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
+  const kill = { a: shutBy(answer(g, 'a').state), b: shutBy(answer(g, 'b').state) };
+  const trapped = kill.a && kill.b && !shut; // every order shuts the lab down: the point of the game
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
-  return `<div class="veil"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
+  return `<div class="veil"><div class="modal ${isCrisis ? 'crisis' : ''} ${trapped ? 'trapped' : ''} enter">
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption">${trapped ? `<small class="trapline">${icon('accident', 14)} ${esc(W.noWayOut)}</small>` : ''}<small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -415,12 +428,13 @@ function renderPlay() {
   const pressed = g.news.find((n) => n.type === 'pressure');
   g.news = [];
   if (funded) sound.sfx.evolve();
+  const endKills = g.phase === 'build' && tut == null && shutBy(endTurn(g).state); // ending the year would shut the lab down
   app.innerHTML = `<div class="game ${flash === 'accident' ? 'shake' : ''} ${arriving ? 'arrive' : ''}">
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
       <div class="boardwrap">${board()}<div class="wallet"><b>$${g.compute}B${delta('compute')}</b><small>(${esc(W.nextYear)} +$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}</button></aside>
+      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'} ${endKills ? 'danger' : ''}" id="end">${esc(W.endTurn)}${endKills ? `<small class="endwarn">${icon('accident', 13)} ${esc(W.endShut(meterName(endKills)))}</small>` : ''}</button></aside>
     </div>
     ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
   </div>`;

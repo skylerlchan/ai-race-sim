@@ -909,3 +909,19 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .mtip b { display: flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: .04em; color: var(--txt); }
 .mtip p { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut); }
 .mtip p.eth { color: var(--txt); border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 8px; }
+
+/* Shutdown warnings: shown before a move that would push an indicator past 5. */
+.doomwarn { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.3; color: #ffd9de; background: rgba(140, 42, 58, 0.45); border: 1px solid #b0384c; }
+.doomwarn svg { flex: none; color: #ff6b7d; }
+.unlock.danger { background: linear-gradient(180deg, #e2475c, #a8283b); color: #fff; box-shadow: 0 0 0 1px #ff8a99 inset, 0 0 24px rgba(226, 71, 92, 0.35); }
+.order.doomed { border-color: #b0384c; box-shadow: 0 0 0 1px rgba(176, 56, 76, 0.5) inset; }
+.node .doomtag circle { fill: #c3374b; stroke: #ffb3bd; stroke-width: 1.5; }
+.node .doomtag { color: #fff; animation: doompulse 1.2s ease-in-out infinite; }
+@keyframes doompulse { 50% { opacity: 0.45; } }
+.endbtn.danger { background: linear-gradient(180deg, #c3374b, #7e1f2e); }
+.endbtn .endwarn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; font: 600 12px/1.2 var(--body, system-ui); letter-spacing: 0.02em; text-transform: none; color: #ffe3e7; }
+.caption .trapline { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 4px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #fff; background: #b0384c; }
+.modal.trapped { border-color: #b0384c; box-shadow: 0 0 60px rgba(176, 56, 76, 0.35); }
+.fxrow b.past { color: #ff6b7d; }
+/* The indicator strip sits above the board for its hover cards, but never above an open scenario. */
+.game:has(.veil) .riskbar { z-index: auto; }
