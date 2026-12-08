@@ -74,7 +74,7 @@ export const PHILOSOPHY = {
     s2a: { lens: 'Natural law: knowledge', line: 'Understanding what you built is a good in itself.' },
     s2b: { lens: 'Floridi: stewardship', line: 'Guard what could do harm in the wrong hands.' },
     s3a: { lens: 'Federalist 51', line: 'Set one ambition to check another.' },
-    p1: { lens: 'Kant: publicity', line: 'Rules you can state in public treat people as ends.' },
+    p1: { lens: 'Kant: dignity', line: 'Telling people the rules treats them as ends, not means.' },
     p2b: { lens: 'Care ethics', line: 'Responsibility to the people your product displaces.' },
     p3a: { lens: 'Locke: accountability', line: 'Power is legitimate when someone can say no.' },
     p3b: { lens: 'Rawls: difference principle', line: 'Gains are fair if they help the worst off most.' },

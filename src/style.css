@@ -987,3 +987,4 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .lensname { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgb(150 130 255 / 0.14); color: #cbbcff; font-size: 11px; }
 .mtip .eth b { color: #cbbcff; }
 .choice .lens b, .info .lens b { font-size: 11px; line-height: 1.5; font-family: inherit; margin: 0 4px 0 0; padding: 1px 7px; display: inline-block; letter-spacing: 0.04em; }
+.hslide, .hslide h2, .hslide .hopt, .hslide .hopt b { font-family: var(--disp); }
