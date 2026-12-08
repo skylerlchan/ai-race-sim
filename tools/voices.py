@@ -1,9 +1,22 @@
 """Record every spoken line as audio/<key>.mp3 with a neural voice (Microsoft Edge TTS, free).
 Run again after you change words in src/words.js:
     ~/.local/py/bin/python tools/voices.py
+One voice for every line, with broadcast studio processing:
+    ~/.local/py/bin/python tools/voices.py --voice en-US-SteffanNeural --rate +5% --broadcast
 """
-import asyncio, json, pathlib, subprocess
+import argparse, asyncio, json, pathlib, subprocess
 import edge_tts
+
+ARGS = argparse.ArgumentParser()
+ARGS.add_argument("--voice", help="one Edge voice that reads every line")
+ARGS.add_argument("--rate", default="+5%")
+ARGS.add_argument("--pitch", default="+0Hz")
+ARGS.add_argument("--broadcast", action="store_true", help="add newsroom EQ, compression and loudness")
+ARGS = ARGS.parse_args()
+# High-pass, less mud, more presence, de-ess, compress, a little room, then level to -16 LUFS.
+CHAIN = ("highpass=f=85,equalizer=f=220:t=q:w=1.0:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=3,highshelf=f=9000:g=2,"
+         "deesser=i=0.35,acompressor=threshold=-20dB:ratio=4:attack=4:release=90:makeup=4,"
+         "aecho=0.9:0.18:14|27:0.10|0.06,loudnorm=I=-16:TP=-1.5:LRA=7,alimiter=limit=-1dB:level=disabled")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VOICE, RATE, PITCH = "en-US-ChristopherNeural", "-8%", "-6Hz"  # the narrator
@@ -28,7 +41,15 @@ async def main():
             continue
         anchor = key.startswith("news-") or key.startswith("crisis-")
         v, r, pt = ANCHORS[int(key.split("-")[1]) % 2] if anchor else (VOICE, RATE, PITCH)
-        await edge_tts.Communicate(text, v, rate=r, pitch=pt).save(str(ROOT / "audio" / f"{key}.mp3"))
+        if ARGS.voice:
+            v, r, pt = ARGS.voice, ARGS.rate, ARGS.pitch
+        out = ROOT / "audio" / f"{key}.mp3"
+        await edge_tts.Communicate(text, v, rate=r, pitch=pt).save(str(out))
+        if ARGS.broadcast:
+            raw = out.with_suffix(".raw.mp3")
+            out.rename(raw)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", CHAIN, "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "128k", str(out)], check=True)
+            raw.unlink()
         print("ok", key)
 
 asyncio.run(main())
