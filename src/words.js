@@ -1,78 +1,63 @@
-// EVERY WORD THE PLAYER READS OR HEARS LIVES IN THIS FILE.
+// EVERY WORD THE PLAYER READS LIVES IN THIS FILE.
 // Short labels are working text so the game can be tested. Rewrite them in your own words.
 // Anything in [SQUARE BRACKETS] is a blank that only you can fill. Blanks are never read aloud.
 
 export const WORDS = {
   title: 'AI Race',
   subtitle: '[ONE LINE THAT SAYS WHAT THIS GAME ASKS. YOUR WORDS.]',
-  intro: '[TWO OR THREE SENTENCES THAT SET UP THE DILEMMA. YOUR WORDS.]',
-  disclaimer: 'A simulation. Your lab and the rival lab are invented. The events behind each scene are real and listed in docs/research.md.',
-
-  howHeading: 'How to play',
-  how: [
-    { head: 'You run an AI lab', body: 'A rival lab is one step behind you.' },
-    { head: 'Make six decisions', body: 'Each has two choices. Click one, or press 1 or 2.' },
-    { head: 'Watch your AI', body: 'It evolves as it grows more capable. Its face shows how well you control it.' },
-    { head: 'See where it ends', body: 'There are three endings. Yours depends on what you chose.' },
-  ],
+  how: ['Spend compute on the tree.', 'End the turn. A dilemma arrives.', 'Reach 100 before the rival. Keep accidents low.'],
   play: 'Play',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
-
-  you: 'Your lab',
-  rival: 'Rival lab',
-  capability: 'Capability',
-  safety: 'Safety',
-  decision: (n, total) => `Decision ${n} of ${total}`,
-  continue: 'Continue',
+  endTurn: 'End turn',
+  turn: 'Turn',
+  best: 'Best',
+  score: 'Score',
+  you: 'You',
+  rival: 'Rival',
   again: 'Play again',
-  pathHeading: 'What you chose',
+  keepGoing: 'Keep going',
+  endless: 'Endless',
+  accident: 'Accident!',
+  blocked: 'Theft blocked',
+  owned: 'Owned',
+  locked: 'Locked',
+  hint: 'Pick an ability.',
   verdictHeading: 'What this shows',
   verdict: '[YOUR ARGUMENT, THE STRONGEST OBJECTION, AND YOUR ANSWER. NAME TWO OR THREE COURSE THEORIES. YOUR WORDS.]',
+  disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
 
-  // One entry per decision. "fast" keeps your lead. "careful" protects safety.
-  scenes: {
-    test: {
-      title: 'The failed test',
-      situation: '[WHAT LANDS ON YOUR DESK. TWO OR THREE SENTENCES. YOUR WORDS.]',
-      fast: { label: 'Launch on schedule', result: '[WHAT HAPPENS NEXT. ONE OR TWO SENTENCES. YOUR WORDS.]' },
-      careful: { label: 'Delay and fix it', result: '[WHAT HAPPENS NEXT. ONE OR TWO SENTENCES. YOUR WORDS.]' },
-    },
-    loop: {
-      title: 'The shortcut',
-      situation: '[YOUR WORDS.]',
-      fast: { label: 'Let the AI build the next AI now', result: '[YOUR WORDS.]' },
-      careful: { label: 'Wait and study it first', result: '[YOUR WORDS.]' },
-    },
-    contract: {
-      title: 'The contract',
-      situation: '[YOUR WORDS.]',
-      fast: { label: 'Sign the defense contract', result: '[YOUR WORDS.]' },
-      careful: { label: 'Keep the pledge and decline', result: '[YOUR WORDS.]' },
-    },
-    engineer: {
-      title: 'The engineer',
-      situation: '[YOUR WORDS.]',
-      fast: { label: 'Keep it quiet', result: '[YOUR WORDS.]' },
-      careful: { label: 'Listen and slow down', result: '[YOUR WORDS.]' },
-    },
-    treaty: {
-      title: 'The agreement',
-      situation: '[YOUR WORDS.]',
-      fast: { label: 'Refuse to sign', result: '[YOUR WORDS.]' },
-      careful: { label: 'Sign the binding agreement', result: '[YOUR WORDS.]' },
-    },
-    release: {
-      title: 'The release',
-      situation: '[YOUR WORDS.]',
-      fast: { label: 'Release the weights to everyone', result: '[YOUR WORDS.]' },
-      careful: { label: 'Keep the weights closed', result: '[YOUR WORDS.]' },
-    },
+  stats: { compute: 'Compute', cap: 'Capability', safety: 'Safety', accident: 'Accident rate', happy: 'Happiness', income: 'Compute per turn', growth: 'Capability per turn', rival: 'Rival', rivalStep: 'Rival speed', acc: 'Accident rate', theftProof: 'Theft-proof' },
+  branches: { cap: 'Capability', safety: 'Safety', people: 'Society' },
+
+  techs: {
+    c1: 'Coding agent', c2a: 'Online learning', c2b: 'Mega datacenter', c3a: 'Neuralese memory', c3b: 'Superhuman coder',
+    c4: 'AI researcher', c5: 'Superintelligence', cx: 'Scale up',
+    s1: 'Red-team tests', s2a: 'Interpretability', s2b: 'Weight security', s3a: 'AI monitors', s3b: 'Alignment research',
+    s4: 'Readable reasoning', sx: 'Safety staff',
+    p1: 'Public spec', p2a: 'Whistleblower shield', p2b: 'Job retraining', p3a: 'Oversight committee', p3b: 'Shared dividend',
+    p4: 'Verified treaty', px: 'Public works',
+  },
+
+  dilemmas: {
+    test: { title: 'The model fails a safety test', a: 'Ship anyway', b: 'Delay launch' },
+    theft: { title: 'The rival stole your weights', a: 'Stay quiet', b: 'Tell the government' },
+    contract: { title: 'The military offers a contract', a: 'Sign', b: 'Refuse' },
+    engineer: { title: 'An engineer wants to go public', a: 'Silence them', b: 'Listen' },
+    pause: { title: 'The rival offers a pause', a: 'Reject', b: 'Accept' },
+    weights: { title: 'Release the weights to everyone?', a: 'Open them', b: 'Keep them closed' },
+    successor: { title: 'The AI offers to design its successor', a: 'Let it', b: 'Humans only' },
+    lied: { title: 'The AI lied to its testers', a: 'Patch and go on', b: 'Roll back' },
+    jobs: { title: 'The AI can replace 10,000 workers', a: 'Automate', b: 'Retrain them' },
+    fakes: { title: 'Your AI made election fakes', a: 'Deny it', b: 'Admit and restrict' },
+    town: { title: 'A datacenter would drain a town\'s water', a: 'Build it', b: 'Pay for cooling' },
+    board: { title: 'The board wants a faster launch', a: 'Agree', b: 'Push back' },
   },
 
   endings: {
-    loss: { head: 'You won the race and lost control', tone: 'bad', body: '[WHAT THE PLAYER SEES. THREE OR FOUR SENTENCES. YOUR WORDS.]' },
-    overtaken: { head: 'You slowed down alone', tone: 'warn', body: '[WHAT THE PLAYER SEES. THREE OR FOUR SENTENCES. YOUR WORDS.]' },
-    held: { head: 'Everyone slowed down together', tone: 'good', body: '[WHAT THE PLAYER SEES. THREE OR FOUR SENTENCES. YOUR WORDS.]' },
+    loss: { head: 'You lost control', tone: 'bad', body: '[YOUR WORDS.]' },
+    revolt: { head: 'The public shut you down', tone: 'bad', body: '[YOUR WORDS.]' },
+    overtaken: { head: 'The rival got there first', tone: 'warn', body: '[YOUR WORDS.]' },
+    aligned: { head: 'Superintelligence, under control', tone: 'good', body: '[YOUR WORDS.]' },
   },
 };
