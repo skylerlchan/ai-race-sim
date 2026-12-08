@@ -32,6 +32,7 @@ let just = null; // ability unlocked a moment ago
 let prev = null; // stats at the last draw, for the floating changes
 let arriving = false; // true for the first draw after the title sequence
 let tut = null; // tutorial step, or null when it is closed
+let tutFollow = 0; // animation frame that keeps the tutorial spotlight on its target
 let signOrder = null; // { a, b }: signs a scenario order from the keyboard
 let tutSeen = false;
 // The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
@@ -388,18 +389,34 @@ function renderPlay() {
     const unlockBtn = tut === 1 && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
     const aim = unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target);
-    const r = target.getBoundingClientRect();
-    const box = { l: r.left - 6, t: r.top - 6, w: r.width + 12, h: r.height + 12 };
     const tutEl = app.querySelector('.tut');
+    app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
     if (tut === 3) tutEl.classList.add('bare');
-    tutEl.querySelector('.spot').style.cssText = `left:${box.l}px;top:${box.t}px;width:${box.w}px;height:${box.h}px`;
+    // The screen slides in when a game starts, so the spotlight follows its target every frame
+    // instead of being measured once. Otherwise it sits off to the side, then jumps.
+    const spot = tutEl.querySelector('.spot');
     const sh = tutEl.querySelectorAll('.shade');
-    sh[0].style.cssText = `left:0;top:0;right:0;height:${box.t}px`;
-    sh[1].style.cssText = `left:0;top:${box.t + box.h}px;right:0;bottom:0`;
-    sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
-    sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
-    const a = aim.getBoundingClientRect();
-    tutEl.querySelector('.pointer').style.cssText = `left:${Math.min(innerWidth - 110, Math.max(110, a.left + a.width / 2))}px;top:${a.top - 6}px`;
+    const pointer = tutEl.querySelector('.pointer');
+    let lastKey = '';
+    const place = () => {
+      if (!tutEl.isConnected) return;
+      const r = target.getBoundingClientRect();
+      const a = aim.getBoundingClientRect();
+      const key = [r.left, r.top, r.width, r.height, a.left, a.top].map(Math.round).join();
+      if (key !== lastKey) {
+        lastKey = key;
+        const box = { l: r.left - 6, t: r.top - 6, w: r.width + 12, h: r.height + 12 };
+        spot.style.cssText = `left:${box.l}px;top:${box.t}px;width:${box.w}px;height:${box.h}px`;
+        sh[0].style.cssText = `left:0;top:0;right:0;height:${box.t}px`;
+        sh[1].style.cssText = `left:0;top:${box.t + box.h}px;right:0;bottom:0`;
+        sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
+        sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
+        pointer.style.cssText = `left:${Math.min(innerWidth - 110, Math.max(110, a.left + a.width / 2))}px;top:${a.top - 6}px`;
+      }
+      tutFollow = requestAnimationFrame(place);
+    };
+    cancelAnimationFrame(tutFollow);
+    place();
     document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); tut = tutHelp ? null : 1; tutHelp = false; render(); });
   }
   flash = null; just = null; arriving = false;

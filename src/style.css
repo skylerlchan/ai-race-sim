@@ -811,3 +811,6 @@ body { background: var(--bg); color: var(--txt); }
 
 /* Scenario narration line under the title */
 .caption p.intro { margin: 6px 0 0; font-size: 15px; color: rgba(255,255,255,.82); max-width: 60ch; }
+
+/* the tutorial spotlight is placed every frame by main.js, so it needs no transition of its own */
+.tut .shade, .tut .spot { transition: none; }
