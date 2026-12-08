@@ -1,5 +1,5 @@
 // Plays many seeded games with simple strategies and prints how each tends to end.
-// The game is twelve rounds long. The ending is where the lab stands after the last one.
+// The game is seven rounds long. The ending is where the lab stands after the last one.
 // Usage: node test/game.mjs
 import { TECHS, CRISES, DILEMMAS, METERS, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level } from '../src/game.js';
 

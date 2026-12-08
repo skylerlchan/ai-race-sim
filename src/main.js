@@ -1,6 +1,6 @@
 import { SOURCES } from './sources.js';
 import { EVIDENCE } from './evidence.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, moneyLevel, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -63,13 +63,15 @@ function effects(fx, state, why = {}, ev = '') {
   for (const [k, v] of Object.entries(fx)) {
     if (k === 'theft' || k === 'cap' || !v) continue; // the AI level is not shown
     const good = BAD_WHEN_UP.has(k) ? v < 0 : v > 0;
-    const per = k === 'income' ? '<small>/turn</small>' : '';
+    const per = k === 'income' ? `<small>${esc(W.perYear)}</small>` : '';
     let bar = k === 'theftProof' ? '' : `<b>${amount(k, v)}${per}</b>`;
     if (state && METERS.includes(k)) {
       const to = after(state, { [k]: v })[k];
       const la = levelOf(state[k]);
       const lb = levelOf(to);
       bar = `${segs(state[k], to)}<b>${la === lb ? esc(W.noChange) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
+    } else if (state && k === 'income') {
+      bar = `${segs(bankLevel(state), bankLevel(after(state, { income: v })))}${bar}`;
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -86,7 +88,7 @@ function effects(fx, state, why = {}, ev = '') {
   return out.join('');
 }
 
-const snap = (s = g) => ({ compute: s.compute, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension });
+const snap = (s = g) => ({ compute: s.compute, income: s.income, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension });
 function delta(key) {
   if (!prev) return '';
   const d = snap()[key] - prev[key];
@@ -144,11 +146,11 @@ function needText(n) {
   return n.tech ? W.techs[n.tech] : `${W.stats[n.stat]} ${W.levelMax(n.max)}`;
 }
 
-// The fourth indicator. Unlike the risks, more is better: a lab with no revenue falls behind.
+// The fourth risk. It rises as yearly profit falls.
 function moneyMeter(pv) {
-  const lv = moneyLevel(g);
-  const to = pv ? moneyLevel({ income: pv.income ?? g.income }) : lv;
-  return `<div class="meter money ml${lv}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b>$${g.income}B${esc(W.perYear)}</b></div>${segs(lv, to, 5, 'cash')}</div>`;
+  const lv = bankLevel(g);
+  const to = pv ? bankLevel({ income: pv.income ?? g.income }) : lv;
+  return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b>$${g.income}B${esc(W.perYear)}</b></div>${segs(lv, to)}</div>`;
 }
 
 function leftPanel() {
