@@ -249,7 +249,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.9, news: 4.6, crisis: 49.5, question: 49.7, title: 55.1, menu: 58.7 };
+export const INTRO = { welcome: 0.6, news: 3.4, crisis: 40.8, question: 41.0, title: 45.4, menu: 48.6 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;

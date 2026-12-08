@@ -755,3 +755,11 @@ body { background: var(--bg); color: var(--txt); }
 .ticker div { animation-duration: 26s; }
 .bug { background: #d10a1e; color: #fff; font-size: 15px; padding: 8px 14px; } .bug i { background: #fff; }
 .win { top: 6%; }
+
+/* ---- BREAKING NEWS slams once, on the first headline only ---- */
+.card.on::before { content: none; }
+.card[data-card="0"].on::before { content: "BREAKING NEWS"; animation-duration: 0.6s; }
+.card.on::after { animation: redflash 0.5s ease-out both; }
+.card[data-card="0"].on::after { animation-delay: 0.5s; }
+.card.on .third { animation-delay: 0s; animation-duration: 0.25s; } .card[data-card="0"].on .third { animation-delay: 0.5s; }
+.card.on .win { animation-duration: 0.4s, 3.8s; }

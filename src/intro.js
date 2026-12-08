@@ -86,7 +86,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
     // One headline at a time. Nobody talks over anybody.
-    const paces = [3.94, 3.69, 4.1, 4.5, 4.81, 5.1, 5.34, 3.59, 5.11, 4.77]; // seconds on screen: each anchor, sped up, finishes before the next starts
+    const paces = [3.73, 3.01, 3.36, 3.7, 3.96, 4.2, 4.4, 2.94, 4.21, 3.93]; // seconds on screen: each anchor, sped up, finishes before the next starts
     const unit = (cue.crisis - cue.news) / paces.reduce((x, y) => x + y, 0);
     let when = cue.news;
     W.news.forEach((n, i) => {
@@ -94,7 +94,7 @@ export function runIntro(root, { direct = false, onPlay }) {
         phase('news');
         cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
         sound.sfx.cut();
-        sound.layer(`news-${i}`, { rate: 1.22 }); // faster reads sound urgent
+        setTimeout(() => sound.layer(`news-${i}`, { rate: 1.45 }), i ? 0 : 500); // fast reads sound urgent. The first waits for the slam.
         if (i === 0) sound.sfx.sting();
       });
       when += paces[i] * unit;
