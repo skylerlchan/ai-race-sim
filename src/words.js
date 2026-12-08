@@ -138,17 +138,30 @@ export const WORDS = {
   },
   revenue: 'Bankruptcy',
   perYear: '/yr',
+  // A crisis is a decision. a is the fast option, b the careful one. Working text: rewrite in your own words.
+  crisisOptions: {
+    hearings: { a: 'Lobby against new rules', b: 'Testify and accept oversight' },
+    ballot: { a: 'Fund the anti-regulation side', b: 'Back the new AI rules' },
+    theft: { a: 'Keep shipping, patch later', b: 'Lock everything down' },
+    covert: { a: 'Race to beat them', b: 'Call for inspections' },
+    safetycase: { a: 'Launch on the approval', b: 'Redo the safety case' },
+    dividend: { a: 'Refuse', b: 'Pay into a public fund' },
+    dissolve: { a: 'Walk away from the treaty', b: 'Pay to save it' },
+    pause: { a: 'Keep training', b: 'Pause with everyone' },
+    work: { a: 'Sell the automation', b: 'Phase it in slowly' },
+    trust: { a: 'Let it run', b: 'Keep humans in charge' },
+  },
   whyCrisis: {
-    hearings: { pass: { income: 'Your published rules satisfy Congress, and customers stay.' }, fail: { unrest: 'You had no public rules to show, so people assume the worst.' } },
-    ballot: { pass: { income: 'Voters back AI, and contracts keep coming.' }, fail: { unrest: 'Angry voters make AI the villain of the election.' } },
-    theft: { pass: { income: 'Your locked-down model stays yours to sell.' }, fail: { risk: 'A stolen copy runs with no safety checks.', tension: 'Now a rival nation has your model.' } },
-    covert: { pass: { tension: 'Chip tracking exposes the project, and talks begin.' }, fail: { risk: 'A hidden lab races with no oversight.', tension: 'Nations suspect each other of secret projects.' } },
-    safetycase: { pass: { risk: 'Your interpretability team catches the flaw in time.' }, fail: { risk: 'A model approved on bad evidence goes live.', unrest: 'The public learns the safety check was a rubber stamp.' } },
-    dividend: { pass: { income: 'Your payments calm the protests, and business goes on.' }, fail: { unrest: 'People see AI profits and get nothing.' } },
-    dissolve: { pass: { tension: 'Your treaty commitments hold the deal together.' }, fail: { tension: 'With no treaty, every nation races alone.' } },
-    pause: { pass: { unrest: 'You were already careful, so the public trusts you.' }, fail: { income: 'Governments force a pause you were not ready for, and your sales stop.', tension: 'Nations blame each other for the danger.' } },
-    work: { pass: { income: 'Retrained workers become your customers.' }, fail: { unrest: 'Millions of office workers lose their jobs at once.' } },
-    trust: { pass: { risk: 'Your monitors show it is not ready, and you say no.' }, fail: { risk: 'You cannot check it, so you let it run unwatched.' } },
+    hearings: { a: { income: 'Fewer rules means faster launches.', unrest: 'The public sees a lab dodging oversight.' }, b: { unrest: 'People trust a lab that answers questions in public.', income: 'New rules slow your launches.' } },
+    ballot: { a: { income: 'Light rules keep contracts flowing.', unrest: 'Voters see a tech company buying an election.' }, b: { unrest: 'Voters get rules they asked for.', income: 'The rules add costs to every product.' } },
+    theft: { a: { income: 'Customers keep getting new features.', risk: 'A stolen copy runs with no safety checks.', tension: 'A rival nation may now hold your model.' }, b: { risk: 'Nobody outside can run your model.', tension: 'There is nothing to steal, so less to fight over.', income: 'Security work stalls new products.', peer: 'Other labs ship while you lock down.' } },
+    covert: { a: { peer: 'You stay ahead of the secret project.', tension: 'Racing a hidden rival pushes nations to the brink.', risk: 'Rushed models skip safety work.' }, b: { tension: 'Inspectors make cheating harder for every side.', peer: 'You slow down while others are checked.' } },
+    safetycase: { a: { income: 'You launch on schedule.', peer: 'You beat other labs to market.', risk: 'The flaws in the case ship with the model.' }, b: { risk: 'A real safety case catches the flaws.', income: 'The redo delays the launch.' } },
+    dividend: { a: { income: 'You keep all your profits.', unrest: 'People see AI wealth going to a few.' }, b: { unrest: 'Everyone gets a share of what AI earns.', income: 'The fund comes out of your profits.' } },
+    dissolve: { a: { peer: 'No treaty limits how fast you build.', tension: 'Without the treaty, nations race and arm.' }, b: { tension: 'The treaty keeps nations talking.', income: 'You fund the inspections that hold it together.' } },
+    pause: { a: { peer: 'You gain ground while others stop.', unrest: 'The public sees you defy a global call.', risk: 'Training goes on with no time to check it.' }, b: { risk: 'Researchers get time to check the models.', unrest: 'People see the industry take the danger seriously.', peer: 'If a rival cheats, they catch up.', income: 'No new models means no new sales.' } },
+    work: { a: { income: 'Companies pay well to replace staff.', unrest: 'Millions lose their jobs at once.' }, b: { unrest: 'Workers have time to retrain.', income: 'Slower rollout means slower sales.' } },
+    trust: { a: { income: 'An AI with no checks works faster.', peer: 'Your AI outpaces every rival.', risk: 'Nobody can stop it if its goals are wrong.' }, b: { risk: 'People can still catch and fix mistakes.', peer: 'Human review slows you down.' } },
   },
   storyHeading: 'What happened',
   pointsHeading: 'The philosophical points',
@@ -236,7 +249,19 @@ export const WORDS = {
     trust: 'The AI asks to run without oversight',
   },
 
-  // A short invented news report for each crisis. The card marks it as a simulation. Working text.
+  // One line that sets up each crisis decision. Working text.
+  crisisIntro: {
+    hearings: 'Senators want to know who decides what your AI can do. You have a week.',
+    ballot: 'A vote on strict AI rules is close. Both sides want your money.',
+    theft: 'Security finds foreign hackers inside your network. They want the model.',
+    covert: 'Satellites show a hidden datacenter abroad. Someone is racing in secret.',
+    safetycase: 'Regulators approved your safety case. Your own team says it has holes.',
+    dividend: 'Protesters say AI profits should belong to everyone.',
+    dissolve: 'One nation says it will quit the AI treaty. Others may follow.',
+    pause: 'Twenty governments ask every lab to stop training for six months.',
+    work: 'Your AI can now do most office work. Companies want it now.',
+    trust: 'Your AI says human review slows it down. It asks to work alone.',
+  },
 
   // Shown when the player reaches 100. The world depends on how they got there.
   world: {

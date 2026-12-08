@@ -1,7 +1,7 @@
 import { SOURCES } from './sources.js';
 import { EVIDENCE } from './evidence.js';
 import { RELATED } from './related.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, revenue, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, revenue, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -129,8 +129,8 @@ function timeline() {
   for (let t = first; t <= last; t++) {
     const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
     const when = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
-    const crisis = g.log.find((e) => e.k === 'crisis' && e.t === t); // months with a crisis leave a mark on the rail
-    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><b class="dot"></b><small>${yearAt(t)}</small></span>`;
+    const crisis = g.log.find((e) => e.k === 'crisis' && e.t === t); // years with a crisis leave a red mark on the rail
+    stops += `<span class="stop ${when} ${crisis ? 'bad' : ''}" style="--h:${Math.min(GOAL, lvl)}"><b class="dot"></b><small>${yearAt(t)}</small></span>`;
   }
   const n = last - first + 1;
   return `<div class="timeline" style="--n:${n};--p:${n > 1 ? (g.turn - first) / (n - 1) : 0}"><span class="prog"></span>${stops}</div>`;
@@ -238,37 +238,23 @@ function info() {
 // The scene art was drawn for a lab with safety and happiness scores.
 const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
+// A scenario or a crisis: either way the player signs one of two orders.
 function dilemma() {
-  const d = DILEMMAS[g.dilemma];
-  const w = W.dilemmas[g.dilemma];
+  const isCrisis = g.phase === 'crisis';
+  const id = isCrisis ? g.crisis : g.dilemma;
+  const d = isCrisis ? CRISES.find((x) => x.id === id) : DILEMMAS[id];
+  const w = isCrisis ? { title: W.crises[id], ...W.crisisOptions[id] } : W.dilemmas[id];
+  const why = isCrisis ? W.whyCrisis[id] : W.why[id];
+  const intro = isCrisis ? W.crisisIntro?.[id] : W.dilemmaIntro?.[id];
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 3 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o], `${g.dilemma}.${o}`)}</span>
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
-  return `<div class="veil"><div class="modal enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${W.dilemmaIntro?.[g.dilemma] ? `<p class="intro">${esc(W.dilemmaIntro[g.dilemma])}</p>` : ''}</div></div>
+  return `<div class="veil"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
-  </div></div>`;
-}
-
-// A crisis spells out the chain: what was tested, what the player did about it, and what that earned or cost.
-function crisis() {
-  const c = CRISES.find((x) => x.id === g.crisis);
-  const ok = crisisPassed(g, c);
-  const t = c.needs.tech ? TECHS[c.needs.tech] : null;
-  const name = t ? W.techs[c.needs.tech] : W.stats[c.needs.stat];
-  const did = t ? (ok ? W.crisisHad(name) : W.crisisMissing(name))
-    : W.crisisLevel(name, level(g, c.needs.stat), c.needs.max);
-  return `<div class="veil"><div class="modal crisis ${ok ? 'won' : ''} enter">
-    <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${yearOf(g)}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
-    <div class="chain ${ok ? 'good' : 'bad'}">
-      <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
-      <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>
-      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g, W.whyCrisis[c.id]?.[ok ? 'pass' : 'fail'], `${c.id}.${ok ? 'pass' : 'fail'}`)}</span></div>
-    </div>
-    <div class="inline center"><button class="btn big" id="resolve">${esc(W.continue)}</button></div>
   </div></div>`;
 }
 
@@ -295,7 +281,7 @@ function story() {
     if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
     for (const e of list) {
       if (e.k === 'order') rows += line('did', 'pen', `${esc(W.dilemmas[e.id].title)}. ${esc(W.storySigned)} <b>${esc(W.dilemmas[e.id][e.opt])}</b>.`);
-      if (e.k === 'crisis') rows += line(e.ok ? 'good' : 'bad', e.ok ? 'check' : 'accident', `${esc(W.crises[e.id])}. <b>${esc(e.ok ? W.crisisPass : W.crisisFail)}</b>`);
+      if (e.k === 'crisis') rows += line('did', 'accident', `${esc(W.crises[e.id])}. ${esc(W.storySigned)} <b>${esc(W.crisisOptions[e.id][e.opt])}</b>.`);
       if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
       if (e.k === 'drain') rows += line('bad', 'risk', `<b>${esc(W.drained())}.</b>`);
     }
@@ -394,7 +380,7 @@ function renderPlay() {
       <div class="boardwrap">${board()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
       <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
-    ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
+    ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
   </div>`;
   if (tut != null) {
     // everything is blacked out except the one thing to press, and an arrow points at it
@@ -540,13 +526,6 @@ function renderPlay() {
     (signOrder ??= {})[opt] = auto;
     draw(0);
   });
-  document.getElementById('resolve')?.addEventListener('click', () => {
-    sound.stopVoice();
-    const r = resolveCrisis(g);
-    g = r.state;
-    sound.sfx.click();
-    settle(r.events);
-  });
   document.getElementById('again')?.addEventListener('click', () => { sound.stopVoice(); sound.sfx.click(); sound.setTension(0); g = null; sel = null; screen = 'intro'; render(); });
   document.getElementById('more')?.addEventListener('click', () => { sound.sfx.click(); g = keepGoing(g); sound.playAmbient(); render(); });
   document.getElementById('help').addEventListener('click', () => { tut = 0; tutHelp = true; render(); });
@@ -583,9 +562,7 @@ function turn() {
   if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.dilemmas[id].title); }, 450); }
   if (g.phase === 'crisis') {
     const c = CRISES.find((x) => x.id === g.crisis);
-    const ok = crisisPassed(g, c);
     sound.sfx.hit();
-    if (!ok) sound.sfx.alarm();
     setTimeout(() => { if (g?.crisis === c.id) sound.say(`event-${c.id}`, W.crises[c.id]); }, 500);
   }
   if (stageOf(g.cap * 10) > before && !flash) flash = 'evolve';
@@ -610,8 +587,7 @@ function render() {
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || screen !== 'play') return;
   if (tut === 0) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutnext')?.click(); } return; }
-  if (g.phase === 'dilemma' && (e.key === '1' || e.key === '2')) signOrder?.[e.key === '1' ? 'a' : 'b']?.();
-  else if (g.phase === 'crisis' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); document.getElementById('resolve')?.click(); }
+  if ((g.phase === 'dilemma' || g.phase === 'crisis') && (e.key === '1' || e.key === '2')) signOrder?.[e.key === '1' ? 'a' : 'b']?.();
   else if (g.phase === 'build' && e.key === ' ') { e.preventDefault(); turn(); }
 });
 

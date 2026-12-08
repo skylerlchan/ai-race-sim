@@ -1,7 +1,7 @@
 // Plays many seeded games with simple strategies and prints how each tends to end.
-// The game is seven rounds long. The ending is where the lab stands after the last one.
+// The game is seven rounds long unless an indicator is pushed past 5, which shuts the lab down at once.
 // Usage: node test/game.mjs
-import { TECHS, CRISES, DILEMMAS, METERS, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level, bankLevel } from '../src/game.js';
+import { TECHS, CRISES, DILEMMAS, METERS, ROUNDS, newGame, buy, endTurn, answer, statusOf, level, bankLevel } from '../src/game.js';
 
 const REDUCES = (m) => Object.keys(TECHS).filter((id) => (TECHS[id].fx[m] || 0) < 0);
 const worst = (s) => METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
@@ -16,7 +16,8 @@ const pickTech = {
   smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? ready(s, CAP) : level(s, worst(s)) >= 3 ? ready(s, REDUCES(worst(s))) : undefined),
 };
 // The racing choice is the one that pays more each year. The cautious choice is the other one.
-const paying = (s) => ((DILEMMAS[s.dilemma].a.income || 0) >= (DILEMMAS[s.dilemma].b.income || 0) ? 'a' : 'b');
+const options = (s) => (s.phase === 'crisis' ? CRISES[s.crisisIndex % CRISES.length] : DILEMMAS[s.dilemma]);
+const paying = (s) => ((options(s).a.income || 0) >= (options(s).b.income || 0) ? 'a' : 'b');
 const costly = (s) => (paying(s) === 'a' ? 'b' : 'a');
 const pickOption = { racer: paying, careful: costly, smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? paying(s) : costly(s)) };
 
@@ -25,8 +26,7 @@ function play(strategy, seed) {
   for (let guard = 0; guard < 200 && s.phase !== 'over'; guard++) {
     for (let n = 0; n < 20; n++) { const pick = pickTech[strategy](s); if (!pick) break; s = buy(s, pick); }
     s = endTurn(s).state;
-    if (s.phase === 'dilemma') s = answer(s, pickOption[strategy](s)).state;
-    if (s.phase === 'crisis') s = resolveCrisis(s).state;
+    if (s.phase === 'dilemma' || s.phase === 'crisis') s = answer(s, pickOption[strategy](s)).state;
   }
   return s;
 }
@@ -43,14 +43,14 @@ for (const strategy of ['racer', 'careful', 'smart']) {
     counts[e] = (counts[e] || 0) + 1;
     seen.add(e);
     cap += s.cap;
-    if (s.turn !== ROUNDS || s.hist.length !== ROUNDS) { console.log('a game must last exactly', ROUNDS, 'rounds:', strategy, seed, s.turn); bad = true; }
+    if (s.blown ? s.turn > ROUNDS || s.hist.length !== s.turn : s.turn !== ROUNDS || s.hist.length !== ROUNDS) { console.log('a game lasts', ROUNDS, 'rounds unless an indicator blows past 5:', strategy, seed, s.turn); bad = true; }
     for (const k of ['cap', 'compute', ...METERS]) if (!Number.isFinite(s[k]) || s[k] < 0) bad = true;
     if (seed === 9 && JSON.stringify(play(strategy, 9)) !== JSON.stringify(s)) bad = true;
   }
   results[strategy] = counts;
   console.log(strategy.padEnd(8), 'avg AI level', (cap / 300).toFixed(1), JSON.stringify(counts));
 }
-for (const c of CRISES) if (c.needs.tech && !TECHS[c.needs.tech]) { console.log('crisis needs a missing ability:', c.id); bad = true; }
+// Every crisis is a decision: both options have a gain and a cost.
 for (const [id, t] of Object.entries(TECHS)) if (t.parent !== 'root' && !TECHS[t.parent]) { console.log('missing parent:', id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (![...METERS, 'income', 'compute'].some((k) => t.fx[k])) { console.log('every ability must move money or a risk level:', id); bad = true; }
 // Every ability has a gain and a cost, and its gain lowers its own branch's risk.
@@ -60,6 +60,10 @@ for (const [id, t] of Object.entries(TECHS)) {
   const fx = Object.entries(t.fx).filter(([k, v]) => v && k !== 'cap');
   if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('needs a gain and a cost:', id); bad = true; }
   if (!((t.fx[OWN[t.branch]] || 0) < 0)) { console.log(`must lower ${OWN[t.branch]}:`, id); bad = true; }
+}
+for (const c of CRISES) for (const o of ['a', 'b']) {
+  const fx = Object.entries(c[o] || {}).filter(([, v]) => v);
+  if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('crisis option needs a gain and a cost:', c.id, o); bad = true; }
 }
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
 if (Object.values(results).length && (results.careful.aligned || results.racer.aligned)) { console.log('pure caution and pure racing must both fail'); bad = true; }

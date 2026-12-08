@@ -62,19 +62,19 @@ export const DILEMMAS = {
 };
 const DILEMMA_IDS = Object.keys(DILEMMAS);
 
-// Crises arrive in this order, on turns the player cannot predict. It tests one thing the player did or did not do.
-// needs: { tech } or { stat, max } where max is the highest level allowed.
+// Crises arrive in this order, on turns the player cannot predict. Each one is a decision, like a scenario:
+// a fast option (a) and a careful option (b), each with a gain and a cost.
 export const CRISES = [
-  { id: 'hearings', year: 2027, art: 'treaty', needs: { tech: 'p1' }, pass: { income: 1 }, fail: { unrest: 1 } },
-  { id: 'ballot', year: 2028, art: 'held', needs: { stat: 'unrest', max: 2 }, pass: { income: 1 }, fail: { unrest: 1 } },
-  { id: 'theft', year: 2029, art: 'engineer', needs: { tech: 's2b' }, pass: { income: 1 }, fail: { risk: 1, tension: 1 } },
-  { id: 'covert', year: 2029, art: 'treaty', needs: { tech: 'g1' }, pass: { tension: -1 }, fail: { risk: 1, tension: 1 } },
-  { id: 'safetycase', year: 2031, art: 'test', needs: { tech: 's2a' }, pass: { risk: -1 }, fail: { risk: 1, unrest: 1 } },
-  { id: 'dividend', year: 2033, art: 'held', needs: { tech: 'p3b' }, pass: { income: 1 }, fail: { unrest: 2 } },
-  { id: 'dissolve', year: 2034, art: 'treaty', needs: { tech: 'g4' }, pass: { tension: -1 }, fail: { tension: 2 } },
-  { id: 'pause', year: 2035, art: 'contract', needs: { stat: 'risk', max: 3 }, pass: { unrest: -1 }, fail: { income: -1, tension: 1 } },
-  { id: 'work', year: 2036, art: 'engineer', needs: { tech: 'p2b' }, pass: { income: 1 }, fail: { unrest: 1 } },
-  { id: 'trust', year: 2039, art: 'loop', needs: { tech: 's3a' }, pass: { risk: -1 }, fail: { risk: 2 } },
+  { id: 'hearings', art: 'treaty', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
+  { id: 'ballot', art: 'held', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
+  { id: 'theft', art: 'engineer', a: { income: 1, risk: 1, tension: 1 }, b: { risk: -1, tension: -1, income: -1, peer: 1 } },
+  { id: 'covert', art: 'treaty', a: { peer: -1, tension: 1, risk: 1 }, b: { tension: -1, peer: 1 } },
+  { id: 'safetycase', art: 'test', a: { income: 1, peer: -1, risk: 1 }, b: { risk: -1, income: -1 } },
+  { id: 'dividend', art: 'held', a: { income: 1, unrest: 2 }, b: { unrest: -2, income: -1 } },
+  { id: 'dissolve', art: 'treaty', a: { peer: -1, tension: 2 }, b: { tension: -1, income: -1 } },
+  { id: 'pause', art: 'contract', a: { peer: -1, unrest: 1, risk: 1 }, b: { risk: -1, unrest: -1, peer: 1, income: -1 } },
+  { id: 'work', art: 'engineer', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
+  { id: 'trust', art: 'loop', a: { income: 1, peer: -1, risk: 2 }, b: { risk: -1, peer: 1 } },
 ];
 // Investors pay out when AI XP crosses these marks.
 export const FUNDING = [[4, 5], [6, 6], [8, 8]];
@@ -149,7 +149,6 @@ export const bankLevel = (s) => Math.max(1, Math.min(5, 6 - s.income));
 export const revenue = (s) => 2 * Math.max(1, Math.min(5, s.income)) - 1;
 export const yearAt = (turn) => 2026 + turn;
 export const yearOf = (s) => yearAt(s.turn);
-export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
 export function statusOf(s, id) {
   const t = TECHS[id];
   if (s.owned[id] && !t.repeat) return 'owned';
@@ -164,6 +163,9 @@ function apply(s, fx, events) {
     if (k === 'rival' && fx.theft && s.theftProof) { events?.push({ type: 'blocked' }); continue; }
     s[k] += v;
   }
+  // Pushing an indicator past 5 out of 5 blows the lab out: it is shut down at once.
+  for (const m of METERS) if (s[m] > 5) s.blown ??= m;
+  if (s.income < 1 && (fx.income || 0) < 0) s.blown ??= 'income';
   s.cap = Math.max(1, s.cap);
   if (!s.owned.c5) s.cap = Math.min(s.cap, GOAL - 1); // only the last ability reaches the top level
   for (const m of METERS) s[m] = clamp(s[m], 1, 5);
@@ -187,6 +189,7 @@ export function buy(state, id) {
   s.when[id] ??= yearOf(s); // remembered so a crisis can say when the player prepared
   apply(s, TECHS[id].fx);
   fund(s);
+  blowout(s, []);
   return s;
 }
 
@@ -194,6 +197,15 @@ function finish(s, ending, events) {
   s.phase = 'over';
   s.ending = ending;
   events.push({ type: 'ending', ending });
+}
+
+// Ends the game at once if an indicator was pushed past 5. Returns true when it did.
+function blowout(s, events) {
+  if (!s.blown || s.phase === 'over') return false;
+  s.hist.push(s.cap);
+  finish(s, s.blown === 'income' ? 'broke' : ENDS[s.blown], events);
+  events.push({ type: 'blowout', meter: s.blown });
+  return true;
 }
 
 const TAG_OF = { cap: 'risk', safety: 'risk', people: 'unrest', geo: 'tension' };
@@ -227,6 +239,8 @@ export function endTurn(state) {
     apply(s, {});
     if (level(s, 'risk') >= 5) { s.hist.push(s.cap); finish(s, 'loss', events); return { state: s, events }; }
   }
+
+  if (blowout(s, events)) return { state: s, events };
 
   // The game always lasts twelve months. The ending is where the lab stands after the last one.
   if (s.turn >= ROUNDS && !s.endless) {
@@ -264,29 +278,25 @@ export function endTurn(state) {
   return { state: s, events };
 }
 
+// The player signs one order, in a scenario or a crisis.
 export function answer(state, option) {
-  if (state.phase !== 'dilemma') return { state, events: [] };
+  if (state.phase !== 'dilemma' && state.phase !== 'crisis') return { state, events: [] };
   const s = structuredClone(state);
   const events = [];
-  s.log.push({ t: s.turn, k: 'order', id: s.dilemma, opt: option });
-  apply(s, DILEMMAS[s.dilemma][option], events);
+  if (s.phase === 'crisis') {
+    const c = CRISES[s.crisisIndex % CRISES.length];
+    s.log.push({ t: s.turn, k: 'crisis', id: c.id, opt: option });
+    apply(s, c[option], events);
+    s.crisisIndex++;
+    s.crisis = null;
+  } else {
+    s.log.push({ t: s.turn, k: 'order', id: s.dilemma, opt: option });
+    apply(s, DILEMMAS[s.dilemma][option], events);
+    s.dilemma = null;
+  }
   fund(s);
-  s.dilemma = null;
   s.phase = 'build';
-  return { state: s, events };
-}
-
-// The player has seen the crisis. Apply what their earlier choices earned them.
-export function resolveCrisis(state) {
-  if (state.phase !== 'crisis') return { state, events: [] };
-  const s = structuredClone(state);
-  const events = [];
-  const c = CRISES[s.crisisIndex % CRISES.length];
-  s.log.push({ t: s.turn, k: 'crisis', id: c.id, ok: crisisPassed(s, c) });
-  apply(s, crisisPassed(s, c) ? c.pass : c.fail);
-  s.crisisIndex++;
-  s.crisis = null;
-  s.phase = 'build';
+  blowout(s, events);
   return { state: s, events };
 }
 
