@@ -165,36 +165,17 @@ export const EVIDENCE = {
   "title": "Secure, Governable Chips",
   "date": "2024-01-08"
  },
- "g2a.risk": {
+ "g2a.tension": {
   "source": "Superintelligence Strategy",
   "url": "https://www.nationalsecurity.ai/chapter/deterrence-with-mutual-assured-ai-malfunction-maim",
   "title": "Superintelligence Strategy: Deterrence with Mutual Assured AI Malfunction (MAIM)",
-  "date": "2025-03-05",
-  "reason": "Chip controls keep powerful AI out of rogue hands."
- },
- "g2a.tension": {
-  "source": "Reuters",
-  "url": "https://www.reuters.com/world/china/china-says-it-will-take-countermeasures-if-us-imposes-new-chip-curbs-2026-11-17/",
-  "title": "China says it will take countermeasures if US imposes new chip curbs",
-  "date": "2026-11-17"
+  "date": "2025-03-05"
  },
  "g2b.tension": {
   "source": "arXiv",
   "url": "https://arxiv.org/abs/2408.16074",
   "title": "Verification methods for international AI agreements",
   "date": "2024-08-28"
- },
- "spy.income": {
-  "source": "Situational Awareness",
-  "url": "https://situational-awareness.ai/lock-down-the-labs/",
-  "title": "IIIb. Lock Down the Labs: Security for AGI",
-  "date": "2024-06-04"
- },
- "spy.tension": {
-  "source": "The Register",
-  "url": "https://www.theregister.com/ai-and-ml/2026/07/23/senior-white-house-official-claims-chinas-k3-model-stolen-from-anthropic/5276804",
-  "title": "Senior White House official claims China's K3 model stolen from Anthropic",
-  "date": "2026-07-23"
  },
  "g4.tension": {
   "source": "arXiv",

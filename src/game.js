@@ -15,6 +15,8 @@ export const DRAIN = [0, 0, 0, 0, 0, 0]; // off: the AI level is no longer shown
 export const SAFE_LEVEL = 3; // the highest AI risk level you may win with
 const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war', peer: 'overtaken' }; // two turns at level 5 end the game
 
+// Every ability has a gain and a cost. Its gain always includes lowering its own branch's risk:
+// intelligence lowers peer risk, safety AI incidents, society unrest, geopolitics geopolitics.
 // fx keys: cap (AI level, whole levels only), compute, income, rival, rivalStep, theftProof, and the three risks
 export const TECHS = {
   // ---- intelligence ----
@@ -26,7 +28,7 @@ export const TECHS = {
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1, income: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1, income: -1 } },
-  s2b: { branch: 'safety', parent: 's1', cost: 5, pos: [170, 18], icon: 'lock', fx: { tension: -1, income: -1 } },
+  s2b: { branch: 'safety', parent: 's1', cost: 5, pos: [170, 18], icon: 'lock', fx: { risk: -1, tension: -1, income: -1 } },
   s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -2, income: -1, peer: 1 } },
   // ---- society ----
   p1: { branch: 'people', parent: 'root', cost: 3, pos: [95, 0], icon: 'book', fx: { unrest: -1, income: -1 } },
@@ -35,9 +37,9 @@ export const TECHS = {
   p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 8], icon: 'coins', fx: { unrest: -2, income: -1 } },
   // ---- geopolitics ----
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1, income: -1 } },
-  g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1, income: -1, peer: -1 } },
+  g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { tension: -1, income: -1, peer: -1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1, income: -1 } },
-  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { income: 1, tension: 1, peer: -1 } },
+  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { tension: -1, income: -1, peer: -1 } },
   g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -1 } },
 };
 

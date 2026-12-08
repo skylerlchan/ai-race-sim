@@ -838,3 +838,8 @@ body[data-tut="1"] .btag rect { animation: tagpulse 1.3s ease-in-out infinite; }
 /* Tutorial: the safe order is shut, so the first scenario always ships the failed model. */
 .modal .choices .order.locked { opacity: 0.28; filter: grayscale(1); pointer-events: none; }
 .modal .choices .order.locked .signline small, .modal .choices .order.locked .pen { visibility: hidden; }
+
+/* The run-rate change beside a bankruptcy level: what the lab earns each year. */
+.fxrow b .rr { margin-left: 6px; font-size: 0.82em; letter-spacing: 0; opacity: 0.9; }
+.fxrow b .rr.down { color: var(--bad, #f0616d); }
+.fxrow b .rr.up { color: var(--good, #4fd1a5); }

@@ -81,7 +81,8 @@ function effects(fx, state, why = {}, ev = '') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
       stuck = la === lb;
-      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
+      const rr = revenue(after(state, { income: v })) - revenue(state); // bankruptcy is the run rate: each level is $2B a year
+      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}${rr ? `<small class="rr ${rr > 0 ? 'up' : 'down'}">${rr > 0 ? '+' : '−'}$${Math.abs(rr)}B${esc(W.perYear)}</small>` : ''}</b>`;
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;

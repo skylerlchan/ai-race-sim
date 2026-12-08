@@ -53,6 +53,14 @@ for (const strategy of ['racer', 'careful', 'smart']) {
 for (const c of CRISES) if (c.needs.tech && !TECHS[c.needs.tech]) { console.log('crisis needs a missing ability:', c.id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (t.parent !== 'root' && !TECHS[t.parent]) { console.log('missing parent:', id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (![...METERS, 'income', 'compute'].some((k) => t.fx[k])) { console.log('every ability must move money or a risk level:', id); bad = true; }
+// Every ability has a gain and a cost, and its gain lowers its own branch's risk.
+const OWN = { cap: 'peer', safety: 'risk', people: 'unrest', geo: 'tension' };
+const goodFx = (k, v) => (METERS.includes(k) ? v < 0 : v > 0);
+for (const [id, t] of Object.entries(TECHS)) {
+  const fx = Object.entries(t.fx).filter(([k, v]) => v && k !== 'cap');
+  if (!fx.some(([k, v]) => goodFx(k, v)) || !fx.some(([k, v]) => !goodFx(k, v))) { console.log('needs a gain and a cost:', id); bad = true; }
+  if (!((t.fx[OWN[t.branch]] || 0) < 0)) { console.log(`must lower ${OWN[t.branch]}:`, id); bad = true; }
+}
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
 if (Object.values(results).length && (results.careful.aligned || results.racer.aligned)) { console.log('pure caution and pure racing must both fail'); bad = true; }
 if (seen.size < 3) { console.log('different play should reach different endings:', [...seen]); bad = true; }
