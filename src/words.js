@@ -97,8 +97,6 @@ export const WORDS = {
   lastTurn: 'Level 5. Lower it this turn or the game ends.',
   unknown: 'Unknown',
   noChange: 'No change',
-  bankDown: 'Lower', // profit rose, but not by a whole level yet
-  bankUp: 'Higher',
   pressure: 'A stronger AI raises the stakes.',
   step: (n) => `Step ${n} of 3`,
   // WHY each number moves. Working text, shown under every effect row. Rewrite in your own words.
@@ -123,7 +121,7 @@ export const WORDS = {
     g4: { tension: 'Both sides agree to slow down together.', risk: 'Shared safety work makes every lab safer.', income: 'Slowing down means fewer products to sell.' },
     test: { a: { income: 'You launch on time and keep the customers.', risk: 'A model that failed its test is now in public hands.' }, b: { income: 'Every month of delay costs sales.' } },
     successor: { a: { income: 'The next model arrives months early.', risk: 'An AI designed by an AI is harder to check.' }, b: { income: 'Human researchers are slower and cost more.' } },
-    lied: { a: { income: 'The product ships on schedule.', risk: 'You never learned why it lied.' }, b: { income: 'You throw away months of training.', risk: 'You return to a model you understand.' } },
+    lied: { a: { income: 'Patching takes time and slows the launch.', risk: 'You never learned why it lied.' }, b: { income: 'You throw away months of training.', risk: 'You return to a model you understand.' } },
     engineer: { a: { income: 'Your launch stays on track.', unrest: 'The story leaks anyway, and people feel lied to.' }, b: { risk: 'You fix the problem the engineer found.', income: 'The fix delays your launch.' } },
     board: { a: { income: 'Investors reward the faster launch.', risk: 'Safety checks get cut short.' }, b: { income: 'Investors pull some money.' } },
     jobs: { a: { income: 'The AI costs less than the workers.', unrest: '10,000 families lose their paycheck.' }, b: { income: 'You pay for the retraining every year.' } },

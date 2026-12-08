@@ -1,6 +1,6 @@
 import { SOURCES } from './sources.js';
 import { EVIDENCE } from './evidence.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, revenue, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -70,11 +70,13 @@ function effects(fx, state, why = {}, ev = '') {
       const to = after(state, { [k]: v })[k];
       const la = levelOf(state[k]);
       const lb = levelOf(to);
-      bar = `${segs(state[k], to)}<b>${la === lb ? esc(W.noChange) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
+      if (la === lb) continue; // already at the end of the bar: nothing to show
+      bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${la}→${lb}</b>`;
     } else if (state && k === 'income') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
-      bar = `${segs(la, lb)}<b>${la === lb ? esc(v > 0 ? W.bankDown : W.bankUp) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
+      if (la === lb) continue;
+      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${la}→${lb}</b>`;
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -380,7 +382,7 @@ function renderPlay() {
     ${leftPanel()}
     <div class="mid">
       <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
+      <aside class="rightcol">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
   </div>`;

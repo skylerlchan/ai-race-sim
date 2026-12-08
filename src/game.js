@@ -19,36 +19,36 @@ const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war' }; // two turns at
 export const TECHS = {
   // ---- intelligence ----
   c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { income: 1, unrest: 1 } },
-  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 2, unrest: 1 } },
-  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 2, unrest: 1, risk: 1 } },
-  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 2, risk: 1, tension: 1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 3, risk: 3, unrest: 1, tension: 1 } },
+  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 1, unrest: 1 } },
+  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 1, unrest: 1, risk: 1 } },
+  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 1, risk: 1, tension: 1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 2, risk: 3, unrest: 1, tension: 1 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1, income: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1, income: -1 } },
   s2b: { branch: 'safety', parent: 's1', cost: 5, pos: [170, 18], icon: 'lock', fx: { tension: -1, income: -1 } },
-  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -2, income: -2 } },
+  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -2, income: -1 } },
   // ---- society ----
   p1: { branch: 'people', parent: 'root', cost: 3, pos: [95, 0], icon: 'book', fx: { unrest: -1, income: -1 } },
   p2b: { branch: 'people', parent: 'p1', cost: 6, pos: [170, 14], icon: 'case', fx: { unrest: -1, income: -1 } },
-  p3a: { branch: 'people', parent: 'p1', cost: 6, pos: [170, -18], icon: 'pillars', fx: { risk: -1, unrest: -1, income: -2 } },
-  p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 8], icon: 'coins', fx: { unrest: -2, income: -2 } },
+  p3a: { branch: 'people', parent: 'p1', cost: 6, pos: [170, -18], icon: 'pillars', fx: { risk: -1, unrest: -1, income: -1 } },
+  p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 8], icon: 'coins', fx: { unrest: -2, income: -1 } },
   // ---- geopolitics ----
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1, income: -1 } },
   g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1, income: -1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1, income: -1 } },
   spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { income: 1, tension: 1 } },
-  g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -2 } },
+  g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -1 } },
 };
 
 // Each scenario: the scene art, the meter it is about, and two options.
 export const DILEMMAS = {
   test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
   successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2 }, b: { income: -1 } },
-  lied: { art: 'test', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1, risk: -1 } },
+  lied: { art: 'test', tag: 'risk', a: { income: -1, risk: 1 }, b: { income: -2, risk: -1 } },
   engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, income: -1 } },
   board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1 }, b: { income: -1 } },
-  jobs: { art: 'engineer', tag: 'unrest', a: { income: 2, unrest: 1 }, b: { income: -1 } },
+  jobs: { art: 'engineer', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
   fakes: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1 } },
   weights: { art: 'release', tag: 'unrest', a: { unrest: -1, risk: 1, tension: 1, income: -1 }, b: { income: 1, unrest: 1 } },
   open: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { tension: -1, income: -1 } },
@@ -95,7 +95,7 @@ export function newGame(seed = 1) {
   return {
     seed, draws: 0, turn: 1, hist: [], log: [], // log: every decision and its result, for the story told at the end
     phase: 'build', // build | dilemma | crisis | over
-    cap: 2, compute: 7, income: 7, strain: 0,
+    cap: 2, compute: 7, income: 4, strain: 0,
     risk: 2, unrest: 2, tension: 2,
     rival: 10, rivalStep: 4, theftProof: 0,
     owned: { root: 1 }, counts: {}, when: {}, last: null, dilemma: null, seen: [], accidents: 0,
@@ -140,9 +140,11 @@ function fund(s) {
 // The game opens at the end of 2026. Each year after that takes two turns.
 // One turn is one month. The game opens in December 2026.
 export const monthOf = (turn) => ({ m: (11 + turn - 1) % 12, y: 2026 + Math.floor((11 + turn - 1) / 12) });
-// Bankruptcy is the fourth risk. It rises as yearly profit falls: every safety, society and geopolitics ability costs profit.
-// $9B a year or more is level 1, the opening $7B is level 2, and $2B or less is level 5.
-export const bankLevel = (s) => Math.max(1, Math.min(5, 5 - Math.floor((s.income - 1) / 2)));
+// Bankruptcy is the fourth risk. s.income is the lab's health in whole steps, 1 to 5, and the bankruptcy level is its mirror.
+// Every effect on it moves one whole level. Every safety, society and geopolitics ability raises it.
+export const bankLevel = (s) => Math.max(1, Math.min(5, 6 - s.income));
+// Cash earned each year, by bankruptcy level: $9B at level 1, $7B at the opening level 2, down to $1B at level 5.
+export const revenue = (s) => 2 * Math.max(1, Math.min(5, s.income)) - 1;
 export const yearAt = (turn) => 2026 + turn;
 export const yearOf = (s) => yearAt(s.turn);
 export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
@@ -163,7 +165,7 @@ function apply(s, fx, events) {
   s.cap = Math.max(1, s.cap);
   if (!s.owned.c5) s.cap = Math.min(s.cap, GOAL - 1); // only the last ability reaches the top level
   for (const m of METERS) s[m] = clamp(s[m], 1, 5);
-  s.income = Math.max(0, s.income);
+  s.income = clamp(s.income, 0, 5); // 0 is debt: one good year does not undo it
   s.rivalStep = Math.max(1, s.rivalStep);
   s.rival = Math.max(0, s.rival);
   s.compute = Math.max(0, s.compute);
@@ -204,7 +206,7 @@ export function endTurn(state) {
   s.strain = drain ? s.strain + drain : 0;
   if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
-  s.compute += s.income;
+  s.compute += revenue(s);
 
   if (rng(s) < INCIDENT[level(s, 'risk')]) {
     s.accidents++;

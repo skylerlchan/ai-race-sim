@@ -1,7 +1,7 @@
 // Plays many seeded games with simple strategies and prints how each tends to end.
 // The game is seven rounds long. The ending is where the lab stands after the last one.
 // Usage: node test/game.mjs
-import { TECHS, CRISES, DILEMMAS, METERS, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level } from '../src/game.js';
+import { TECHS, CRISES, DILEMMAS, METERS, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level, bankLevel } from '../src/game.js';
 
 const REDUCES = (m) => Object.keys(TECHS).filter((id) => (TECHS[id].fx[m] || 0) < 0);
 const worst = (s) => METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
@@ -12,12 +12,13 @@ const ALL = Object.keys(TECHS);
 const pickTech = {
   racer: (s) => ready(s, CAP), // only ever buys intelligence
   careful: (s) => ready(s, REDUCES(worst(s))), // only ever lowers its worst risk
-  smart: (s) => (level(s, worst(s)) >= 4 ? ready(s, REDUCES(worst(s))) : ready(s, CAP) ?? ready(s, ALL)),
+  // watches all four bars: grows when bankruptcy is the worst one, otherwise lowers its worst risk
+  smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? ready(s, CAP) : level(s, worst(s)) >= 3 ? ready(s, REDUCES(worst(s))) : undefined),
 };
 // The racing choice is the one that pays more each year. The cautious choice is the other one.
 const paying = (s) => ((DILEMMAS[s.dilemma].a.income || 0) >= (DILEMMAS[s.dilemma].b.income || 0) ? 'a' : 'b');
 const costly = (s) => (paying(s) === 'a' ? 'b' : 'a');
-const pickOption = { racer: paying, careful: costly, smart: (s) => (level(s, worst(s)) >= 3 ? costly(s) : paying(s)) };
+const pickOption = { racer: paying, careful: costly, smart: (s) => (bankLevel(s) >= level(s, worst(s)) ? paying(s) : costly(s)) };
 
 function play(strategy, seed) {
   let s = newGame(seed);
