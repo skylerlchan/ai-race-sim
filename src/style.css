@@ -1086,3 +1086,12 @@ body.storying .veil.decide, body.storying .tut { visibility: hidden; }
 .fxrow .brk { grid-column: 3 / 4; display: flex; align-items: center; gap: 8px; } .fxrow .brk .segs { flex: 1; }
 .rp-why p { margin: 0; } .rp-why .close { margin: 8px 0 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
 .scorecard .rundetail[hidden] { display: none; }
+
+/* ---------- ability card, laid out like a scenario order ---------- */
+.rightcol .ihead b { color: #fff; }
+.rightcol .info .fx { display: grid; grid-template-columns: 1fr; gap: 9px; }
+.fxgroup { font: 600 11px var(--disp); letter-spacing: 0.16em; text-transform: uppercase; margin: 6px 0 -3px; }
+.fxgroup.good { color: var(--l1); } .fxgroup.bad { color: var(--l5); }
+.rightcol .info .fxrow em { font-size: 16px; } .rightcol .info .fxrow .why { font-size: 13px; }
+.lensline { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: #a9b5c7; } .lensline b { color: #fff; }
+.rightcol .unlock { padding: 11px 16px; font-size: 16px; }

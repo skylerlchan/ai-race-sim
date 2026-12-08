@@ -71,7 +71,7 @@ function segs(before, to = before, n = 5, kind = '') {
 
 // What a move does, drawn as bars. With no state it lists plain numbers.
 // why: the working reason per stat. ev: the key prefix into EVIDENCE, where a real quote replaces the working reason.
-function effects(fx, state, why = {}, ev = '') {
+function effects(fx, state, why = {}, ev = '', split = false) {
   const out = [];
   const flat = []; // rows whose bar is already at its end. Shown only when nothing else would be.
   for (const [k, v] of Object.entries(fx)) {
@@ -106,9 +106,13 @@ function effects(fx, state, why = {}, ev = '') {
     const src = e || r;
     const link = src ? ` <a href="${esc(src.url)}" target="_blank" rel="noopener">${icon('link', 11)} ${esc(src.source)}</a>` : '';
     const said = reason || src ? `<span class="why">${esc(e?.reason ?? reason ?? '')}${link}</span>` : '';
-    (stuck ? flat : out).push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
+    (stuck ? flat : out).push((good ? '\u0001' : '\u0002') + `<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
   }
-  return (out.length ? out : flat).join('');
+  const rows = out.length ? out : flat; // each row starts with a marker: \u0001 a gain, \u0002 a cost
+  const of = (mark) => rows.filter((r) => r[0] === mark).map((r) => r.slice(1)).join('');
+  if (!split) return rows.map((r) => r.slice(1)).join('');
+  const gain = of('\u0001'), cost = of('\u0002'); // the ability card groups its rows, so the trade reads at a glance
+  return `${gain ? `<small class="fxgroup good">${esc(W.youGain)}</small>${gain}` : ''}${cost ? `<small class="fxgroup bad">${esc(W.itCosts)}</small>${cost}` : ''}`;
 }
 
 // The scenario card's rows, in the order of the top strip: the indicator, a bar from its level now to its level
@@ -296,7 +300,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch} ${kills ? 'doomed' : ''}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small>${kills ? `<em class="shutnote">${esc(W.willShut)}</em>` : ''}</div></div>
-    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${lensRow(PH.techs[sel])}${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span></div>
+    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p><span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel, true)}</span>${PH.techs[sel] ? `<p class="lensline"><b>${esc(PH.techs[sel].lens)}:</b> ${esc(PH.techs[sel].line)}</p>` : ''}</div>
     ${action}
   </div>`;
 }

@@ -60,6 +60,8 @@ export const WORDS = {
   locked: 'Locked',
   hint: 'Click a glowing ability to see it.',
   unlock: 'Unlock',
+  youGain: 'You gain',
+  itCosts: 'It costs you',
   unlocks: 'Unlocks',
   lastOne: 'End of this branch',
   need: (n) => `Need $${n}B more`,
