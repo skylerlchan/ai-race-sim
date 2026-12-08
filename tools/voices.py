@@ -11,7 +11,7 @@ ANCHOR = ("en-US-GuyNeural", "+12%", "+0Hz")  # the news anchor in the opening m
 
 DUMP = """
 import { WORDS as W } from './src/words.js';
-const out = { welcome: W.welcome };
+const out = { welcome: W.welcome, question: W.subtitle };
 W.news.forEach((n, i) => { out['news-' + i] = n.head + '.'; });
 for (const [k, d] of Object.entries(W.dilemmas)) out['dilemma-' + k] = d.title + '.';
 for (const [k, e] of Object.entries(W.endings)) out['ending-' + k] = e.head + '. ' + e.body;

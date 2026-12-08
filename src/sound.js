@@ -233,7 +233,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.9, news: 5.0, title: 26.6, menu: 30.6 };
+export const INTRO = { welcome: 0.9, news: 5.0, question: 26.6, title: 32.2, menu: 36 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;
@@ -261,8 +261,11 @@ export function playIntro() {
   for (let i = 0; i < 6; i++) drum(t + 25.4 + i * 0.17, 0.12 + i * 0.05);
   // the last chord, held
   drum(t + 26.6, 0.7);
-  [26, 38, 45, 50, 57, 62, 66, 69, 74].forEach((m) => voice({ m, t0: t + 26.6, dur: 3.5, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
-  introTimers.push(setTimeout(() => playAmbient(), 32000));
+  [26, 38, 45, 50, 53, 57, 62, 65].forEach((m) => voice({ m, t0: t + 26.6, dur: 4.6, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
+  // the title lands on a brighter chord
+  drum(t + 32.2, 0.75);
+  [26, 38, 45, 50, 54, 57, 62, 66, 69, 74, 78].forEach((m) => voice({ m, t0: t + 32.2, dur: 3, gain: m < 40 ? 0.1 : 0.034, attack: 0.04, release: 4.5, cutoff: 800, sweep: 3600 }));
+  introTimers.push(setTimeout(() => playAmbient(), 38500));
 }
 
 const CHORDS = [[38, 45, 53, 57, 64], [34, 41, 50, 53, 57], [31, 43, 50, 58, 62], [33, 45, 52, 55, 60]];

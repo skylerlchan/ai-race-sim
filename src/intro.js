@@ -44,10 +44,12 @@ export function runIntro(root, { direct = false, onPlay }) {
     <canvas class="sky"></canvas><div class="vignette"></div>
     <button class="gate"><i></i><span>${esc(W.begin)}</span></button>
     <div class="welcome">${esc(W.welcome)}</div>
+    <p class="question">${esc(W.subtitle)}</p>
     <h1 class="logo" aria-label="${esc(W.title)}">${letters}</h1>
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
         <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
       </article>`).join('')}
       <div class="bug"><i></i>${esc(W.newsLive)} · ${esc(W.newsChannel)}</div>
@@ -59,7 +61,6 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="menu">
       <p class="tagline">${esc(W.subtitle)}</p>
       <button class="playbtn" id="go">${esc(W.play)}</button>
-      <ol class="how">${W.how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
       <p class="foot">${esc(W.disclaimer)}</p>
     </div>
     <button class="skip">${esc(W.skip)}</button>
@@ -85,13 +86,14 @@ export function runIntro(root, { direct = false, onPlay }) {
     const cue = sound.INTRO;
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
-    const each = (cue.title - cue.news) / W.news.length;
+    const each = (cue.question - cue.news) / W.news.length;
     W.news.forEach((n, i) => at(cue.news + i * each, () => {
       phase('news');
       cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
       sound.sfx.cut();
       sound.say(`news-${i}`, n.head);
     }));
+    at(cue.question, () => { phase('question'); sound.sfx.hit(); sound.say('question', W.subtitle); });
     at(cue.title, () => { phase('title'); sound.stopVoice(); });
     at(cue.menu, () => menu(false));
   });

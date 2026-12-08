@@ -31,6 +31,8 @@ export const TECHS = {
   p3a: { branch: 'people', parent: 'p2a', cost: 7, pos: [245, -24], icon: 'pillars', fx: { safety: 8, happy: 6, cap: -3 } },
   p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 18], icon: 'coins', fx: { happy: 18, income: -1 } },
   p4: { branch: 'people', parent: 'p3a', cost: 12, pos: [315, -22], icon: 'hands', fx: { rivalStep: -4, happy: 8, cap: -4 } },
+  pe: { branch: 'people', parent: 'p1', cost: 5, pos: [170, 54], icon: 'leaf', fx: { happy: 9, income: -1 } },
+  pe2: { branch: 'people', parent: 'pe', cost: 6, pos: [245, 60], icon: 'drop', fx: { happy: 8, safety: 2 } },
   px: { branch: 'people', parent: 'p3b', cost: 4, pos: [315, 14], icon: 'plus', repeat: 2, fx: { happy: 6 } },
 };
 
@@ -46,7 +48,9 @@ export const DILEMMAS = {
   lied: { art: 'test', a: { cap: 5, safety: -10 }, b: { cap: -10, safety: 10 } },
   jobs: { art: 'engineer', a: { compute: 6, happy: -10 }, b: { compute: 1, happy: 2 } },
   fakes: { art: 'release', a: { happy: -8 }, b: { cap: -4, happy: 5 } },
-  town: { art: 'held', a: { income: 1, happy: -7 }, b: { compute: -4, happy: 4 } },
+  town: { art: 'held', a: { income: 1, happy: -7 }, b: { compute: -4, happy: 4 }, env: 1 },
+  power: { art: 'held', a: { compute: 6, happy: -9 }, b: { compute: -3, happy: 4 }, env: 1 },
+  grid: { art: 'loop', a: { income: 1, happy: -8 }, b: { compute: -4, happy: 5 }, env: 1 },
   board: { art: 'treaty', a: { cap: 2, happy: -3 }, b: { safety: 6, cap: -3, happy: 3 } },
 };
 const DILEMMA_IDS = Object.keys(DILEMMAS);

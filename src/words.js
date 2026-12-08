@@ -12,12 +12,12 @@ export const WORDS = {
   newsLive: 'Live',
   newsTag: 'Breaking',
   news: [
-    { art: 'engineer', date: 'March 2023', source: 'Future of Life Institute open letter', head: 'Experts call for a six-month AI pause' },
-    { art: 'loss', date: 'May 2023', source: 'Center for AI Safety statement', head: 'Scientists warn AI could cause extinction' },
-    { art: 'treaty', date: 'July 2026', source: 'UN News', head: 'UN panel: AI is outpacing governments' },
-    { art: 'release', date: 'July 2026', source: 'The Register', head: 'White House official claims China stole a US model' },
-    { art: 'loop', date: 'November 2026', source: 'METR', head: 'Report: AI is now speeding up AI research' },
-    { art: 'test', date: 'December 2026', source: 'Joint statement by two labs', head: 'Unreleased models find holes in internet encryption' },
+    { url: 'https://futureoflife.org/open-letter/pause-giant-ai-experiments/', art: 'engineer', date: 'March 2023', source: 'Future of Life Institute open letter', head: 'Experts call for a six-month AI pause' },
+    { url: 'https://safe.ai/work/statement-on-ai-extinction-risk', art: 'loss', date: 'May 2023', source: 'Center for AI Safety statement', head: 'Scientists warn AI could cause extinction' },
+    { url: 'https://news.un.org/en/story/2026/07/1167853', art: 'treaty', date: 'July 2026', source: 'UN News', head: 'UN panel: AI is outpacing governments' },
+    { url: 'https://www.theregister.com/ai-and-ml/2026/07/23/senior-white-house-official-claims-chinas-k3-model-stolen-from-anthropic/5276804', art: 'release', date: 'July 2026', source: 'The Register', head: 'White House official claims China stole a US model' },
+    { url: 'https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/', art: 'loop', date: 'November 2026', source: 'METR', head: 'Report: AI is now speeding up AI research' },
+    { url: 'https://www.anthropic.com/news/joint-statement-cryptography', art: 'test', date: 'December 2026', source: 'Joint statement by two labs', head: 'Unreleased models find holes in internet encryption' },
   ],
   subtitle: 'Should we build AI at all, and how should we manage the AI race?',
   how: ['Your goal is to raise your AI XP.', 'Balance safety, society and intelligence.', 'Do it safely, and beat the rival to 100.'],
@@ -69,7 +69,7 @@ export const WORDS = {
     s1: 'Red-team tests', s2a: 'Mechanistic interpretability', s2b: 'Weight security', s3a: 'AI monitors', s3b: 'Alignment team',
     s4: 'Readable reasoning', sx: 'Safety staff',
     p1: 'Publish the Spec', p2a: 'Whistleblower protection', p2b: 'Job training', p3a: 'Oversight committee', p3b: 'Unemployment insurance',
-    p4: 'International deal', px: 'External evaluators',
+    p4: 'International deal', px: 'External evaluators', pe: 'Clean energy', pe2: 'Water recycling',
   },
 
   dilemmas: {
@@ -84,6 +84,8 @@ export const WORDS = {
     jobs: { title: 'The AI can replace 10,000 workers', a: 'Automate', b: 'Retrain them' },
     fakes: { title: 'Your AI made election fakes', a: 'Deny it', b: 'Admit and restrict' },
     town: { title: 'A datacenter would drain a town\'s water', a: 'Build it', b: 'Pay for cooling' },
+    power: { title: 'A coal plant restarts to power your datacenter', a: 'Take the power', b: 'Wait for clean power' },
+    grid: { title: 'Your datacenters raise local power bills', a: 'Keep building', b: 'Pay the difference' },
     board: { title: 'The board wants a faster launch', a: 'Agree', b: 'Push back' },
   },
 

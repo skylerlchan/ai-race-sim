@@ -320,7 +320,7 @@ body { background: var(--bg); color: var(--txt); }
 .veil.final .outcome { font-size: 34px; letter-spacing: 0.04em; animation: trackin 1.6s 0.9s both; }
 @keyframes veilin { from { opacity: 0; } }
 @keyframes modalin { from { opacity: 0; transform: translateY(26px) scale(0.94); } }
-@keyframes trackin { from { opacity: 0; letter-spacing: 0.5em; filter: blur(6px); } }
+@keyframes trackin { from { opacity: 0; letter-spacing: 0.3em; filter: blur(6px); } }
 
 .toast { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font: 700 18px var(--disp); padding: 8px 20px; border-radius: 999px; animation: toast 2.2s forwards; pointer-events: none; display: flex; gap: 8px; align-items: center; }
 .toast.bad { background: #4a0f1a; border: 1px solid var(--riv); color: #ffe3e6; }
@@ -356,11 +356,25 @@ body { background: var(--bg); color: var(--txt); }
 
 .news { position: absolute; inset: 0; background: #05070c; }
 .phase-news .news { opacity: 1; transition: none; }
-.gate, .welcome, .logo, .news, .planet, .hero, .menu, .skip { opacity: 0; pointer-events: none; }
+.gate, .welcome, .logo, .news, .planet, .hero, .menu, .skip, .question { opacity: 0; pointer-events: none; }
 .card { position: absolute; inset: 0; opacity: 0; }
 .card.on { opacity: 1; }
 .card.on .footage { animation: kenburns 3.8s linear both; }
-.footage { position: absolute; inset: -4%; filter: saturate(0.75) contrast(1.15) brightness(0.9); }
+.footage { position: absolute; inset: -4%; filter: saturate(0.7) brightness(0.45) blur(3px); }
+.win { position: absolute; left: 50%; top: 8.5%; width: min(64vw, 96vh); margin-left: calc(min(64vw, 96vh) / -2); border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 30px 90px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.14); transform-origin: 50% 60%; }
+.win .bar { display: flex; align-items: center; gap: 7px; padding: 9px 12px; background: #e9ecf1; border-bottom: 1px solid #cfd5df; }
+.win .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; } .win .bar i:nth-child(2) { background: #febc2e; } .win .bar i:nth-child(3) { background: #28c840; }
+.win .bar span { flex: 1; margin-left: 8px; background: #fff; border-radius: 7px; padding: 4px 12px; font: 500 13px ui-sans-serif, system-ui, sans-serif; color: #2b3445; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win .shot { aspect-ratio: 1280 / 640; overflow: hidden; }
+.win .shot img { display: block; width: 100%; transform-origin: 50% 18%; }
+.card.on .win { animation: winin 0.7s cubic-bezier(.2,.9,.25,1) both, wintilt 3.8s linear both; }
+.card:nth-child(even).on .win { animation-name: winin2, wintilt2; }
+.card.on .win img { animation: readin 3.8s cubic-bezier(.4,0,.6,1) both; }
+@keyframes winin { from { opacity: 0; translate: 0 60px; scale: 0.86; } }
+@keyframes winin2 { from { opacity: 0; translate: 0 -50px; scale: 0.86; } }
+@keyframes wintilt { from { transform: perspective(1400px) rotateY(-9deg) rotateX(3deg); } to { transform: perspective(1400px) rotateY(3deg) rotateX(0deg); } }
+@keyframes wintilt2 { from { transform: perspective(1400px) rotateY(9deg) rotateX(2deg); } to { transform: perspective(1400px) rotateY(-3deg) rotateX(0deg); } }
+@keyframes readin { 0%, 18% { transform: scale(1); } 100% { transform: scale(1.16) translateY(-2%); } }
 .footage svg { width: 100%; height: 100%; }
 .card:nth-child(even).on .footage { animation-name: kenburns2; }
 @keyframes kenburns { from { transform: scale(1.02) translate(-1%, 0); } to { transform: scale(1.14) translate(1.5%, -1%); } }
@@ -370,6 +384,8 @@ body { background: var(--bg); color: var(--txt); }
 @keyframes thirdin { from { transform: translateX(-6%); opacity: 0; } }
 .tagb { display: inline-block; background: #e3122b; color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; padding: 3px 10px; }
 .third h2 { margin: 8px 0 4px; font-size: clamp(28px, 4.6vw, 62px); line-height: 1.05; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.01em; }
+.question { position: absolute; left: 8vw; right: 8vw; top: 50%; transform: translateY(-50%); margin: 0; text-align: center; font-size: clamp(30px, 5vw, 68px); font-weight: 700; line-height: 1.15; color: #fff; text-shadow: 0 0 40px rgb(90 160 255 / 0.6); }
+.phase-question .question { opacity: 1; transition: none; animation: trackin 1.8s both; }
 .third p { margin: 0; font-size: clamp(13px, 1.4vw, 18px); color: #a9bbd6; } .third p b { color: #ffd23f; }
 .bug { position: absolute; top: 22px; left: 5vw; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; background: rgb(6 10 20 / 0.8); padding: 6px 12px; border-radius: 4px; }
 .bug i { width: 9px; height: 9px; border-radius: 50%; background: #e3122b; animation: blink 1s steps(2) infinite; }
@@ -377,7 +393,7 @@ body { background: var(--bg); color: var(--txt); }
 .ticker div { display: flex; white-space: nowrap; animation: ticker 40s linear infinite; }
 .ticker span { padding: 0 28px; font-size: 17px; color: #cfdcf0; border-right: 2px solid #e3122b; }
 @keyframes ticker { to { transform: translateX(-50%); } }
-.scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.16) 2px 4px); mix-blend-mode: multiply; }
+.scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.07) 2px 4px); mix-blend-mode: multiply; }
 
 .planet { position: absolute; left: 50%; bottom: -150vmax; width: 180vmax; height: 180vmax; margin-left: -90vmax; border-radius: 50%; transform: translateY(40vh); transition: transform 2.4s cubic-bezier(.2,.8,.2,1), opacity 1.6s;
   background: radial-gradient(circle at 50% 0%, #1b3566 0, #0a1326 9%, #04070f 22%); box-shadow: 0 -2px 0 rgb(150 200 255 / 0.9), 0 -14px 60px rgb(70 140 255 / 0.65), 0 -60px 160px rgb(60 100 255 / 0.3); }
@@ -385,9 +401,9 @@ body { background: var(--bg); color: var(--txt); }
 .hero { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 40px) scale(0.7); transition: transform 2s 0.4s cubic-bezier(.2,.9,.2,1), opacity 1.6s 0.4s; color: #fff; }
 .hero .ava { filter: drop-shadow(0 0 22px rgb(120 170 255 / 0.9)); animation: bob 5s ease-in-out infinite; }
 .phase-menu .hero { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.menu { position: absolute; left: 0; right: 0; bottom: 5vh; display: grid; justify-items: center; gap: 16px; padding: 0 20px; transition: opacity 1.4s 1.2s; }
+.menu { position: absolute; left: 0; right: 0; bottom: 7vh; display: grid; justify-items: center; gap: 16px; padding: 0 20px; transition: opacity 1.4s 1.2s; }
 .phase-menu .menu { opacity: 1; pointer-events: auto; }
-.tagline { margin: 0; max-width: 760px; text-align: center; font-size: clamp(17px, 2vw, 24px); color: #cfe4ff; }
+.tagline { margin: 0 0 8px; max-width: 900px; text-align: center; font-size: clamp(24px, 3.2vw, 42px); font-weight: 700; line-height: 1.2; color: #fff; text-shadow: 0 0 30px rgb(90 160 255 / 0.5); }
 .playbtn { font: 700 24px var(--disp); letter-spacing: 0.36em; text-indent: 0.36em; text-transform: uppercase; color: #06102a; background: linear-gradient(180deg, #ffffff, #9fd0ff); border: 0; border-radius: 999px; padding: 16px 64px; cursor: pointer; animation: beaconblue 1.6s infinite; }
 .playbtn:hover { transform: scale(1.05); filter: brightness(1.08); }
 .cine .how { display: flex; gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: how; max-width: 900px; }
@@ -395,7 +411,7 @@ body { background: var(--bg); color: var(--txt); }
 .cine .how li::before { content: counter(how); display: block; font: 700 18px ui-monospace, Menlo, monospace; color: #7fb6ff; }
 .cine .foot { margin: 0; font-size: 12px; color: #7f93b3; }
 .skip { position: absolute; right: 20px; top: 20px; background: rgb(6 10 20 / 0.7); border: 1px solid rgb(140 180 255 / 0.35); color: #9fb6d8; border-radius: 999px; padding: 6px 16px; font: 500 12px var(--disp); letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; }
-.phase-welcome .skip, .phase-title .skip, .phase-news .skip { opacity: 1; pointer-events: auto; }
+.phase-welcome .skip, .phase-title .skip, .phase-news .skip, .phase-question .skip { opacity: 1; pointer-events: auto; }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: none; }
 .cine.leaving .menu, .cine.leaving .hero, .cine.leaving .logo, .cine.leaving .planet { opacity: 0; transition: opacity 0.5s; }
 .cine.leaving .flash { animation: whiteout 0.95s ease-in forwards; }
