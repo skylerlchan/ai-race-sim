@@ -245,11 +245,10 @@ function crisis() {
   const ok = crisisPassed(g, c);
   const t = c.needs.tech ? TECHS[c.needs.tech] : null;
   const name = t ? W.techs[c.needs.tech] : W.stats[c.needs.stat];
-  const did = t ? (ok ? W.crisisHad(name, g.when[c.needs.tech]) : W.crisisMissing(name))
+  const did = t ? (ok ? W.crisisHad(name) : W.crisisMissing(name))
     : W.crisisLevel(name, level(g, c.needs.stat), c.needs.max);
   return `<div class="veil"><div class="modal crisis ${ok ? 'won' : ''} enter">
     <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${yearOf(g)}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
-    <div class="report"><small>${esc(W.newsDesk)} · ${yearOf(g)}</small><p>${esc(W.crisisNews[c.id] ?? '')}</p></div>
     <div class="chain ${ok ? 'good' : 'bad'}">
       <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
       <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>

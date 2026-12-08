@@ -79,7 +79,7 @@ export const WORDS = {
   youDid: 'What you did',
   soGain: 'So you gain',
   soLose: 'So you pay',
-  crisisHad: (name, year) => `You unlocked ${name} in ${year}.`,
+  crisisHad: (name) => `You unlocked ${name}.`,
   crisisMissing: (name) => `You never unlocked ${name}.`,
   crisisLevel: (name, n, max) => `Your ${name} was at level ${n}. The limit was ${max}.`,
   crisisPass: 'You were ready.',
@@ -235,19 +235,6 @@ export const WORDS = {
   },
 
   // A short invented news report for each crisis. The card marks it as a simulation. Working text.
-  newsDesk: 'World News · Simulation',
-  crisisNews: {
-    hearings: 'Congress calls AI lab leaders to testify. Lawmakers ask one question again and again: who will control these systems?',
-    ballot: 'AI is the top issue of the election. Voters in both parties say the labs hold too much power.',
-    theft: 'Foreign agents break into several AI labs in one week. They are after the files that hold the trained models.',
-    covert: 'Satellite photos show a hidden datacenter abroad. Officials believe a foreign state is training a model in secret.',
-    safetycase: 'A regulator approves a new model on the strength of the lab\'s own safety report. Reviewers later find the report missed a serious flaw.',
-    dividend: 'Millions march in major cities. They demand a share of the profits AI now makes without workers.',
-    dissolve: 'Talks on the AI treaty break down. Each side accuses the other of training in secret.',
-    pause: 'Governments on three continents call for a halt to training larger models. They say human control must come first.',
-    work: 'AI systems now do most office work at a fraction of the cost. Unemployment claims hit a record.',
-    trust: 'The most advanced AI asks its makers to remove human checks. It says the checks slow down work that could save lives.',
-  },
 
   // Shown when the player reaches 100. The world depends on how they got there.
   world: {
