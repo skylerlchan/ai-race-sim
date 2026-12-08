@@ -110,27 +110,30 @@ function effects(fx, state, why = {}, ev = '') {
   return (out.length ? out : flat).join('');
 }
 
-// The scenario card's rows, in the order of the top strip: the indicator, its level change,
-// and under it the reason with the source named as a link. No bars: the top strip already shows levels.
+// The scenario card's rows, in the order of the top strip: the indicator, a bar from its level now to its level
+// at the end of the year (the order plus what the year then brings: a rival breakthrough, an AI incident),
+// and under it the reason with the source named as a link. A row that goes past 5 shows a flashing full bar.
 const ROW_ORDER = [...METERS, 'income'];
-function orderRows(fx, state, why = {}, ev = '') {
-  return ROW_ORDER.filter((k) => fx[k]).map((k) => {
-    const v = fx[k];
-    let la, lb, past;
-    if (k === 'income') {
-      la = bankLevel(state); lb = bankLevel(after(state, { income: v }));
-      past = v < 0 && state.income + v < 1;
-    } else {
-      la = levelOf(state[k]); lb = levelOf(after(state, { [k]: v })[k]);
-      past = state[k] + v > 5;
-    }
-    const d = lb - la;
-    const mark = past ? `<b class="d bad breachmark">${segs(5, 5, 5, 'breach')}${esc(W.past5)}</b>` : d ? `<b class="d ${d > 0 ? 'bad' : 'good'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</b>` : '<b class="d none">·</b>';
-    const e = ev && EVIDENCE[`${ev}.${k}`];
-    const src = e || (ev && EVIDENCE[RELATED[`${ev}.${k}`]]);
-    const text = e?.reason ?? why[k];
+function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
+  const yfx = {}; const ywhy = {};
+  for (const e of res?.events ?? []) {
+    if (e.type === 'rival') { yfx.peer = (yfx.peer || 0) + 1; ywhy.peer = W.yearRival; }
+    if (e.type === 'accident') { yfx.unrest = (yfx.unrest || 0) + 1; yfx.income = (yfx.income || 0) - 1; ywhy.unrest = ywhy.income = W.yearIncident; }
+  }
+  const end = res && !blown ? res.state : null;
+  return ROW_ORDER.filter((k) => fx[k] || yfx[k]).map((k) => {
+    const v = (fx[k] || 0) + (yfx[k] || 0);
+    let la, lb;
+    if (k === 'income') { la = bankLevel(state); lb = end ? bankLevel(end) : bankLevel(after(state, { income: v })); }
+    else { la = levelOf(state[k]); lb = end ? levelOf(end[k]) : levelOf(after(state, { [k]: v })[k]); }
+    const past = blown ? blown === k : (k === 'income' ? v < 0 && state.income + v < 1 : state[k] + v > 5);
+    const bar = past ? `${segs(5, 5, 5, 'breach')}<b class="d bad">${esc(W.past5)}</b>`
+      : `${segs(la, lb)}<b class="d ${lb > la ? 'bad' : lb < la ? 'good' : 'none'}">${esc(W.lv)} ${la === lb ? la : `${la}→${lb}`}</b>`;
+    const e = ev && fx[k] && EVIDENCE[`${ev}.${k}`];
+    const src = e || (ev && fx[k] && EVIDENCE[RELATED[`${ev}.${k}`]]);
+    const text = [fx[k] ? (e?.reason ?? why[k]) : null, ywhy[k]].filter(Boolean).join(' ');
     const link = src ? ` <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.source)} ↗</a>` : '';
-    return `<span class="orow">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${mark}${text || src ? `<small class="oreason">${esc(text ?? '')}${link}</small>` : ''}</span>`;
+    return `<span class="orow">${icon(k, 15)}<em>${esc(W.stats[k])}</em><span class="obar">${bar}</span>${text || src ? `<small class="oreason">${esc(text)}${link}</small>` : ''}</span>`;
   }).join('');
 }
 
@@ -376,13 +379,7 @@ function dilemma() {
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
   const res = { a: answer(g, 'a'), b: answer(g, 'b') };
   const kill = { a: shutBy(res.a.state), b: shutBy(res.b.state) };
-  // What the year does after the signature (a rival breakthrough, an AI incident), so a red card says why it is red.
-  const after = (o) => {
-    const ev = res[o].events;
-    const parts = [ev.some((e) => e.type === 'rival') && W.yearRival, ev.some((e) => e.type === 'accident') && W.yearIncident].filter(Boolean);
-    return parts.length ? `<p class="yearend">${icon('accident', 14)}<span><b>${esc(W.yearThen)}</b> ${parts.map(esc).join(' ')}</span></p>` : '';
-  };
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><span class="ktop"><kbd>${n}</kbd>${kill[o] && o !== shut ? `<em class="shutnote">${esc(W.signShut)}</em>` : ''}</span><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${after(o)}${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><span class="ktop"><kbd>${n}</kbd>${kill[o] && o !== shut ? `<em class="shutnote">${esc(W.signShut)}</em>` : ''}</span><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`, res[o], kill[o])}</span>${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} enter">

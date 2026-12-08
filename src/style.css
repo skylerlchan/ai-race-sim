@@ -1041,3 +1041,7 @@ body.storying .veil.decide, body.storying .tut { visibility: hidden; }
 .ktop { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .ktop kbd { margin-bottom: 0; }
 .shutnote { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #ff5468; }
 .ihead .shutnote { display: block; margin-top: 4px; }
+.orow .obar { display: inline-flex; align-items: center; gap: 10px; justify-self: end; }
+.orow .obar .segs { width: 110px; }
+.orow .obar .seg { height: 10px; }
+.modal .choice .orow .obar b.d { min-width: 74px; font-family: var(--disp); letter-spacing: 0.06em; }
