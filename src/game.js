@@ -21,10 +21,10 @@ const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war', peer: 'overtaken'
 export const TECHS = {
   // ---- intelligence ----
   c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { income: 1, unrest: 1, peer: -1 } },
-  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 1, unrest: 1, peer: -1 } },
-  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 1, unrest: 1, risk: 1, peer: -1 } },
-  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 1, risk: 1, tension: 1, peer: -1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 2, risk: 3, unrest: 1, tension: 1, peer: -2 } },
+  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 2, unrest: 1, peer: -1 } },
+  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 2, unrest: 1, risk: 1, peer: -1 } },
+  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 2, risk: 1, tension: 1, peer: -1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 3, risk: 3, unrest: 1, tension: 1, peer: -2 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1, income: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1, income: -1 } },
@@ -48,7 +48,7 @@ export const DILEMMAS = {
   test: { art: 'test', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
   successor: { art: 'loop', tag: 'risk', a: { income: 1, risk: 2, peer: -1 }, b: { income: -1, peer: 1 } },
   lied: { art: 'test', tag: 'risk', a: { income: -1, risk: 1 }, b: { income: -2, risk: -1, peer: 1 } },
-  engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, income: -1, peer: 1 } },
+  engineer: { art: 'engineer', tag: 'risk', a: { income: 1, unrest: 1 }, b: { risk: -1, peer: 1 } },
   board: { art: 'treaty', tag: 'risk', a: { income: 1, risk: 1, peer: -1 }, b: { income: -1, peer: 1 } },
   jobs: { art: 'engineer', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1, unrest: -1 } },
   fakes: { art: 'release', tag: 'unrest', a: { income: 1, unrest: 1 }, b: { income: -1, unrest: -1 } },
@@ -68,11 +68,11 @@ export const CRISES = [
   { id: 'hearings', art: 'treaty', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
   { id: 'ballot', art: 'held', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
   { id: 'theft', art: 'engineer', a: { income: 1, risk: 1, tension: 1 }, b: { risk: -1, tension: -1, income: -1, peer: 1 } },
-  { id: 'covert', art: 'treaty', a: { peer: -1, tension: 1, risk: 1 }, b: { tension: -1, peer: 1 } },
+  { id: 'covert', art: 'treaty', a: { income: 2, peer: -1, tension: 1, risk: 1 }, b: { tension: -1, peer: 1 } },
   { id: 'safetycase', art: 'test', a: { income: 1, peer: -1, risk: 1 }, b: { risk: -1, income: -1 } },
   { id: 'dividend', art: 'held', a: { income: 1, unrest: 2 }, b: { unrest: -2, income: -1 } },
-  { id: 'dissolve', art: 'treaty', a: { peer: -1, tension: 2 }, b: { tension: -1, income: -1 } },
-  { id: 'pause', art: 'contract', a: { peer: -1, unrest: 1, risk: 1 }, b: { risk: -1, unrest: -1, peer: 1, income: -1 } },
+  { id: 'dissolve', art: 'treaty', a: { income: 1, peer: -1, tension: 2 }, b: { tension: -1, income: -1 } },
+  { id: 'pause', art: 'contract', a: { income: 1, peer: -1, unrest: 1, risk: 1 }, b: { risk: -1, unrest: -1, peer: 1, income: -1 } },
   { id: 'work', art: 'engineer', a: { income: 1, unrest: 1 }, b: { unrest: -1, income: -1 } },
   { id: 'trust', art: 'loop', a: { income: 1, peer: -1, risk: 2 }, b: { risk: -1, peer: 1 } },
 ];
