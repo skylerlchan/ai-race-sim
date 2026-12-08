@@ -1,7 +1,8 @@
-// The title sequence: stars, a welcome line, the title, a short crawl, then the menu.
+// The title sequence: stars, a welcome line, a news montage of real events, the title, then the menu.
 // The pictures follow the cue times of the opening theme in sound.js.
 import { WORDS as W } from './words.js';
 import { aiAvatar } from './avatar.js';
+import { drawScene } from './scenes.js';
 import * as sound from './sound.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -44,7 +45,15 @@ export function runIntro(root, { direct = false, onPlay }) {
     <button class="gate"><i></i><span>${esc(W.begin)}</span></button>
     <div class="welcome">${esc(W.welcome)}</div>
     <h1 class="logo" aria-label="${esc(W.title)}">${letters}</h1>
-    <div class="crawlbox"><div class="crawl"><p class="q">${esc(W.subtitle)}</p>${W.how.map((h) => `<p>${esc(h)}</p>`).join('')}</div></div>
+    <div class="news">
+      ${W.news.map((n, i) => `<article class="card" data-card="${i}">
+        <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
+        <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
+      </article>`).join('')}
+      <div class="bug"><i></i>${esc(W.newsLive)} · ${esc(W.newsChannel)}</div>
+      <div class="ticker"><div>${[...W.news, ...W.news].map((n) => `<span>${esc(n.date)}: ${esc(n.head)}</span>`).join('')}</div></div>
+      <div class="scan"></div>
+    </div>
     <div class="planet"></div>
     <div class="hero">${aiAvatar(100, 100, 220)}</div>
     <div class="menu">
@@ -75,9 +84,15 @@ export function runIntro(root, { direct = false, onPlay }) {
     stars.warp(0.02);
     const cue = sound.INTRO;
     at(cue.welcome, () => sound.say('welcome', W.welcome));
-    at(cue.title - 0.5, () => stars.warp(0.0015));
-    at(cue.title, () => phase('title'));
-    at(cue.crawl, () => { phase('crawl'); sound.say('crawl', [W.subtitle, ...W.how].join(' ')); });
+    at(cue.news - 0.5, () => stars.warp(0.0015));
+    const each = (cue.title - cue.news) / W.news.length;
+    W.news.forEach((n, i) => at(cue.news + i * each, () => {
+      phase('news');
+      cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
+      sound.sfx.cut();
+      sound.say(`news-${i}`, n.head);
+    }));
+    at(cue.title, () => { phase('title'); sound.stopVoice(); });
     at(cue.menu, () => menu(false));
   });
   cine.querySelector('.skip').addEventListener('click', () => { sound.unlock(); menu(true); });

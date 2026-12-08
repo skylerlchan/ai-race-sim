@@ -108,6 +108,7 @@ export const sfx = {
   loss: () => { tone({ freq: 220, to: 41, dur: 2.4, gain: 0.25, type: 'sawtooth' }); noise({ dur: 2.2, gain: 0.12, freq: 300, q: 0.4 }); },
   overtaken: () => { tone({ freq: 330, to: 196, dur: 1.2, gain: 0.16, type: 'triangle' }); tone({ freq: 247, to: 147, dur: 1.6, gain: 0.12, delay: 0.4 }); },
   whoosh: () => { noise({ dur: 0.9, gain: 0.16, freq: 700, q: 0.5 }); tone({ freq: 90, to: 320, dur: 0.7, gain: 0.1, type: 'sawtooth' }); },
+  cut: () => { noise({ dur: 0.14, gain: 0.22, freq: 5200, q: 0.3 }); tone({ freq: 60, to: 40, dur: 0.18, gain: 0.3 }); },
   hit: () => { tone({ freq: 110, to: 36, dur: 0.9, gain: 0.4 }); noise({ dur: 0.35, gain: 0.18, freq: 260, q: 0.4 }); },
   buy: () => { tone({ freq: 660, to: 990, dur: 0.12, gain: 0.12, type: 'triangle' }); tone({ freq: 1320, dur: 0.25, gain: 0.07, delay: 0.08 }); },
   held: () => [196, 246.9, 293.7, 392, 493.9].forEach((f, i) => tone({ freq: f, dur: 1.8, gain: 0.1, delay: i * 0.16 })),
@@ -128,6 +129,11 @@ export function say(key, text) {
   const a = new Audio(`audio/${key}.mp3`);
   a.volume = 1;
   currentVoice = a;
+  // lower the music while someone is speaking
+  if (musicBus) {
+    musicBus.gain.setTargetAtTime(0.4, ctx.currentTime, 0.1);
+    a.addEventListener('ended', () => { if (currentVoice === a || !currentVoice) musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 0.5); });
+  }
   a.play().catch(() => {
     if (currentVoice !== a) return;
     currentVoice = null;
@@ -227,7 +233,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.9, title: 5.0, crawl: 9.2, menu: 21.5 };
+export const INTRO = { welcome: 0.9, news: 5.0, title: 26.6, menu: 30.6 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;
@@ -240,23 +246,23 @@ export function playIntro() {
   // four phrases: D minor, B flat, G minor, A
   const bars = [
     { at: 5.0, chord: [26, 38, 45, 50, 53, 57, 62, 65], tune: [[62, 0, 0.6], [69, 0.75, 0.6], [67, 1.5, 0.3], [65, 1.9, 0.3], [64, 2.3, 0.3], [74, 2.7, 1.2]] },
-    { at: 9.2, chord: [22, 34, 41, 46, 50, 53, 58, 62], tune: [[65, 0, 0.6], [70, 0.75, 0.6], [69, 1.5, 0.3], [67, 1.9, 0.3], [65, 2.3, 0.3], [77, 2.7, 1.2]] },
-    { at: 13.4, chord: [31, 43, 46, 50, 55, 58, 62], tune: [[70, 0, 0.7], [69, 0.75, 0.3], [67, 1.15, 0.3], [74, 1.5, 0.9], [72, 2.6, 0.5], [70, 3.2, 0.6]] },
-    { at: 17.6, chord: [33, 45, 49, 52, 57, 61, 64], tune: [[69, 0, 0.5], [73, 0.6, 0.5], [76, 1.2, 0.5], [81, 1.8, 1.7]] },
+    { at: 10.4, chord: [22, 34, 41, 46, 50, 53, 58, 62], tune: [[65, 0, 0.6], [70, 0.75, 0.6], [69, 1.5, 0.3], [67, 1.9, 0.3], [65, 2.3, 0.3], [77, 2.7, 1.2]] },
+    { at: 15.8, chord: [31, 43, 46, 50, 55, 58, 62], tune: [[70, 0, 0.7], [69, 0.75, 0.3], [67, 1.15, 0.3], [74, 1.5, 0.9], [72, 2.6, 0.5], [70, 3.2, 0.6]] },
+    { at: 21.2, chord: [33, 45, 49, 52, 57, 61, 64], tune: [[69, 0, 0.5], [73, 0.6, 0.5], [76, 1.2, 0.5], [81, 1.8, 1.7]] },
   ];
   for (const b of bars) {
     drum(t + b.at, 0.55);
-    b.chord.forEach((m) => voice({ m, t0: t + b.at, dur: 3.6, gain: m < 40 ? 0.09 : 0.034, attack: 0.05, release: 1.4, cutoff: 500, sweep: 2600 }));
+    b.chord.forEach((m) => voice({ m, t0: t + b.at, dur: 4.8, gain: m < 40 ? 0.09 : 0.034, attack: 0.05, release: 1.4, cutoff: 500, sweep: 2600 }));
     b.tune.forEach(([m, d, len]) => {
       voice({ m, t0: t + b.at + d, dur: len, gain: 0.07, attack: 0.04, release: 0.5, cutoff: 2400, detune: 5 });
       voice({ m: m - 12, t0: t + b.at + d, dur: len, type: 'triangle', gain: 0.06, attack: 0.04, release: 0.5, detune: 3 });
     });
   }
-  for (let i = 0; i < 6; i++) drum(t + 20.3 + i * 0.17, 0.12 + i * 0.05);
+  for (let i = 0; i < 6; i++) drum(t + 25.4 + i * 0.17, 0.12 + i * 0.05);
   // the last chord, held
-  drum(t + 21.5, 0.7);
-  [26, 38, 45, 50, 57, 62, 66, 69, 74].forEach((m) => voice({ m, t0: t + 21.5, dur: 3.5, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
-  introTimers.push(setTimeout(() => playAmbient(), 26500));
+  drum(t + 26.6, 0.7);
+  [26, 38, 45, 50, 57, 62, 66, 69, 74].forEach((m) => voice({ m, t0: t + 26.6, dur: 3.5, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
+  introTimers.push(setTimeout(() => playAmbient(), 32000));
 }
 
 const CHORDS = [[38, 45, 53, 57, 64], [34, 41, 50, 53, 57], [31, 43, 50, 58, 62], [33, 45, 52, 55, 60]];

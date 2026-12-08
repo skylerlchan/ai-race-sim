@@ -6,11 +6,13 @@ import asyncio, json, pathlib, subprocess
 import edge_tts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VOICE, RATE, PITCH = "en-US-ChristopherNeural", "-8%", "-6Hz"
+VOICE, RATE, PITCH = "en-US-ChristopherNeural", "-8%", "-6Hz"  # the narrator
+ANCHOR = ("en-US-GuyNeural", "+12%", "+0Hz")  # the news anchor in the opening montage
 
 DUMP = """
 import { WORDS as W } from './src/words.js';
-const out = { welcome: W.welcome, crawl: [W.subtitle, ...W.how].join(' ... ') };
+const out = { welcome: W.welcome };
+W.news.forEach((n, i) => { out['news-' + i] = n.head + '.'; });
 for (const [k, d] of Object.entries(W.dilemmas)) out['dilemma-' + k] = d.title + '.';
 for (const [k, e] of Object.entries(W.endings)) out['ending-' + k] = e.head + '. ' + e.body;
 console.log(JSON.stringify(out));
@@ -22,7 +24,8 @@ async def main():
     for key, text in lines.items():
         if "[" in text:  # a blank the author has not filled yet
             continue
-        await edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH).save(str(ROOT / "audio" / f"{key}.mp3"))
+        v, r, pt = ANCHOR if key.startswith("news-") else (VOICE, RATE, PITCH)
+        await edge_tts.Communicate(text, v, rate=r, pitch=pt).save(str(ROOT / "audio" / f"{key}.mp3"))
         print("ok", key)
 
 asyncio.run(main())

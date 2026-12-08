@@ -68,3 +68,11 @@ Two research agents gathered this through web reading. Claude wrote this summary
 | Incidents rise when capability outruns safety | The Dec 5 cryptography statement |
 
 The numbers in `src/engine.js` are design choices. They are not estimates of real probabilities.
+
+## Opening news montage (added Dec 8, 2026)
+
+Two items predate the list above. Both are widely reported public documents.
+- Mar 22, 2023. Future of Life Institute open letter, "Pause Giant AI Experiments", asks labs to pause training of systems more powerful than GPT-4 for at least six months. https://futureoflife.org/open-letter/pause-giant-ai-experiments/
+- May 30, 2023. Center for AI Safety, "Statement on AI Risk": mitigating the risk of extinction from AI should be a global priority. https://www.safe.ai/work/statement-on-ai-risk
+
+The other four headlines come from items 5, 3, 7 and 11 in the list above.

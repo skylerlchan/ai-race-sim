@@ -7,6 +7,18 @@ export const WORDS = {
   welcome: 'Welcome to the AI Race Dilemma',
   begin: 'Click to begin',
   skip: 'Skip',
+  // The opening news montage. Every item is a real, dated event. Sources are in docs/research.md.
+  newsChannel: 'World News',
+  newsLive: 'Live',
+  newsTag: 'Breaking',
+  news: [
+    { art: 'engineer', date: 'March 2023', source: 'Future of Life Institute open letter', head: 'Experts call for a six-month AI pause' },
+    { art: 'loss', date: 'May 2023', source: 'Center for AI Safety statement', head: 'Scientists warn AI could cause extinction' },
+    { art: 'treaty', date: 'July 2026', source: 'UN News', head: 'UN panel: AI is outpacing governments' },
+    { art: 'release', date: 'July 2026', source: 'The Register', head: 'White House official claims China stole a US model' },
+    { art: 'loop', date: 'November 2026', source: 'METR', head: 'Report: AI is now speeding up AI research' },
+    { art: 'test', date: 'December 2026', source: 'Joint statement by two labs', head: 'Unreleased models find holes in internet encryption' },
+  ],
   subtitle: 'Should we build AI at all, and how should we manage the AI race?',
   how: ['Your goal is to raise your AI XP.', 'Balance safety, society and intelligence.', 'Do it safely, and beat the rival to 100.'],
   play: 'Play',
