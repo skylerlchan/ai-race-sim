@@ -49,12 +49,8 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
         <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=3" alt=""></div></div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=4" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
-      </article>`).join('')}
-      ${W.crisis.map((c, i) => `<article class="card crisis" data-card="${W.news.length + i}">
-        ${c.clips.map((v, j) => `<video class="clip c${j}" src="video/${v}.mp4" muted loop playsinline preload="auto"></video>`).join('')}
-        <div class="redwash"></div>
       </article>`).join('')}
       <div class="bug"><i></i><span class="live">${esc(W.newsLive)} · ${esc(W.newsChannel)}</span><span class="sim">${esc(W.scenarioBug)}</span></div>
       <div class="ticker"><div>${[...W.news, ...W.news].map((n) => `<span>${esc(n.date)}: ${esc(n.head)}</span>`).join('')}</div></div>
@@ -90,7 +86,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
     // The headlines come faster and faster. Each anchor keeps talking over the next one.
-    const paces = [1, 0.62, 0.55, 0.5, 0.45, 0.4]; // the first headline plays in full, then they pile up
+    const paces = [4.6, 2.6, 2.3, 2.1, 1.9, 1.7, 1.5, 1.4, 1.3, 4.6]; // seconds on screen: the first plays in full, then they pile up
     const unit = (cue.crisis - cue.news) / paces.reduce((x, y) => x + y, 0);
     let when = cue.news;
     W.news.forEach((n, i) => {
@@ -98,30 +94,9 @@ export function runIntro(root, { direct = false, onPlay }) {
         phase('news');
         cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
         sound.sfx.cut();
-        sound.layer(`news-${i}`);
+        sound.layer(`news-${i}`, { rate: 1 + i * 0.025, volume: i ? 0.9 : 1 });
       });
       when += paces[i] * unit;
-    });
-    // Then footage only: the cuts speed up and every anchor talks at once, faster each time.
-    const CUTS = 9;
-    const lens = Array.from({ length: CUTS }, (_, i) => 1 - i * 0.085);
-    const cutUnit = (cue.question - cue.crisis) / lens.reduce((x, y) => x + y, 0);
-    let cutAt = cue.crisis;
-    lens.forEach((len, i) => {
-      at(cutAt, () => {
-        const show = W.news.length + (i % W.crisis.length);
-        cine.className = 'cine phase-news alarm';
-        cine.querySelectorAll('.card').forEach((el) => {
-          const on = Number(el.dataset.card) === show;
-          el.classList.toggle('on', on);
-          if (on) el.querySelectorAll('video').forEach((v) => { v.playbackRate = Math.min(2, 1 + i * 0.12); v.play().catch(() => {}); });
-        });
-        sound.sfx.cut();
-        if (i === 0) sound.sfx.alarm();
-        sound.layer(`news-${i % W.news.length}`, { rate: 1.05 + i * 0.07, volume: 0.85 });
-        if (i > 3) sound.layer(`news-${(i + 3) % W.news.length}`, { rate: 1.1 + i * 0.07, volume: 0.7 });
-      });
-      cutAt += len * cutUnit;
     });
     at(cue.question, () => { cine.querySelectorAll('video').forEach((v) => v.pause()); phase('question'); sound.stopVoice(); sound.sfx.hit(); setTimeout(() => sound.say('question', W.subtitle), 600); });
     at(cue.title, () => { phase('title'); sound.stopVoice(); });

@@ -102,15 +102,17 @@ const turnsLeft = () => Math.max(1, ROUNDS - g.turn + 1);
 // The top bar is one thing: a month-by-month timeline of AI progress.
 function timeline() {
   const last = g.endless ? g.turn : ROUNDS; // twelve months, then the game ends
-  const first = Math.max(1, last - 47);
-  let cols = '';
+  const first = Math.max(1, last - 23);
+  let stops = '';
   for (let t = first; t <= last; t++) {
     const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
     const d = monthOf(t);
-    const cls = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
-    cols += `<span class="col ${cls}${t === last && !g.endless ? ' end' : ''}" style="--h:${Math.min(GOAL, lvl) * 10}%"><i></i>${t === g.turn ? `<em>${g.cap}${delta('cap')}</em>` : ''}<small>${esc(W.months[d.m])}</small></span>`;
+    const when = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
+    const crisis = g.log.find((e) => e.k === 'crisis' && e.t === t); // months with a crisis leave a mark on the rail
+    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><i class="stem"></i><b class="dot">${t === g.turn ? `${g.cap}${delta('cap')}` : ''}</b><small>${esc(W.months[d.m])}</small></span>`;
   }
-  return `<div class="timeline"><span class="asi">${esc(W.asi)}</span>${cols}</div>`;
+  const n = last - first + 1;
+  return `<div class="timeline" style="--n:${n};--p:${n > 1 ? (g.turn - first) / (n - 1) : 0}"><span class="prog"></span>${stops}</div>`;
 }
 
 function topbar() {
@@ -290,14 +292,16 @@ function worldEnding() {
   </div></div>`;
 }
 
+// The tutorial never covers the screen with a card. An arrow with a short tag points at the one thing to press.
 function tutorial() {
   if (tut == null) return '';
   const done = Object.keys(g.owned).length - 1;
   const line = tut === 1 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
-  return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div><div class="pointer">${icon('arrow', 44)}</div>
-    <div class="tipcard at${tut} ${tut === 1 && sel && statusOf(g, sel) === 'ready' ? 'u' : ''}"><p>${esc(line)}</p>
-    ${tut === 1 ? `<div class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></div>` : ''}
-    ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div></div>`;
+  const pips = tut === 1 ? `<span class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></span>` : '';
+  return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
+    <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}</span>${icon('arrow', 40)}</div></div>
+    ${tut === 0 || tut === 3 ? `<div class="tipcard at${tut}"><p>${esc(line)}</p>
+    ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div>` : ''}</div>`;
 }
 
 function ending() {
@@ -374,7 +378,7 @@ function renderPlay() {
     sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
     sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
     const a = aim.getBoundingClientRect();
-    tutEl.querySelector('.pointer').style.cssText = `left:${a.left + a.width / 2 - 22}px;top:${a.top - 54}px`;
+    tutEl.querySelector('.pointer').style.cssText = `left:${Math.min(innerWidth - 110, Math.max(110, a.left + a.width / 2))}px;top:${a.top - 6}px`;
     document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); tut = tutHelp ? null : 1; tutHelp = false; render(); });
   }
   flash = null; just = null; arriving = false;
