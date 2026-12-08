@@ -106,8 +106,6 @@ export const WORDS = {
   storyHeading: 'What happened',
   storyBuy: 'You unlocked',
   storySigned: 'You signed:',
-  verdictHeading: 'What this shows',
-  verdict: 'A lab cannot slow down alone. Once you lose the race, the rival lab has much more control. It is a race that you cannot lose. It is game theory. If the rival builds it first, that is worse. A person you do not know being in control is a problem. Some people do not have the same values. They do not care about humans or survival.',
   disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
 
   stats: { compute: 'Money', cap: 'AI level', risk: 'AI risk', unrest: 'Unrest', tension: 'Geopolitics', income: 'Money', rival: 'Time', rivalStep: 'Clock speed', theftProof: 'Theft-proof' },

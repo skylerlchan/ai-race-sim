@@ -287,7 +287,6 @@ function worldEnding() {
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
     ${story()}
-    <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
@@ -313,7 +312,6 @@ function ending() {
       <span class="fx"><span class="chip">${icon('cap', 14)} ${esc(W.stats.cap)} ${g.cap}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(e.body)}</p>
     ${story()}
-    <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
