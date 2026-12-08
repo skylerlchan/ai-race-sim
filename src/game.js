@@ -105,7 +105,7 @@ export function newGame(seed = 1) {
     cap: 20, compute: 7, income: 4, growth: 0,
     risk: 2, unrest: 2, tension: 2,
     rival: 10, rivalStep: 4, theftProof: 0,
-    owned: { root: 1 }, counts: {}, last: null, dilemma: null, seen: [], accidents: 0,
+    owned: { root: 1 }, counts: {}, when: {}, last: null, dilemma: null, seen: [], accidents: 0,
     hot: { risk: 0, unrest: 0, tension: 0 }, peak: 1, pressed: [],
     crisisIndex: 0, crisis: null, paid: [], news: [],
     ending: null, endless: false, won: false,
@@ -181,6 +181,7 @@ export function buy(state, id) {
   s.owned[id] = 1;
   s.counts[id] = (s.counts[id] || 0) + 1;
   s.last = TECHS[id].branch;
+  s.when[id] ??= yearOf(s); // remembered so a crisis can say when the player prepared
   apply(s, TECHS[id].fx);
   fund(s);
   return s;

@@ -216,13 +216,21 @@ function dilemma() {
   </div></div>`;
 }
 
+// A crisis spells out the chain: what was tested, what the player did about it, and what that earned or cost.
 function crisis() {
   const c = CRISES.find((x) => x.id === g.crisis);
   const ok = crisisPassed(g, c);
-  return `<div class="veil"><div class="modal crisis enter">
+  const t = c.needs.tech ? TECHS[c.needs.tech] : null;
+  const name = t ? W.techs[c.needs.tech] : W.stats[c.needs.stat];
+  const did = t ? (ok ? W.crisisHad(name, g.when[c.needs.tech]) : W.crisisMissing(name))
+    : W.crisisLevel(name, level(g, c.needs.stat), c.needs.max);
+  return `<div class="veil"><div class="modal crisis ${ok ? 'won' : ''} enter">
     <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${c.year}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
-    <div class="verdictrow ${ok ? 'good' : 'bad'}"><b>${icon(ok ? 'check' : 'accident', 20)} ${esc(ok ? W.crisisPass : W.crisisFail)}</b>
-      <span class="req">${esc(W.needs)}: ${esc(needText(c.needs))}</span><span class="fx">${effects(ok ? c.pass : c.fail, g)}</span></div>
+    <div class="chain ${ok ? 'good' : 'bad'}">
+      <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
+      <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>
+      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g)}</span></div>
+    </div>
     <div class="inline center"><button class="btn big" id="resolve">${esc(W.continue)}</button></div>
   </div></div>`;
 }
