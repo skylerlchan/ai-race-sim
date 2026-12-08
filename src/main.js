@@ -9,16 +9,17 @@ import { icon, iconG } from './icons.js';
 import { runIntro } from './intro.js';
 import * as sound from './sound.js';
 import { STORY_TIMES } from './storytimes.js';
+import { PHILOSOPHY as PH } from './philosophy.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const isBlank = (t) => /^\s*\[.*\]\s*$/.test(t);
-const text = (t) => `<span class="${isBlank(t) ? 'blank' : ''}">${esc(t)}</span>`;
+const text = (t) => (isBlank(t) ? '' : `<span>${esc(t)}</span>`); // an unfilled [YOUR WORDS] slot shows nothing
 const hueOf = (c) => (c < 0.5 ? 38 + (185 - 38) * (c / 0.5) : 185 + (275 - 185) * ((c - 0.5) / 0.5));
 const tintOf = (cap) => { const c = Math.max(0, Math.min(1, cap / 100)); return `--c:${c.toFixed(3)};--hue:${hueOf(c).toFixed(0)}`; };
 
 const ANGLE = { cap: -90, safety: 165, people: 15, geo: 90 };
-const ENDING_ART = { loss: 'loss', revolt: 'engineer', war: 'overtaken', overtaken: 'overtaken', broke: 'overtaken', aligned: 'held' };
+const ENDING_ART = { loss: 'loss', revolt: 'revolt', war: 'war', overtaken: 'overtaken', broke: 'broke', aligned: 'held' };
 const ENDING_SFX = { loss: 'loss', revolt: 'loss', war: 'loss', overtaken: 'overtaken', broke: 'overtaken', aligned: 'held' };
 const BAD_WHEN_UP = new Set(['rival', 'rivalStep', ...METERS]);
 const MONEY = new Set(['compute', 'income']);
@@ -159,7 +160,8 @@ function topbar() {
 function meterTip(k) {
   const t = W.meterInfo?.[k];
   if (!t) return '';
-  const eth = t.ethics && !t.ethics.startsWith('[') ? `<p class="eth">${esc(t.ethics)}</p>` : '';
+  const ph = PH.meters[k];
+  const eth = t.ethics && !t.ethics.startsWith('[') ? `<p class="eth">${esc(t.ethics)}</p>` : ph ? `<p class="eth"><b>${esc(ph.lens)}.</b> ${esc(ph.line)}</p>` : '';
   return `<div class="mtip" role="tooltip"><b>${icon(k === 'income' ? 'money' : k, 15)} ${esc(W.stats[k])}</b><p>${esc(t.what)}</p>${eth}</div>`;
 }
 
@@ -204,6 +206,7 @@ function xy(id) {
 // so trying the move on a copy of the state is exact. Returns the indicator that would go past 5, or null.
 const shutBy = (r) => (r.phase !== 'over' ? null : r.blown ?? (r.doom != null && r.ending === 'loss' ? 'risk' : null));
 const meterName = (m) => (m === 'income' ? W.stats.income : W.stats[m]);
+const lensRow = (p) => (p ? `<p class="lens"><b>${esc(p.lens)}</b> ${esc(p.line)}</p>` : '');
 const warnRow = (text) => `<p class="doomwarn">${icon('accident', 16)}<span>${esc(text)}</span></p>`;
 
 function board() {
@@ -256,7 +259,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span></div>
+    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${lensRow(PH.techs[sel])}${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span></div>
     ${action}
   </div>`;
 }
@@ -271,11 +274,11 @@ const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, ha
 const STORY_SHOTS = {
   test: [['test', '45% 45%'], ['test', '88% 55%'], ['release', '50% 50%']],
   theft: [['engineer', '46% 30%'], ['loop', '50% 55%'], ['engineer', '62% 70%']],
-  engineer: [['engineer', '40% 40%'], ['test', '30% 50%'], ['release', '55% 45%']],
+  engineer: [['test', '20% 40%'], ['test', '88% 55%'], ['release', '55% 45%']],
   work: [['held', '50% 50%'], ['contract', '62% 55%'], ['held', '30% 60%']],
   successor: [['loop', '50% 50%'], ['loop', '58% 42%'], ['test', '80% 50%']],
   pause: [['treaty', '50% 40%'], ['contract', '70% 55%'], ['treaty', '50% 70%']],
-  trust: [['loop', '50% 50%'], ['test', '20% 40%'], ['loop', '52% 46%']],
+  trust: [['loop', '50% 50%'], ['test', '20% 40%'], ['alone', '50% 70%']],
 };
 let storyEl = null;
 function playStory(id) {
@@ -284,7 +287,7 @@ function playStory(id) {
   const { at, dur } = STORY_TIMES[id];
   const shots = STORY_SHOTS[id] || lines.map(() => [DILEMMAS[id]?.art || 'test', '50% 50%']);
   const el = document.createElement('div');
-  el.className = 'story';
+  el.className = 'backstory';
   el.innerHTML = `<div class="frame">${shots.map(([art, origin], i) => `<div class="shot" data-i="${i}"><div class="cam" style="transform-origin:${origin};--d:${((at[i + 1] ?? dur) - at[i]).toFixed(2)}s"><div class="jit">${drawScene(art, sceneState())}</div></div></div>`).join('')}
       <i class="grain"></i><i class="flicker"></i><i class="vignette"></i></div>
     <small class="when">${esc(W.dilemmaKicker)} ${g.turn} / ${ROUNDS}</small>
@@ -330,7 +333,7 @@ function dilemma() {
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
   const kill = { a: shutBy(answer(g, 'a').state), b: shutBy(answer(g, 'b').state) };
   const trapped = kill.a && kill.b && !shut; // every order shuts the lab down: the point of the game
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${lensRow(PH.orders[id]?.[o])}${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} ${trapped ? 'trapped' : ''} enter">
@@ -361,7 +364,7 @@ function story() {
     let rows = '';
     if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
     for (const e of list) {
-      if (e.k === 'order') rows += line('did', 'pen', `${esc(scenWords(e.id).title)}. ${esc(W.storySigned)} <b>${esc(scenWords(e.id)[e.opt])}</b>.`);
+      if (e.k === 'order') rows += line('did', 'pen', `${esc(scenWords(e.id).title)}. ${esc(W.storySigned)} <b>${esc(scenWords(e.id)[e.opt])}</b>.${PH.orders[e.id]?.[e.opt] ? ` <small class="lensname">${esc(PH.orders[e.id][e.opt].lens)}</small>` : ''}`);
       if (e.k === 'crisis') rows += line('did', 'accident', `${esc(W.crises[e.id])}. ${esc(W.storySigned)} <b>${esc(W.crisisOptions[e.id][e.opt])}</b>.`);
       if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
       if (e.k === 'rival') rows += line('bad', 'peer', `<b>${esc(W.rivalNews)}</b>`);
@@ -386,6 +389,7 @@ function worldEnding() {
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
+    ${whyPanel('aligned', w.grade)}
     ${story()}
     ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
@@ -473,14 +477,25 @@ function lessonHtml() {
     <ol class="winpath">${years.map((r) => `<li><time>${r.y}</time><span>${r.steps.map(esc).join(' · ')}</span></li>`).join('')}</ol>`;
 }
 
+// Why the lab broke, in the course's terms: the theory behind the indicator that broke, then a closing reflection.
+const METER_OF = { loss: 'risk', revolt: 'unrest', war: 'tension', overtaken: 'peer', broke: 'income' };
+function whyPanel(ending, grade) {
+  const m = PH.meters[METER_OF[ending]];
+  const close = grade ? PH.world[grade] : PH.endings[ending];
+  if (!m && !close) return '';
+  return `<section class="panel why"><h2>${esc(ending === 'aligned' ? W.whyHeld : W.whyBroke)}</h2>
+    ${m ? `<p class="lens big"><b>${esc(m.lens)}</b> ${esc(m.line)}</p>` : ''}${close ? `<p class="close">${esc(close)}</p>` : ''}</section>`;
+}
+
 function ending() {
   if (g.ending === 'aligned') return worldEnding();
   const e = W.endings[g.ending];
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption">${g.blown ? `<small class="kicker bad">${esc(W.shutDown)} · ${esc(g.blown === 'income' ? W.stats.income : W.stats[g.blown])} ${esc(W.pastFive)}</small>` : ''}<h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
-      <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
+      <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}<span class="chip lv${bankLevel(g)}">${icon('money', 14)} ${esc(W.stats.income)} ${esc(W.lv)} ${bankLevel(g)}</span></span></div>
     <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
+    ${whyPanel(g.ending)}
     ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
     ${story()}
     ${points()}

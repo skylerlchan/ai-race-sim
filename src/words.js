@@ -61,7 +61,7 @@ export const WORDS = {
   lead: (n) => (n >= 0 ? `You lead by ${n}` : `You trail by ${-n}`),
   goal: 'Goal 100',
   legendHeading: 'What you can press',
-  dilemmaKicker: 'Dilemma',
+  dilemmaKicker: 'Scenario',
   objective: 'Reach AI level 10 safely.',
   turnsLeft: (n) => (n === 1 ? '1 month left' : `${n} months left`),
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -165,6 +165,8 @@ export const WORDS = {
     trust: { a: { income: 'An AI with no checks works faster.', peer: 'Your AI outpaces every rival.', risk: 'Nobody can stop it if its goals are wrong.' }, b: { risk: 'People can still catch and fix mistakes.', peer: 'Human review slows you down.' } },
   },
   storyHeading: 'What happened',
+  whyBroke: 'Why it broke',
+  whyHeld: 'Why it held',
   pointsHeading: 'The philosophical points',
   // YOUR WORDS. One string per point. The panel appears on the ending screen once a line is filled in.
   // Shown when the pointer rests on an indicator. "what" is working text. "ethics" is yours: it stays hidden until you replace [YOUR WORDS].
@@ -351,9 +353,9 @@ export const WORDS = {
   endings: {
     loss: { head: 'You lost control', tone: 'bad', body: 'It is the lab\'s fault.' },
     revolt: { head: 'The public shut you down', tone: 'bad', body: 'They were not right. Right now we may not reach AGI, and we might actually have harm today.' },
-    war: { head: 'The race turned into a war', tone: 'bad', body: 'Geopolitics stayed at level 5 for two turns.' },
+    war: { head: 'The race turned into a war', tone: 'bad', body: 'Nations stopped talking and started fighting over AI.' },
     overtaken: { head: 'Time ran out. Someone else got there first', tone: 'warn', body: 'Being careful was a mistake. Now they have recursive self-improvement, and we have lost our technological advantage.' },
-    broke: { head: 'Your lab fell behind', tone: 'warn', body: '[YOUR WORDS]' },
+    broke: { head: 'Your lab ran out of money', tone: 'warn', body: '[YOUR WORDS]' },
     aligned: { head: 'Superintelligence, under control', tone: 'good', body: 'It probably cost you giving in to nationalism, and some control that you might have lost.' },
   },
   // Working text: narrated after End turn, before each scenario.

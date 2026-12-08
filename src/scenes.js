@@ -214,6 +214,61 @@ function overtaken(cap, safety) {
     <rect x="0" y="300" width="${W}" height="40" fill="#05070c"/>`);
 }
 
+// Ending: war. A red night. Streaks cross the sky and flashes rise behind the city.
+function war() {
+  const r = rnd(5);
+  const streaks = Array.from({ length: 6 }, (_, i) => { const x = 60 + r() * 680, y = 20 + r() * 80; return `<path class="fly" style="animation-delay:${(-i * 1.4).toFixed(1)}s" d="M${x.toFixed(0)} ${y.toFixed(0)}l${(60 + r() * 60).toFixed(0)} ${(40 + r() * 30).toFixed(0)}" stroke="#ffb070" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; }).join('');
+  const flashes = [170, 420, 640].map((x, i) => `<ellipse class="pulse" style="animation-delay:${i * 0.7}s;transform-origin:${x}px 250px" cx="${x}" cy="250" rx="120" ry="80" fill="url(#red)"/>`).join('');
+  return wrap('war', `
+    <rect width="${W}" height="${H}" fill="#140608"/>
+    <rect width="${W}" height="${H}" fill="url(#sky)" opacity=".35"/>
+    ${flashes}${streaks}
+    <g opacity=".95">${skyline(44, { lit: 0.12, color: '#ff8a5c', cls: 'flicker' })}</g>
+    <g filter="url(#softer)" opacity=".6"><ellipse cx="260" cy="210" rx="160" ry="26" fill="#2a1410"/><ellipse cx="600" cy="190" rx="140" ry="22" fill="#2a1410"/></g>
+    <rect x="0" y="300" width="${W}" height="40" fill="#060203"/>`);
+}
+
+// Ending: revolt. A crowd with raised signs fills the street in front of the dark lab.
+function revolt() {
+  const r = rnd(12);
+  let crowd = '';
+  for (let i = 0; i < 30; i++) {
+    const x = 10 + i * 27 + r() * 10, y = 318 + r() * 12, sc = 0.75 + r() * 0.35;
+    crowd += person(x, y, sc, '#05070c');
+    if (i % 3 === 0) crowd += `<g class="sway" style="transform-origin:${x.toFixed(0)}px ${(y - 40).toFixed(0)}px;animation-delay:${(r() * 2).toFixed(1)}s"><path d="M${x.toFixed(0)} ${(y - 30).toFixed(0)}v-56" stroke="#05070c" stroke-width="3"/><rect x="${(x - 20).toFixed(0)}" y="${(y - 112).toFixed(0)}" width="40" height="28" rx="2" fill="#d9d2c2"/><path d="M${(x - 13).toFixed(0)} ${(y - 102).toFixed(0)}h26M${(x - 13).toFixed(0)} ${(y - 94).toFixed(0)}h18" stroke="#8a2a33" stroke-width="3"/></g>`;
+  }
+  return wrap('revolt', `
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>${stars(30, 14)}
+    ${skyline(52, { lit: 0.1, color: '#7f9bc4' })}
+    ${tower(330, 140, 250, 90, { lit: 0.05, color: '#5b6f94' })}
+    <ellipse class="pulse slow" style="transform-origin:400px 300px" cx="400" cy="300" rx="380" ry="70" fill="url(#red)" opacity=".55"/>
+    ${crowd}`);
+}
+
+// Ending: broke. The lab at night with every light off and the server racks dead.
+function broke() {
+  const racks = [120, 220, 320, 480, 580, 680].map((x) => `<rect x="${x - 34}" y="120" width="68" height="170" rx="4" fill="#0b0f19" stroke="#1a2131"/>${Array.from({ length: 8 }, (_, k) => `<rect x="${x - 26}" y="${132 + k * 19}" width="52" height="11" fill="#111726"/><circle cx="${x + 18}" cy="${137 + k * 19}" r="2" fill="#2a3346"/>`).join('')}`).join('');
+  return wrap('broke', `
+    <rect width="${W}" height="${H}" fill="#05070c"/>
+    <rect y="290" width="${W}" height="50" fill="url(#floor)"/>
+    ${racks}
+    <g transform="translate(400 210)"><rect x="-58" y="-30" width="116" height="52" rx="6" fill="#1a0c10" stroke="#ff4d5e" stroke-width="2"/><text class="blink" y="5" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#ff4d5e">$0</text></g>
+    <ellipse class="pulse slow" style="transform-origin:400px 210px" cx="400" cy="210" rx="140" ry="80" fill="url(#red)" opacity=".35"/>`);
+}
+
+// Scenario: the AI asks to act alone. A huge AI looms over one small approval button.
+function alone(cap, safety) {
+  return wrap('alone', `
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>${stars(40, 17)}
+    <ellipse class="pulse slow" style="transform-origin:400px 120px" cx="400" cy="120" rx="300" ry="160" fill="url(#cyan)" opacity=".45"/>
+    <circle class="spin" style="transform-origin:400px 120px" cx="400" cy="120" r="118" fill="none" stroke="#5fe3ff" stroke-dasharray="4 12" opacity=".5"/>
+    ${ai(310, 30, 180, cap, safety)}
+    <rect y="270" width="${W}" height="70" fill="url(#floor)"/>
+    <rect x="330" y="262" width="140" height="22" rx="4" fill="#101626" stroke="#22304a"/>
+    <circle class="blink" cx="400" cy="250" r="15" fill="#ff4d5e" stroke="#ffd0d5" stroke-width="2"/>
+    ${person(400, 330, 0.9)}`);
+}
+
 // Ending: the agreement held. Morning. Four steady lights.
 function held(cap, safety) {
   return wrap('held', `
@@ -263,7 +318,7 @@ export function drawWorld({ clean, calm, shared, safe, cap = 100, safety = 60 })
 }
 
 export function drawScene(id, { cap = 40, safety = 20 } = {}) {
-  return ({ test, loop: () => loop(cap, safety), contract, engineer, treaty, release, loss, overtaken: () => overtaken(cap, safety), held: () => held(cap, safety) })[id]();
+  return ({ test, loop: () => loop(cap, safety), contract, engineer, treaty, release, loss, overtaken: () => overtaken(cap, safety), held: () => held(cap, safety), war, revolt, broke, alone: () => alone(cap, safety) })[id]();
 }
 
 // The title scene: the AI alone in the dark, waiting.

@@ -51,7 +51,8 @@ export function turningPoint(trail) {
   let lo = -1, hi = trail.length - 1; // lo: last index known winnable, hi: first index known lost (checked below)
   if (!solve(trail[0].state)) return null; // the game could not be won from the start (the tutorial's lost game)
   lo = 0;
-  if (solve(trail[hi].state)) return null; // still winnable before the last move: no single turning point
+  const lastFix = solve(trail[hi].state);
+  if (lastFix) return { index: hi, fix: lastFix }; // still winnable right before the last move, so the last move lost it
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
     if (solve(trail[mid].state)) lo = mid; else hi = mid;

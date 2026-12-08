@@ -85,6 +85,11 @@ for (const id of ['theft', 'work', 'trust']) {
 // a model fails its tests, a rival state steals weights, an insider blows the whistle, jobs vanish,
 // the AI offers to build its successor, a rival offers a mutual pause, and the AI asks to run unsupervised.
 export const TIMELINE = ['test', 'theft', 'engineer', 'work', 'successor', 'pause', 'trust'];
+// One picture per scenario, so no two years look alike: the whistleblower goes public (release),
+// office work (held), and an AI that asks to act alone (alone).
+DILEMMAS.engineer.art = 'release';
+DILEMMAS.work.art = 'held';
+DILEMMAS.trust.art = 'alone';
 // Investors pay out when AI XP crosses these marks.
 export const FUNDING = [[4, 5], [6, 6], [8, 8]];
 // A stronger AI raises the stakes by itself: these risks jump a level when AI XP first crosses each mark.
@@ -248,6 +253,7 @@ export function endTurn(state) {
     events.push({ type: 'accident', shipped: doomed });
     s.log.push({ t: s.turn, k: 'accident' });
   }
+  if (blowout(s, events)) return { state: s, events }; // the incident itself pushed something past 5
   if (doomed) {
     s.risk = Math.max(s.risk, 2 + s.doom);
     apply(s, {});
