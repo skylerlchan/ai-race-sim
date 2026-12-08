@@ -887,3 +887,4 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .ptag.wide { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 .ptag.wide .pline { flex: none; }
 .ptag.wide .blowdemo { flex-basis: auto; justify-content: center; }
+.pointer.inside .tarrow { display: none; }

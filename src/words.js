@@ -294,7 +294,7 @@ export const WORDS = {
   tutHelp: [
     'You run an AI lab for 7 years. This timeline shows where you are.',
     'You have five indicators. Push one past 5/5 and your lab shuts down.',
-    'You decide by unlocking abilities. Click one to see what it does.',
+    'You decide by unlocking abilities. Each costs money and moves your indicators. Click one to see how.',
     'End the year. A scenario then asks you to decide what to do.',
   ],
   pause: 'Pause',

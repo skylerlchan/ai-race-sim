@@ -436,11 +436,15 @@ function renderPlay() {
         sh[1].style.cssText = `left:0;top:${box.t + box.h}px;right:0;bottom:0`;
         sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
         sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
-        as.forEach((a, i) => {
+        as.forEach((a, i) => { // a is reassigned for a big target
           const pt = pointers[i];
           if (!pt) return;
-          const below = tut === 4 || tut <= 1 || a.top < 170; // under the order cards (so no text is covered), or no room above
+          // A big target (the whole board) has no room above or below it: the tag sits inside its top edge, with no arrow.
+          const inside = a.width * (a.bottom - a.top) > innerWidth * innerHeight * 0.3;
+          const below = inside || tut === 4 || tut <= 1 || a.top < 170; // under the order cards (so no text is covered), or no room above
           pt.classList.toggle('below', below);
+          pt.classList.toggle('inside', inside);
+          if (inside) a = { ...a, bottom: a.top + 16 };
           const half = Math.min(innerWidth / 2, (pt.offsetWidth || 280) / 2 + 16); // keep the whole tag on screen, however wide it is
           pt.style.cssText = `left:${Math.min(innerWidth - half, Math.max(half, a.left + a.width / 2))}px;top:${below ? a.bottom + 8 : a.top - 6}px`;
         });
