@@ -542,7 +542,7 @@ function ending() {
   if (g.ending === 'aligned') return worldEnding();
   const e = W.endings[g.ending];
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption">${g.blown ? `<small class="kicker bad breachkick">${esc(g.blown === 'income' ? W.stats.income : W.stats[g.blown])} ${segs(5, 5, 5, 'breach')} <b class="breachtag">${esc(W.pastFive)}</b></small>` : ''}<h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
+    <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     ${card()}
     <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
     ${whyPanel(g.ending)}

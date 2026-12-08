@@ -321,7 +321,7 @@ export const WORDS = {
   breached: 'Breached',
   yearRival: 'Then a rival lab breaks through.',
   yearIncident: 'Then your AI causes an incident.',
-  breachWhy: 'It was already full. This pushed it over, and your lab shut down.',
+  breachWhy: 'Your lab shut down.',
   // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
   // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.
   stories: {
