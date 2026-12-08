@@ -215,6 +215,276 @@ export const EVIDENCE = {
   "title": "We Must Pace the Frontier, Part 2",
   "date": "2026-11-30"
  },
+ "test.a.income": {
+  "source": "OpenAI",
+  "url": "https://openai.com/index/expanding-on-sycophancy/",
+  "title": "Expanding on what we missed with sycophancy",
+  "date": "2025-05-02"
+ },
+ "test.a.risk": {
+  "source": "OpenAI",
+  "url": "https://openai.com/index/expanding-on-sycophancy/",
+  "title": "Expanding on what we missed with sycophancy",
+  "date": "2025-05-02"
+ },
+ "test.b.income": {
+  "source": "darioamodei.com",
+  "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+  "title": "We Must Pace the Frontier, Part 2",
+  "date": "2026-11-30"
+ },
+ "successor.a.income": {
+  "source": "METR",
+  "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+  "title": "Independent Assessment of AI R&D Acceleration at Anthropic in October 2026",
+  "date": "2026-11-05"
+ },
+ "successor.a.risk": {
+  "source": "METR",
+  "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+  "title": "Independent Assessment of AI R&D Acceleration at Anthropic in October 2026",
+  "date": "2026-11-05"
+ },
+ "successor.b.income": {
+  "source": "METR",
+  "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+  "title": "Independent Assessment of AI R&D Acceleration at Anthropic in October 2026",
+  "date": "2026-11-05"
+ },
+ "lied.a.income": {
+  "source": "OpenAI",
+  "url": "https://openai.com/index/expanding-on-sycophancy/",
+  "title": "Expanding on what we missed with sycophancy",
+  "date": "2025-05-02"
+ },
+ "lied.a.risk": {
+  "source": "darioamodei.com",
+  "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+  "title": "We Must Pace the Frontier, Part 2",
+  "date": "2026-11-30"
+ },
+ "lied.b.risk": {
+  "source": "OpenAI",
+  "url": "https://openai.com/index/sycophancy-in-gpt-4o/",
+  "title": "Sycophancy in GPT-4o: what happened and what we're doing about it",
+  "date": "2025-04-29"
+ },
+ "engineer.a.income": {
+  "source": "righttowarn.ai",
+  "url": "https://righttowarn.ai/",
+  "title": "A Right to Warn about Advanced Artificial Intelligence",
+  "date": "2024-06-04"
+ },
+ "engineer.a.unrest": {
+  "source": "Vox",
+  "url": "https://www.vox.com/future-perfect/351132/openai-vested-equity-nda-sam-altman-documents-employees",
+  "title": "Leaked OpenAI documents reveal aggressive tactics toward former employees",
+  "date": "2024-05-22"
+ },
+ "engineer.b.risk": {
+  "source": "righttowarn.ai",
+  "url": "https://righttowarn.ai/",
+  "title": "A Right to Warn about Advanced Artificial Intelligence",
+  "date": "2024-06-04"
+ },
+ "engineer.b.income": {
+  "source": "darioamodei.com",
+  "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+  "title": "We Must Pace the Frontier, Part 2",
+  "date": "2026-11-30"
+ },
+ "board.a.income": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2025/11/19/alphabet-stock-gemini-3-ai.html",
+  "title": "Alphabet stock jumps after Google debuts Gemini 3",
+  "date": "2025-11-19"
+ },
+ "board.a.risk": {
+  "source": "Associated Press",
+  "url": "https://apnews.com/article/openai-jan-leike-safety-ilya-8a7ba341e06a66e9a7935bb06214edcb",
+  "title": "A former OpenAI leader says safety has 'taken a backseat to shiny products' at the AI company",
+  "date": "2024-05-17"
+ },
+ "board.b.income": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2026/07/16/alphabet-stock-gemini-3-5-pro-ai.html",
+  "title": "Alphabet shares fall on report its most powerful AI model Gemini 3.5 Pro is delayed",
+  "date": "2026-07-16"
+ },
+ "jobs.a.income": {
+  "source": "Klarna press release",
+  "url": "https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/",
+  "title": "Klarna AI assistant handles two-thirds of customer service chats in its first month",
+  "date": "2024-02-27"
+ },
+ "jobs.a.unrest": {
+  "source": "Associated Press",
+  "url": "https://apnews.com/article/longshoremen-dockworkers-strike-union-automation-4707b764692f6061cd5948d3c73b3c53",
+  "title": "Dockworkers join other unions in trying to fend off automation, or minimize the impact",
+  "date": "2024-10-02"
+ },
+ "jobs.b.income": {
+  "source": "National Bureau of Economic Research",
+  "url": "https://www.nber.org/papers/w31161",
+  "title": "Generative AI at Work (NBER Working Paper 31161)",
+  "date": "2023-04-01"
+ },
+ "fakes.a.unrest": {
+  "source": "Brennan Center for Justice",
+  "url": "https://www.brennancenter.org/our-work/research-reports/deepfakes-elections-and-shrinking-liars-dividend",
+  "title": "Deepfakes, Elections, and Shrinking the Liar's Dividend",
+  "date": "2024-01-23"
+ },
+ "fakes.b.income": {
+  "source": "TechCrunch",
+  "url": "https://techcrunch.com/2025/10/14/sam-altman-says-chatgpt-will-soon-allow-erotica-for-adult-users/",
+  "title": "Sam Altman says ChatGPT will soon allow erotica for adult users",
+  "date": "2025-10-14",
+  "reason": "Restricting a model makes it less useful to ordinary users."
+ },
+ "weights.a.unrest": {
+  "source": "Meta Newsroom",
+  "url": "https://about.fb.com/news/2023/07/llama-2-statement-of-support/",
+  "title": "Statement of Support for Meta's Open Approach to Today's AI",
+  "date": "2023-07-18"
+ },
+ "weights.a.risk": {
+  "source": "arXiv",
+  "url": "https://arxiv.org/abs/2311.00117",
+  "title": "BadLlama: cheaply removing safety fine-tuning from Llama 2-Chat 13B",
+  "date": "2023-10-31"
+ },
+ "weights.a.tension": {
+  "source": "Reuters",
+  "url": "https://www.reuters.com/technology/artificial-intelligence/chinese-researchers-develop-ai-model-military-use-back-metas-llama-2024-11-01/",
+  "title": "Chinese researchers develop AI model for military use on back of Meta's Llama",
+  "date": "2024-11-01"
+ },
+ "weights.b.income": {
+  "source": "darioamodei.com",
+  "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+  "title": "We Must Pace the Frontier, Part 2",
+  "date": "2026-11-30"
+ },
+ "open.a.unrest": {
+  "source": "Pew Research Center",
+  "url": "https://www.pewresearch.org/internet/2025/04/03/how-the-us-public-and-ai-experts-view-artificial-intelligence/",
+  "title": "How the U.S. Public and AI Experts View Artificial Intelligence",
+  "date": "2025-04-03",
+  "reason": "The public already distrusts AI firms, so fighting oversight feeds that distrust."
+ },
+ "open.b.tension": {
+  "source": "MIT Technology Review",
+  "url": "https://www.technologyreview.com/2025/01/21/1110269/there-can-be-no-winners-in-a-us-china-ai-arms-race/",
+  "title": "There can be no winners in a US-China AI arms race",
+  "date": "2025-01-21"
+ },
+ "open.b.income": {
+  "source": "The Register",
+  "url": "https://www.theregister.com/ai-and-ml/2026/07/23/senior-white-house-official-claims-chinas-k3-model-stolen-from-anthropic/5276804",
+  "title": "Senior White House official claims China's K3 model stolen from Anthropic",
+  "date": "2026-07-23"
+ },
+ "grid.a.income": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2026/10/28/microsoft-msft-q1-earnings-report-2027.html",
+  "title": "Microsoft (MSFT) Q1 earnings report 2027",
+  "date": "2026-10-28"
+ },
+ "grid.a.unrest": {
+  "source": "GeekWire",
+  "url": "https://www.geekwire.com/2026/microsoft-responds-to-ai-data-center-revolt-vowing-to-cover-full-power-costs-and-reject-local-tax-breaks/",
+  "title": "Microsoft responds to AI data center revolt, vowing to cover full power costs and reject local tax breaks",
+  "date": "2026-01-13"
+ },
+ "grid.b.income": {
+  "source": "Microsoft On the Issues",
+  "url": "https://blogs.microsoft.com/on-the-issues/2026/01/13/community-first-ai-infrastructure/",
+  "title": "Building Community-First AI Infrastructure",
+  "date": "2026-01-13"
+ },
+ "contract.a.income": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2025/06/16/openai-wins-200-million-us-defense-contract.html",
+  "title": "OpenAI wins $200 million U.S. defense contract",
+  "date": "2025-06-16"
+ },
+ "contract.a.tension": {
+  "source": "The New York Times",
+  "url": "https://www.nytimes.com/2026/04/12/technology/china-russia-us-ai-weapons.html",
+  "title": "Mutually Automated Destruction: The Escalating Global A.I. Arms Race",
+  "date": "2026-04-12"
+ },
+ "contract.b.unrest": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2026/02/28/anthropics-claude-apple-apps.html",
+  "title": "Anthropic's Claude hits No. 1 on Apple's top free apps list",
+  "date": "2026-02-28"
+ },
+ "pause.a.income": {
+  "source": "CNBC",
+  "url": "https://www.cnbc.com/2026/07/16/alphabet-stock-gemini-3-5-pro-ai.html",
+  "title": "Alphabet shares fall on report its most powerful AI model Gemini 3.5 Pro is delayed",
+  "date": "2026-07-16",
+  "reason": "Labs lose market value when they stop shipping, so you keep selling."
+ },
+ "pause.a.tension": {
+  "source": "arXiv",
+  "url": "https://arxiv.org/abs/2410.03092",
+  "title": "Strategic Insights from Simulation Gaming of AI Race Dynamics",
+  "date": "2024-10-04",
+  "reason": "In war games, staying in the race keeps it unstable."
+ },
+ "pause.b.risk": {
+  "source": "The Straits Times (Reuters)",
+  "url": "https://www.straitstimes.com/business/anthropic-ceo-says-us-should-only-pause-ai-development-if-china-does-too",
+  "title": "Anthropic CEO says US should pause AI development only if China does too",
+  "date": "2026-12-07"
+ },
+ "pause.b.tension": {
+  "source": "MIT Technology Review",
+  "url": "https://www.technologyreview.com/2025/01/21/1110269/there-can-be-no-winners-in-a-us-china-ai-arms-race/",
+  "title": "There can be no winners in a US-China AI arms race",
+  "date": "2025-01-21"
+ },
+ "pause.b.income": {
+  "source": "darioamodei.com",
+  "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+  "title": "We Must Pace the Frontier, Part 2",
+  "date": "2026-11-30"
+ },
+ "chips.a.risk": {
+  "source": "ChinaTalk",
+  "url": "https://www.chinatalk.media/p/deepseek-ceo-interview-with-chinas",
+  "title": "Deepseek: The Quiet Giant Leading China's AI Race",
+  "date": "2024-11-27",
+  "reason": "Losing the chips slows the foreign lab's race."
+ },
+ "chips.a.tension": {
+  "source": "Reuters",
+  "url": "https://www.reuters.com/world/china/china-says-it-will-take-countermeasures-if-us-imposes-new-chip-curbs-2026-11-17/",
+  "title": "China says it will take countermeasures if US imposes new chip curbs",
+  "date": "2026-11-17"
+ },
+ "chips.b.risk": {
+  "source": "The Register",
+  "url": "https://www.theregister.com/ai-and-ml/2026/07/23/senior-white-house-official-claims-chinas-k3-model-stolen-from-anthropic/5276804",
+  "title": "Senior White House official claims China's K3 model stolen from Anthropic",
+  "date": "2026-07-23",
+  "reason": "Banned chips help a foreign lab catch up fast."
+ },
+ "hotline.a.tension": {
+  "source": "Associated Press",
+  "url": "https://apnews.com/article/politics-united-states-government-lloyd-austin-china-9d1b7c9aa40b22d0bda497ba29be8d9b",
+  "title": "'It just rang': In crises, US-China hotline goes unanswered",
+  "date": "2023-02-10"
+ },
+ "hotline.b.tension": {
+  "source": "Arms Control Association",
+  "url": "https://www.armscontrol.org/factsheets/hotline-agreements",
+  "title": "Hotline Agreements",
+  "date": "2020-05-01"
+ },
  "hearings.pass.income": {
   "source": "KPMG",
   "url": "https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2025/05/trust-attitudes-and-use-of-ai-global-report.pdf",
