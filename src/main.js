@@ -144,7 +144,7 @@ function leftPanel() {
   return `<section class="riskbar">
     <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
-    ${drain ? `<p class="drainline bad">${esc(W.drainNote(drainTurns(g)))}</p>` : '<span></span>'}
+    <span></span>
   </section>`;
 }
 
