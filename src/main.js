@@ -1,5 +1,6 @@
 import { SOURCES } from './sources.js';
 import { EVIDENCE } from './evidence.js';
+import { RELATED } from './related.js';
 import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, bankLevel, revenue, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
@@ -61,8 +62,10 @@ function segs(before, to = before, n = 5, kind = '') {
 // why: the working reason per stat. ev: the key prefix into EVIDENCE, where a real quote replaces the working reason.
 function effects(fx, state, why = {}, ev = '') {
   const out = [];
+  const flat = []; // rows whose bar is already at its end. Shown only when nothing else would be.
   for (const [k, v] of Object.entries(fx)) {
     if (k === 'theft' || k === 'cap' || !v) continue; // the AI level is not shown
+    let stuck = false;
     const good = BAD_WHEN_UP.has(k) ? v < 0 : v > 0;
     const per = k === 'income' ? `<small>${esc(W.perYear)}</small>` : '';
     let bar = k === 'theftProof' ? '' : `<b>${amount(k, v)}${per}</b>`;
@@ -70,13 +73,13 @@ function effects(fx, state, why = {}, ev = '') {
       const to = after(state, { [k]: v })[k];
       const la = levelOf(state[k]);
       const lb = levelOf(to);
-      if (la === lb) continue; // already at the end of the bar: nothing to show
-      bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${la}→${lb}</b>`;
+      stuck = la === lb;
+      bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
     } else if (state && k === 'income') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
-      if (la === lb) continue;
-      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${la}→${lb}</b>`;
+      stuck = la === lb;
+      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -86,11 +89,13 @@ function effects(fx, state, why = {}, ev = '') {
     const reason = why[k === 'income' ? 'income' : k] ?? why[k === 'compute' ? 'income' : k === 'income' ? 'compute' : ''];
     const e = ev && (EVIDENCE[`${ev}.${k}`] ?? EVIDENCE[`${ev}.${k === 'compute' ? 'income' : k}`]);
     // A plain reason, plus a link to the source when research found one. No quotes.
-    const link = e ? ` <a href="${esc(e.url)}" target="_blank" rel="noopener">${icon('link', 11)} ${esc(e.source)}</a>` : '';
-    const said = reason || e ? `<span class="why">${esc(e?.reason ?? reason ?? '')}${link}</span>` : '';
-    out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
+    const r = ev && !e && EVIDENCE[RELATED[`${ev}.${k}`]]; // a related source, link only
+    const src = e || r;
+    const link = src ? ` <a href="${esc(src.url)}" target="_blank" rel="noopener">${icon('link', 11)} ${esc(src.source)}</a>` : '';
+    const said = reason || src ? `<span class="why">${esc(e?.reason ?? reason ?? '')}${link}</span>` : '';
+    (stuck ? flat : out).push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
   }
-  return out.join('');
+  return (out.length ? out : flat).join('');
 }
 
 const snap = (s = g) => ({ compute: s.compute, income: s.income, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension, peer: s.peer });
