@@ -140,11 +140,11 @@ function needText(n) {
 function leftPanel() {
   const pv = preview();
   const drain = drainOf(g);
-  return `<aside class="side left">
+  return `<section class="riskbar">
     <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
     <p class="drainline ${drain ? 'bad' : ''}">${esc(drain ? W.drainNote(drainTurns(g)) : W.riskRule)}</p>
-  </aside>`;
+  </section>`;
 }
 
 function xy(id) {
@@ -295,7 +295,7 @@ function tutorial() {
   const done = Object.keys(g.owned).length - 1;
   const line = tut === 1 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div><div class="pointer">${icon('arrow', 44)}</div>
-    <div class="tipcard at${tut}"><p>${esc(line)}</p>
+    <div class="tipcard at${tut} ${tut === 1 && sel && statusOf(g, sel) === 'ready' ? 'u' : ''}"><p>${esc(line)}</p>
     ${tut === 1 ? `<div class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></div>` : ''}
     ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div></div>`;
 }
@@ -351,11 +351,11 @@ function renderPlay() {
   if (funded) sound.sfx.evolve();
   app.innerHTML = `<div class="game ${flash === 'accident' ? 'shake' : ''} ${arriving ? 'arrive' : ''}">
     ${topbar()}
+    ${leftPanel()}
     <div class="mid">
-      ${leftPanel()}
       <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
+      <aside class="rightcol">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
-    <footer class="dock">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></footer>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
   </div>`;
   if (tut != null) {

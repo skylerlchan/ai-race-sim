@@ -676,3 +676,24 @@ body { background: var(--bg); color: var(--txt); }
 .chapter li .ic { margin-top: 3px; } .chapter li b { color: #fff; font-weight: 600; }
 .chapter li.good, .chapter li.good b { color: #6fe3a5; } .chapter li.bad, .chapter li.bad b { color: var(--riv); }
 @keyframes storyin { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+/* ---- layout: timeline, risk levels across the top, board, then one right panel (ability, money, end turn) ---- */
+.game { grid-template-rows: auto auto 1fr; }
+.riskbar { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) minmax(150px, 0.8fr); gap: 8px 22px; align-items: center; background: var(--p1); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 14px; }
+.riskbar h3 { margin: 0; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mut); }
+.riskbar .meter { gap: 4px; }
+.mid { grid-template-columns: minmax(0, 1fr) 320px; }
+.rightcol { display: grid; grid-template-rows: 1fr auto auto; gap: 10px; min-height: 0; }
+.rightcol .info { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; align-items: start; align-content: start; gap: 12px; padding: 14px; min-height: 0; overflow-y: auto; }
+.rightcol .info.empty { background: transparent; border-style: dashed; }
+.rightcol .ihead { min-width: 0; } .rightcol .ihead b { font-size: 21px; }
+.rightcol .ibody { gap: 10px; align-content: start; } .rightcol .quote { font-size: 16.5px; }
+.rightcol .src { white-space: normal; font-size: 12.5px; line-height: 1.35; }
+.rightcol .unlock, .rightcol .cant { width: 100%; text-align: center; white-space: normal; max-width: none; }
+.rightcol .unlock { padding: 14px 16px; font-size: 19px; }
+.rightcol .wallet { padding: 10px 14px; }
+.rightcol .endbtn { padding: 16px 20px; }
+.tipcard.at1 { left: auto; right: 22px; top: 250px; width: 280px; }
+.tipcard.at1.u { right: 356px; top: 300px; }
+.tipcard.at2 { right: 356px; bottom: 30px; }
+.rightcol .unlock { display: block; text-align: center; }
