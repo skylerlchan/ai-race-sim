@@ -319,6 +319,9 @@ export const WORDS = {
   willShut: (m) => `This will shut you down. ${m} goes past 5.`,
   signShut: (m) => `Signing this shuts you down. ${m} goes past 5.`,
   breached: 'Breached',
+  yearThen: 'Then the year ends:',
+  yearRival: 'A rival lab breaks through. Peer risk +1.',
+  yearIncident: 'Your AI causes an incident. Unrest +1, Bankruptcy +1.',
   breachWhy: 'It went past 5. That shut your lab down.',
   // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
   // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.

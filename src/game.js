@@ -240,6 +240,19 @@ export function endTurn(state) {
   if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
   s.compute += revenue(s);
+
+  // Every year ends with that year's scenario. The next year starts once it is signed.
+  const pick = s.firstDilemma && !s.seen.length ? s.firstDilemma : TIMELINE[(s.turn - 1) % TIMELINE.length];
+  s.dilemma = pick;
+  s.seen.push(pick);
+  s.phase = 'dilemma';
+  return { state: s, events };
+}
+
+// What the year does to the lab after its scenario is signed: a rival breakthrough in RIVAL_YEARS, and an
+// AI incident when AI incidents end the year at level 4 or more. These run after the order, never before the
+// scenario, so a lab at 5 out of 5 always gets its scenario and goes past 5 through a choice it made.
+function yearEnd(s, events) {
   if (RIVAL_YEARS.includes(s.turn)) { apply(s, { peer: 1 }); events.push({ type: 'rival' }); s.log.push({ t: s.turn, k: 'rival' }); }
 
   // The first game is meant to be lost. The tutorial makes the player ship a model that failed its safety test
@@ -253,20 +266,11 @@ export function endTurn(state) {
     events.push({ type: 'accident', shipped: doomed });
     s.log.push({ t: s.turn, k: 'accident' });
   }
-  if (blowout(s, events)) return { state: s, events }; // the incident itself pushed something past 5
+  if (blowout(s, events)) return; // the incident itself pushed something past 5
   if (doomed) {
     s.risk = Math.max(s.risk, 2 + s.doom);
     apply(s, {}); // once the floor passes 5, AI incidents blow out like any other indicator
   }
-
-  if (blowout(s, events)) return { state: s, events };
-
-  // Every year ends with that year's scenario. The next year starts once it is signed.
-  const pick = s.firstDilemma && !s.seen.length ? s.firstDilemma : TIMELINE[(s.turn - 1) % TIMELINE.length];
-  s.dilemma = pick;
-  s.seen.push(pick);
-  s.phase = 'dilemma';
-  return { state: s, events };
 }
 
 // After the year's scenario: the next year starts, or, after the last one, the game ends where the lab stands.
@@ -300,7 +304,9 @@ export function answer(state, option) {
   }
   fund(s);
   s.phase = 'build';
-  if (!blowout(s, events)) nextYear(s, events);
+  if (blowout(s, events)) return { state: s, events };
+  yearEnd(s, events);
+  if (s.phase !== 'over' && !blowout(s, events)) nextYear(s, events);
   return { state: s, events };
 }
 

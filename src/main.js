@@ -336,6 +336,7 @@ function playStory(id) {
     <button class="storyskip" id="storyskip">${esc(W.skipStory)} <span aria-hidden="true">&rsaquo;&rsaquo;</span></button>
     <i class="bar" style="--d:${dur}s"></i>`;
   document.body.appendChild(el);
+  document.body.classList.add('storying'); // the scenario card stays hidden until the story ends
   storyEl = el;
   const show = (i) => {
     el.querySelectorAll('.shot').forEach((s) => s.classList.toggle('on', Number(s.dataset.i) === i));
@@ -354,6 +355,8 @@ function endStory(stopVoice) {
   if (stopVoice) sound.stopVoice();
   const el = storyEl;
   storyEl = null;
+  document.body.classList.remove('storying');
+  if (g?.phase === 'dilemma') render(); // the scenario card now enters
   el.classList.add('out');
   setTimeout(() => el.remove(), 450);
 }
@@ -372,8 +375,15 @@ function dilemma() {
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
-  const kill = { a: shutBy(answer(g, 'a').state), b: shutBy(answer(g, 'b').state) };
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
+  const res = { a: answer(g, 'a'), b: answer(g, 'b') };
+  const kill = { a: shutBy(res.a.state), b: shutBy(res.b.state) };
+  // What the year does after the signature (a rival breakthrough, an AI incident), so a red card says why it is red.
+  const after = (o) => {
+    const ev = res[o].events;
+    const parts = [ev.some((e) => e.type === 'rival') && W.yearRival, ev.some((e) => e.type === 'accident') && W.yearIncident].filter(Boolean);
+    return parts.length ? `<p class="yearend">${icon('accident', 14)}<span><b>${esc(W.yearThen)}</b> ${parts.map(esc).join(' ')}</span></p>` : '';
+  };
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${after(o)}${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
@@ -711,8 +721,10 @@ function renderPlay() {
         sound.stopVoice();
         trail.push({ state: g, act: ['sign', opt] });
         const r = answer(g, opt);
-        rivaled = false;
         g = r.state;
+        shipped = r.events.some((e) => e.shipped);
+        rivaled = r.events.some((e) => e.type === 'rival');
+        if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); } // the year's incident comes after its scenario
         if (tut === 4) { tut = 5; g.doom = 0; } // the shipped model causes an incident every year: the first game is lost
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
         settle(r.events);
@@ -819,7 +831,7 @@ function turn() {
   if (g.phase === 'dilemma') {
     const id = g.dilemma;
     const film = W.stories?.[id] && STORY_TIMES[id];
-    if (film && !seenStories.has(id)) setTimeout(() => { if (g?.dilemma === id) playStory(id); }, 350); // the narrated backstory, first time only
+    if (film && !seenStories.has(id)) playStory(id); // the narrated backstory, first time only, before the scenario card is shown
     else if (film) setTimeout(() => { if (g?.dilemma === id) sound.say(`hook-${id}`, W.stories[id].at(-1)); }, 450); // seen it: read only its last line (audio/hook-*.mp3, cut from the story)
     else setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.crisisIntro?.[id] || scenWords(id).title); }, 450);
   }

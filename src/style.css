@@ -1036,3 +1036,5 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .modal .choice .oreason { grid-column: 2 / -1; font-size: 12.5px; line-height: 1.35; color: #8696ad; }
 .oreason a { margin-left: 3px; color: #8fc4ff; text-decoration: none; white-space: nowrap; } .oreason a:hover { text-decoration: underline; }
 .olens { margin: 0 0 4px; font-size: 13px; line-height: 1.4; color: #8696ad; } .modal .choice .olens b { display: inline; font-size: 13px; color: #e9eef7; font-weight: 600; margin: 0; }
+body.storying .veil.decide, body.storying .tut { visibility: hidden; }
+.yearend { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 8px; padding: 7px 10px; border-radius: 8px; font-size: 13px; line-height: 1.35; color: #ffd9de; background: rgb(255 77 99 / 0.1); border: 1px dashed rgb(255 77 99 / 0.5); } .yearend svg { flex: none; color: #ff6b7d; margin-top: 2px; } .modal .choice .yearend b { display: inline; font-size: 13px; margin: 0; color: #fff; }
