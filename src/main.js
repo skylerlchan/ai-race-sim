@@ -10,7 +10,7 @@ import { runIntro } from './intro.js';
 import * as sound from './sound.js';
 import { STORY_TIMES } from './storytimes.js';
 import { PHILOSOPHY as PH } from './philosophy.js';
-import { loadRuns, saveRun, scoreCard } from './runs.js';
+import { loadRuns, saveRun, scoreCard, bindRuns } from './runs.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -770,6 +770,7 @@ function renderPlay() {
     (signOrder ??= {})[opt] = auto;
     draw(0);
   });
+  bindRuns(app);
   document.getElementById('again')?.addEventListener('click', () => { sound.stopVoice(); sound.sfx.click(); sound.setTension(0); g = null; sel = null; screen = 'intro'; render(); });
   document.getElementById('more')?.addEventListener('click', () => { sound.sfx.click(); g = keepGoing(g); sound.playAmbient(); render(); });
   document.getElementById('help').addEventListener('click', () => { tut = 0; tutHelp = true; render(); });
@@ -801,7 +802,14 @@ function settle(events) {
     best = Math.max(best, totalOf(g));
     if (savedRun !== g) {
       savedRun = g;
-      runs = saveRun({ score: totalOf(g), ending: g.ending, grade: g.ending === 'aligned' ? worldOf(g).grade : null, year: yearOf(g), lv: { ...Object.fromEntries(METERS.map((m) => [m, level(g, m)])), income: bankLevel(g) } });
+      const picks = [];
+      for (const l of g.log) {
+        if (l.k !== 'buy' && l.k !== 'order') continue;
+        let p = picks.find((x) => x.t === l.t);
+        if (!p) picks.push(p = { t: l.t, y: 2026 + l.t, buys: [], order: null });
+        if (l.k === 'buy') p.buys.push(l.id); else p.order = [l.id, l.opt];
+      }
+      runs = saveRun({ score: totalOf(g), ending: g.ending, grade: g.ending === 'aligned' ? worldOf(g).grade : null, year: yearOf(g), blown: g.blown ?? null, lv: { ...Object.fromEntries(METERS.map((m) => [m, level(g, m)])), income: bankLevel(g) }, picks: picks.map(({ t, ...p }) => p) });
     }
     try { localStorage.setItem('best', best); } catch { /* storage is optional */ }
   }

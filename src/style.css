@@ -1046,3 +1046,19 @@ body.storying .veil.decide, body.storying .tut { visibility: hidden; }
 .orow .obar .seg { height: 10px; }
 .modal .choice .orow .obar b.d { min-width: 0; font-family: var(--disp); letter-spacing: 0.06em; }
 .breachkick { display: inline-flex; align-items: center; gap: 10px; } .breachkick .segs { width: 90px; }
+
+/* Run analysis: tap a run's bar to see its year-by-year choices and where it split from this run. */
+.runbars li button { all: unset; cursor: pointer; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.runbars li.sel i { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
+.runbars li button:hover i { opacity: 0.85; }
+.runsum { margin: 0; font-size: 11px; color: #8b98ad; }
+.scorecard > .rundetail { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #1c2636; display: grid; gap: 10px; }
+.rd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: #c5cfdf; }
+.rd-head > b { font: 700 14px var(--disp); color: #fff; } .rd-head > b small { color: #8b98ad; font-weight: 500; }
+.rd-end.good { color: var(--l1); } .rd-end.warn { color: var(--l3); } .rd-end.bad { color: var(--l5); }
+.rd-year { color: #8b98ad; } .rd-blown { display: inline-flex; align-items: center; gap: 6px; }
+.rd-years { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.rd-years li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: baseline; font-size: 13px; color: #c5cfdf; padding: 3px 6px; border-radius: 6px; }
+.rd-years li b { font: 600 12px ui-monospace, Menlo, monospace; color: #8b98ad; }
+.rd-years li.split { background: rgb(255 210 63 / 0.1); box-shadow: inset 3px 0 0 var(--gold); }
+.rd-years li.split em { font-style: normal; font-size: 11px; color: var(--gold); white-space: nowrap; }
