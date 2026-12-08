@@ -23,7 +23,7 @@ export const TECHS = {
   c3a: { branch: 'cap', parent: 'c2a', cost: 7, pos: [245, -26], icon: 'wave', fx: { cap: 2, risk: 2 } },
   c3b: { branch: 'cap', parent: 'c2a', cost: 9, pos: [245, -6], icon: 'bot', fx: { cap: 2, income: 1, unrest: 1, risk: 1 } },
   c4: { branch: 'cap', parent: 'c3b', cost: 12, pos: [315, -8], icon: 'loop', fx: { cap: 2, risk: 1, tension: 1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 16, pos: [380, -8], icon: 'star', need: { risk: 3 }, fx: { cap: 2, risk: 3, unrest: 1, tension: 1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 16, pos: [380, -8], icon: 'star', fx: { cap: 2, risk: 3, unrest: 1, tension: 1 } },
   cx: { branch: 'cap', parent: 'c2b', cost: 5, pos: [245, 20], icon: 'plus', repeat: 2, fx: { cap: 1, tension: 1 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1 } },
