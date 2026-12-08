@@ -1023,3 +1023,24 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .runbars small { font: 500 9px ui-monospace, Menlo, monospace; color: #5d6a80; }
 .runbars li.now i { opacity: 1; box-shadow: 0 0 10px var(--c); } .runbars li.now b { color: #fff; }
 @media (max-width: 860px) { .scorecard { grid-template-columns: 1fr; } .scorecard > * + * { border-left: 0; border-top: 1px solid #1c2636; } }
+
+/* Scenario card rows: one line per indicator, same order on both cards; hover shows a bubble with the reason and source. */
+.order .orows { display: grid; gap: 9px; margin: 6px 0 12px; }
+.orow { position: relative; display: grid; grid-template-columns: 16px 1fr 116px 52px; align-items: center; gap: 8px; font-size: 14.5px; padding: 3px 5px; margin: -3px -5px; border-radius: 6px; opacity: 1 !important; }
+.orow em { font-style: normal; color: #dfe6f1; } .orow .segs { width: 116px; }
+.orow:hover { background: rgb(255 255 255 / 0.05); }
+.orow.still { opacity: 0.4 !important; }
+.modal .choice .orow b.d { display: block; margin: 0; text-align: right; font: 700 13px ui-monospace, Menlo, monospace; white-space: nowrap; }
+.orow .d.good { color: var(--ok); } .orow .d.bad { color: var(--bad); } .orow .d.none { color: rgb(255 255 255 / 0.3); font-weight: 400; }
+.orow .rtip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); width: max-content; max-width: 280px; z-index: 6;
+  display: grid; gap: 3px; justify-items: center; padding: 8px 12px; background: #1a2433; border: 1px solid #2c3a50; border-radius: 8px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.7);
+  font-size: 13px !important; line-height: 1.35; color: #e9eef7; text-align: center; opacity: 0 !important; pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
+.orow .rtip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #1a2433; }
+.orow .rtip::before { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.orow .rtip span { font-size: 13px; opacity: 1; }
+.orow .rtip a { font-size: 12px; color: #8fc4ff; text-decoration: none; } .orow .rtip a:hover { text-decoration: underline; }
+.orow:hover .rtip { opacity: 1 !important; transform: translate(-50%, 0); pointer-events: auto; }
+.olens { margin: 0 0 4px; font-size: 13px; line-height: 1.4; color: #8696ad; } .modal .choice .olens b { display: inline; font-size: 13px; color: #e9eef7; font-weight: 600; margin: 0; }
+.choice .orows span { opacity: 1; }
+.modal .choice .orow { font-size: 15px; } .modal .choice .orow em { font-size: 15px; }
+.modal .choice .orow .rtip, .modal .choice .orow .rtip span { font-size: 13px; }

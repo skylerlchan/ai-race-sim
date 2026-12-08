@@ -110,6 +110,34 @@ function effects(fx, state, why = {}, ev = '') {
   return (out.length ? out : flat).join('');
 }
 
+// The scenario card's rows: the same indicators in the same order on both orders (the order of the top strip),
+// one line each: icon, name, bar, and the level change. Hovering a row shows a bubble with the reason and the source.
+const ROW_ORDER = [...METERS, 'income'];
+function orderRows(keys, fx, state, why = {}, ev = '') {
+  return keys.map((k) => {
+    const v = fx[k] ?? 0;
+    let la, lb, bar, past;
+    if (k === 'income') {
+      la = bankLevel(state); lb = bankLevel(after(state, { income: v }));
+      past = v < 0 && state.income + v < 1;
+      bar = segs(la, past ? 5 : lb);
+    } else {
+      const to = after(state, { [k]: v })[k];
+      la = levelOf(state[k]); lb = levelOf(to);
+      past = state[k] + v > 5;
+      bar = segs(state[k], past ? 5 : to);
+    }
+    const d = lb - la;
+    const mark = past ? `<b class="d bad">${esc(W.past5)}</b>` : d ? `<b class="d ${d > 0 ? 'bad' : 'good'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</b>` : '<b class="d none">·</b>';
+    const reason = v ? why[k] : '';
+    const e = v && ev && EVIDENCE[`${ev}.${k}`];
+    const src = e || (v && ev && EVIDENCE[RELATED[`${ev}.${k}`]]);
+    const text = e?.reason ?? reason;
+    const tip = text || src ? `<span class="rtip">${text ? `<span>${esc(text)}</span>` : ''}${src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.source)} ↗</a>` : ''}</span>` : '';
+    return `<span class="orow ${v ? '' : 'still'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${mark}${tip}</span>`;
+  }).join('');
+}
+
 const snap = (s = g) => ({ compute: s.compute, income: s.income, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension, peer: s.peer });
 function delta(key) {
   if (!prev) return '';
@@ -350,7 +378,8 @@ function dilemma() {
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
   const kill = { a: shutBy(answer(g, 'a').state), b: shutBy(answer(g, 'b').state) };
-  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${lensRow(PH.orders[id]?.[o])}${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
+  const rowKeys = ROW_ORDER.filter((k) => d.a[k] || d.b[k]); // both cards list the same rows, so they line up
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="orows">${orderRows(rowKeys, d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>${PH.orders[id]?.[o] ? `<p class="olens"><b>${esc(PH.orders[id][o].lens)}:</b> ${esc(PH.orders[id][o].line)}</p>` : ''}
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
