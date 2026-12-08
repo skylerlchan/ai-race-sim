@@ -55,7 +55,6 @@ export function runIntro(root, { direct = false, onPlay }) {
       ${W.crisis.map((c, i) => `<article class="card crisis" data-card="${W.news.length + i}">
         ${c.clips.map((v, j) => `<video class="clip c${j}" src="video/${v}.mp4" muted loop playsinline preload="auto"></video>`).join('')}
         <div class="redwash"></div>
-        <div class="third"><span class="tagb amber">${esc(W.scenarioTag)}</span><h2>${esc(c.head)}</h2></div>
       </article>`).join('')}
       <div class="bug"><i></i><span class="live">${esc(W.newsLive)} · ${esc(W.newsChannel)}</span><span class="sim">${esc(W.scenarioBug)}</span></div>
       <div class="ticker"><div>${[...W.news, ...W.news].map((n) => `<span>${esc(n.date)}: ${esc(n.head)}</span>`).join('')}</div></div>
@@ -90,25 +89,41 @@ export function runIntro(root, { direct = false, onPlay }) {
     const cue = sound.INTRO;
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
-    const each = (cue.crisis - cue.news) / W.news.length;
-    W.news.forEach((n, i) => at(cue.news + i * each, () => {
-      phase('news');
-      cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
-      sound.sfx.cut();
-      sound.say(`news-${i}`, n.head);
-    }));
-    const fast = (cue.question - cue.crisis) / W.crisis.length;
-    W.crisis.forEach((c, i) => at(cue.crisis + i * fast, () => {
-      cine.className = 'cine phase-news alarm';
-      cine.querySelectorAll('.card').forEach((el) => {
-        const on = Number(el.dataset.card) === W.news.length + i;
-        el.classList.toggle('on', on);
-        if (on) el.querySelectorAll('video').forEach((v) => { v.currentTime = 0; v.play().catch(() => {}); });
+    // The headlines come faster and faster. Each anchor keeps talking over the next one.
+    const paces = W.news.map((_, i) => 1 - i * 0.09);
+    const unit = (cue.crisis - cue.news) / paces.reduce((x, y) => x + y, 0);
+    let when = cue.news;
+    W.news.forEach((n, i) => {
+      at(when, () => {
+        phase('news');
+        cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
+        sound.sfx.cut();
+        sound.layer(`news-${i}`);
       });
-      sound.sfx.cut(); sound.sfx.alarm();
-      sound.say(`crisis-${i}`, c.head);
-    }));
-    at(cue.question, () => { cine.querySelectorAll('video').forEach((v) => v.pause()); phase('question'); sound.sfx.hit(); sound.say('question', W.subtitle); });
+      when += paces[i] * unit;
+    });
+    // Then footage only: the cuts speed up and every anchor talks at once, faster each time.
+    const CUTS = 9;
+    const lens = Array.from({ length: CUTS }, (_, i) => 1 - i * 0.085);
+    const cutUnit = (cue.question - cue.crisis) / lens.reduce((x, y) => x + y, 0);
+    let cutAt = cue.crisis;
+    lens.forEach((len, i) => {
+      at(cutAt, () => {
+        const show = W.news.length + (i % W.crisis.length);
+        cine.className = 'cine phase-news alarm';
+        cine.querySelectorAll('.card').forEach((el) => {
+          const on = Number(el.dataset.card) === show;
+          el.classList.toggle('on', on);
+          if (on) el.querySelectorAll('video').forEach((v) => { v.playbackRate = Math.min(2, 1 + i * 0.12); v.play().catch(() => {}); });
+        });
+        sound.sfx.cut();
+        if (i === 0) sound.sfx.alarm();
+        sound.layer(`news-${i % W.news.length}`, { rate: 1.05 + i * 0.07, volume: 0.85 });
+        if (i > 3) sound.layer(`news-${(i + 3) % W.news.length}`, { rate: 1.1 + i * 0.07, volume: 0.7 });
+      });
+      cutAt += len * cutUnit;
+    });
+    at(cue.question, () => { cine.querySelectorAll('video').forEach((v) => v.pause()); phase('question'); sound.stopVoice(); sound.sfx.hit(); setTimeout(() => sound.say('question', W.subtitle), 600); });
     at(cue.title, () => { phase('title'); sound.stopVoice(); });
     at(cue.menu, () => menu(false));
   });

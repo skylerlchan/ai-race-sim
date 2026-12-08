@@ -115,7 +115,22 @@ export const sfx = {
 };
 
 // ---------- voice ----------
+// Voices that play on top of each other, for the news montage.
+let layers = [];
+export function layer(key, { rate = 1, volume = 1 } = {}) {
+  if (!on) return;
+  const a = new Audio(`audio/${key}.mp3`);
+  a.playbackRate = rate;
+  a.volume = volume;
+  layers.push(a);
+  a.addEventListener('ended', () => { layers = layers.filter((x) => x !== a); });
+  if (musicBus) musicBus.gain.setTargetAtTime(0.4, ctx.currentTime, 0.1);
+  a.play().catch(() => {});
+}
+
 export function stopVoice() {
+  layers.forEach((a) => a.pause()); layers = [];
+  if (musicBus && ctx) musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4);
   if (currentVoice) { currentVoice.pause(); currentVoice = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }

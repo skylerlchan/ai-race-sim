@@ -1,5 +1,5 @@
 """WARNING: the audio in audio/ now comes from ElevenLabs (model eleven_v4, free plan, Dec 8, 2026).
-Narrator: "Odom - Deep, Confident, Polished". News headlines 0 to 5: Walter, Madison Ray, Connery, Mira,
+Narrator: "Christopher - Midnight Radio Host". News headlines 0 to 5: Walter, Madison Ray, Connery, Mira,
 Newscaster Steve, Jay. Scenario cards 0 to 2: Mattstead Anchor, Christopher, Madison Ray. Running this script overwrites it with
 Microsoft Edge voices. After a wording change, re-record the changed lines on ElevenLabs instead.
 
