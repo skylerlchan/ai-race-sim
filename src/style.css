@@ -1045,3 +1045,4 @@ body.storying .veil.decide, body.storying .tut { visibility: hidden; }
 .orow .obar .segs { width: 110px; }
 .orow .obar .seg { height: 10px; }
 .modal .choice .orow .obar b.d { min-width: 74px; font-family: var(--disp); letter-spacing: 0.06em; }
+.breachkick { display: inline-flex; align-items: center; gap: 10px; } .breachkick .segs { width: 90px; }

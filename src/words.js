@@ -174,11 +174,11 @@ export const WORDS = {
   whyHeld: 'Why it held',
   // Shown when the pointer rests on an indicator. The ethics line under it comes from src/philosophy.js.
   meterInfo: {
-    risk: { what: 'How often your AI does something nobody intended. Past 5, you lose control of it.' },
-    unrest: { what: 'How angry the public is about jobs, power bills and trust. Past 5, people revolt.' },
-    tension: { what: 'How close nations are to fighting over AI. Past 5, there is war.' },
-    peer: { what: 'How close another lab is to beating you. Past 5, it gets there first.' },
-    income: { what: 'How close your lab is to running out of money. Past 5, it is bankrupt.' },
+    risk: { what: 'How often your AI does something nobody intended. If it breaches, you lose control of it.' },
+    unrest: { what: 'How angry the public is about jobs, power bills and trust. If it breaches, people revolt.' },
+    tension: { what: 'How close nations are to fighting over AI. If it breaches, there is war.' },
+    peer: { what: 'How close another lab is to beating you. If it breaches, it gets there first.' },
+    income: { what: 'How close your lab is to running out of money. If it breaches, it is bankrupt.' },
   },
   storyBuy: 'You unlocked',
   storySigned: 'You signed:',
@@ -290,7 +290,7 @@ export const WORDS = {
   },
   tutorial: [
     'You run an AI lab for 7 years. This timeline shows where you are.',
-    'You have five indicators. Push one past 5/5 and your lab shuts down.',
+    'You have five indicators. Breach any one and your lab shuts down.',
     'You decide by unlocking abilities. Click this ability below',
     'End the year',
     'Hold to sign',
@@ -306,7 +306,7 @@ export const WORDS = {
   // The ? button replays these. Nothing is forced: each step has a Next button.
   tutHelp: [
     'You run an AI lab for 7 years. This timeline shows where you are.',
-    'You have five indicators. Push one past 5/5 and your lab shuts down.',
+    'You have five indicators. Breach any one and your lab shuts down.',
     'You decide by unlocking abilities. Each costs money and moves your indicators. Click one to see how.',
     'End the year. A scenario then asks you to decide what to do.',
     'Each year a scenario forces a choice. Read what each order does, then hold to sign one.',
@@ -349,7 +349,7 @@ export const WORDS = {
     end: 'End the year',
   },
   past5: 'BREACH',
-  pastFive: 'went past 5',
+  pastFive: 'BREACHED',
   nextYear: 'next year funding',
   start: 'Start',
   help: 'How to play',

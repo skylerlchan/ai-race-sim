@@ -458,8 +458,8 @@ function tutorial() {
   const pips = ''; // no progress dashes: they read as clutter next to the words
   const lastHelp = W.tutHelp.length - 1;
   const next = tut <= 1 || tutHelp || tut === 5 ? `<button class="tnext" id="tutnext">${esc(tut === 5 ? W.gotIt : tutHelp && tut === lastHelp ? W.start : W.next)}</button>` : '';
-  // Step 1 shows what happens past 5 out of 5: a bar fills, overflows, and the lab shuts down.
-  const demo = tut === 1 ? `<span class="blowdemo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="over"></i><b>${esc(W.shutDown)}</b></span>` : '';
+  // Step 1 shows what a breach looks like: a full bar flashing red, marked BREACHED.
+  const demo = tut === 1 ? `<span class="breachkick" aria-hidden="true">${segs(5, 5, 5, 'breach')}<b class="breachtag">${esc(W.pastFive)}</b></span>` : '';
   const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
     <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 || tutHelp || tut === 5 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp || tut === 5 ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
@@ -541,7 +541,7 @@ function ending() {
   if (g.ending === 'aligned') return worldEnding();
   const e = W.endings[g.ending];
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption">${g.blown ? `<small class="kicker bad">${esc(W.shutDown)} · ${esc(g.blown === 'income' ? W.stats.income : W.stats[g.blown])} ${esc(W.pastFive)}</small>` : ''}<h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
+    <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption">${g.blown ? `<small class="kicker bad breachkick">${esc(g.blown === 'income' ? W.stats.income : W.stats[g.blown])} ${segs(5, 5, 5, 'breach')} <b class="breachtag">${esc(W.pastFive)}</b></small>` : ''}<h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     ${card()}
     <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
     ${whyPanel(g.ending)}

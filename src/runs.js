@@ -21,8 +21,8 @@ const toneOf = (r) => (r.ending === 'aligned' ? (r.grade === 'utopia' ? 'good' :
 const nameOf = (r) => (r.ending === 'aligned' ? W.world.grades[r.grade] || W.endings.aligned.head : W.endings[r.ending]?.head || r.ending);
 
 function bars(lv, blown) {
-  const seg = (i) => `<i class="seg l${i}">${i <= lv ? '<u style="width:100%"></u>' : ''}</i>`;
-  return `<span class="segs">${[1, 2, 3, 4, 5].map(seg).join('')}</span>${blown ? `<em class="past">${esc(W.pastFive)}</em>` : `<em>${lv}/5</em>`}`;
+  const seg = (i) => `<i class="seg l${i}">${i <= lv || blown ? '<u style="width:100%"></u>' : ''}</i>`;
+  return `<span class="segs ${blown ? 'breach' : ''}">${[1, 2, 3, 4, 5].map(seg).join('')}</span>${blown ? `<em class="past">${esc(W.pastFive)}</em>` : `<em>${lv}/5</em>`}`;
 }
 
 function history(runs) {
