@@ -925,3 +925,13 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .fxrow b.past { color: #ff6b7d; }
 /* The indicator strip sits above the board for its hover cards, but never above an open scenario. */
 .game:has(.veil) .riskbar { z-index: auto; }
+
+/* After a loss: the decision that lost the game and a winning path from just before it. */
+.panel.lesson { border-color: #b0384c; }
+.panel.lesson h2 { margin: 0 0 8px; }
+.panel.lesson h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); }
+.panel.lesson .turn { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(140, 42, 58, 0.35); color: #ffe3e7; font-size: 15px; line-height: 1.4; }
+.panel.lesson .turn svg { flex: none; color: #ff6b7d; margin-top: 2px; }
+.winpath { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.winpath li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 14px; line-height: 1.4; }
+.winpath time { font-weight: 700; color: var(--gold); }

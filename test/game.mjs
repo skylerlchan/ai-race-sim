@@ -80,6 +80,14 @@ const WIN = [['s1'], 'a', ['c1', 's2b'], 'a', ['p1'], 'b', [], 'b', ['c2b', 'g1'
   }
   if (s.ending !== 'aligned') { console.log('the known winning path no longer wins:', s.ending, s.turn); bad = true; }
 }
+// The loss lesson needs the search to find a win from a fresh game, and the path it finds must really win.
+{
+  const { solve } = await import('../src/solver.js');
+  const path = solve(newGame(1));
+  let s = newGame(1);
+  for (const [k, x] of path || []) s = k === 'buy' ? buy(s, x) : k === 'sign' ? answer(s, x).state : endTurn(s).state;
+  if (!path || s.ending !== 'aligned') { console.log('the solver must find a real win from the start'); bad = true; }
+}
 if ((results.random?.aligned || 0) > 6) { console.log('random play should almost never win:', results.random.aligned); bad = true; }
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

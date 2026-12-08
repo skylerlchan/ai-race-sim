@@ -28,6 +28,8 @@ let seenIntro = false;
 let g = null;
 let sel = null; // selected ability
 let shipped = false; // the incident came from the failed model the tutorial shipped
+let trail = []; // the state before each of the player's moves, so a loss can be traced to one decision
+let lesson = null; // 'busy' while searching, then { index, fix } or 'none'
 let rivaled = false; // a rival lab made a breakthrough at the end of the last year
 let flash = null; // 'accident' | 'blocked' | 'evolve' | 'drain'
 let drained = 0; // AI XP lost to high risk levels on the last turn
@@ -376,7 +378,48 @@ function pauseMenu() {
 
 function newRun() {
   g = newGame((Math.random() * 2 ** 31) | 0);
+  trail = []; lesson = null;
   sel = null; prev = null; arriving = true; paused = false; drained = 0;
+}
+
+// After a loss: replay the game to find the last moment a win was still possible. The move right after it
+// lost the game. Then show a path that wins from that moment, so the next game teaches the road to AGI.
+function findLesson() {
+  lesson = 'busy';
+  const moves = trail;
+  const done = (res) => { lesson = res || 'none'; const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHtml(); };
+  try {
+    const worker = new Worker(new URL('./solver.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => { done(e.data); worker.terminate(); };
+    worker.onerror = () => { worker.terminate(); import('./solver.js').then((m) => done(m.turningPoint(moves))); };
+    worker.postMessage(moves);
+  } catch { import('./solver.js').then((m) => done(m.turningPoint(moves))); }
+}
+
+// One of the player's moves, in words.
+function actWords(act, state, you) {
+  const [k, x] = act;
+  if (k === 'buy') return you ? W.lesson.youBuy(W.techs[x]) : W.lesson.buy(W.techs[x]);
+  if (k === 'sign') return you ? W.lesson.youSign(scenWords(state.dilemma)[x]) : W.lesson.sign(scenWords(state.dilemma)[x]);
+  return you ? W.lesson.youEnd : W.lesson.end;
+}
+
+function lessonHtml() {
+  if (lesson === 'busy') return `<h2>${esc(W.lesson.head)}</h2><p class="mut">${esc(W.lesson.busy)}</p>`;
+  if (!lesson || lesson === 'none') return `<h2>${esc(W.lesson.head)}</h2><p class="mut">${esc(W.lesson.none)}</p>`;
+  const at = trail[lesson.index];
+  // replay the winning path to know which year each step falls in
+  const years = [];
+  let s = at.state;
+  for (const act of lesson.fix) {
+    const y = yearOf(s);
+    if (act[0] !== 'end') { if (!years.length || years.at(-1).y !== y) years.push({ y, steps: [] }); years.at(-1).steps.push(actWords(act, s, false)); }
+    s = act[0] === 'buy' ? buy(s, act[1]) : act[0] === 'sign' ? answer(s, act[1]).state : endTurn(s).state;
+  }
+  return `<h2>${esc(W.lesson.head)}</h2>
+    <p class="turn">${icon('accident', 18)}<span><b>${yearOf(at.state)}.</b> ${esc(actWords(at.act, at.state, true))} ${esc(W.lesson.after)}</span></p>
+    <h3>${esc(W.lesson.path)}</h3>
+    <ol class="winpath">${years.map((r) => `<li><time>${r.y}</time><span>${r.steps.map(esc).join(' · ')}</span></li>`).join('')}</ol>`;
 }
 
 function ending() {
@@ -387,6 +430,7 @@ function ending() {
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
       <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
+    ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
     ${story()}
     ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
@@ -413,6 +457,7 @@ function renderIntro() {
 function unlockSelected() {
   if (!sel || statusOf(g, sel) !== 'ready') return;
   const before = stageOf(g.cap * 10);
+  trail.push({ state: g, act: ['buy', sel] });
   g = buy(g, sel);
   just = sel;
   sound.sfx.buy();
@@ -550,6 +595,7 @@ function renderPlay() {
       setTimeout(() => sound.sfx.stamp(), 180);
       setTimeout(() => {
         sound.stopVoice();
+        trail.push({ state: g, act: ['sign', opt] });
         const r = answer(g, opt);
         rivaled = false;
         g = r.state;
@@ -618,6 +664,7 @@ function settle(events) {
     setTimeout(() => sound.sfx[ENDING_SFX[end.ending]](), 300);
     const e = W.endings[end.ending];
     setTimeout(() => { if (g?.phase === 'over') sound.say(`ending-${end.ending}`, `${e.head}. ${e.body}`); }, 2200);
+    if (end.ending !== 'aligned' && g.doom == null && trail.length) findLesson();
     best = Math.max(best, score(g) + (end.ending === 'aligned' ? worldOf(g).good * 20 : 0));
     try { localStorage.setItem('best', best); } catch { /* storage is optional */ }
   }
@@ -628,6 +675,7 @@ function settle(events) {
 function turn() {
   if (!g || g.phase !== 'build') return;
   const before = stageOf(g.cap * 10);
+  trail.push({ state: g, act: ['end'] });
   const r = endTurn(g);
   g = r.state;
   sel = null;
