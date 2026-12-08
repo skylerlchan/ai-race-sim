@@ -315,10 +315,23 @@ function worldEnding() {
   </div></div>`;
 }
 
+// The ? replay ends on a slide: an example scenario, shown flat, so nothing has to be signed.
+function helpSlide() {
+  const d = DILEMMAS.test, w = W.dilemmas.test;
+  const opt = (o, n) => `<div class="hopt"><kbd>${n}</kbd><b>${esc(w[o])}</b><small>${esc(W.signHere)}</small></div>`;
+  return `<div class="tut slidemode"><div class="hslide enter">
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.example)}</small><h2>${esc(w.title)}</h2></div></div>
+    <div class="hopts">${opt('a', 1)}${opt('b', 2)}</div>
+    <p class="hline">${esc(W.tutHelp[4])}</p>
+    <div class="inline center"><button class="tnext" id="tutnext">${esc(W.start)}</button></div>
+  </div></div>`;
+}
+
 // The tutorial looks the same on every step: the screen goes dark except the one thing to press,
 // and a gold tag with an arrow points at it. Few words. The first scenario cannot be skipped.
 function tutorial() {
   if (tut == null || paused) return '';
+  if (tutHelp && tut === 4) return helpSlide();
   const done = Object.keys(g.owned).length - 1;
   const line = tutHelp ? W.tutHelp[tut] : tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
   const pips = ''; // no progress dashes: they read as clutter next to the words
@@ -401,7 +414,10 @@ function renderPlay() {
     </div>
     ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
   </div>`;
-  if (tut != null && !paused) {
+  if (tut != null && !paused && tutHelp && tut === 4) {
+    app.appendChild(app.querySelector('.tut'));
+    document.getElementById('tutnext').addEventListener('click', () => { sound.sfx.click(); tut = null; tutHelp = false; render(); });
+  } else if (tut != null && !paused) {
     // everything is blacked out except the one thing to press, and an arrow points at it
     const unlockBtn = tut === 2 && !tutHelp && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');

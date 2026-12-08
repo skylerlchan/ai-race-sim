@@ -888,3 +888,14 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .ptag.wide .pline { flex: none; }
 .ptag.wide .blowdemo { flex-basis: auto; justify-content: center; }
 .pointer.inside .tarrow { display: none; }
+/* The ? replay's last step: an example scenario as a centered slide */
+.tut.slidemode { pointer-events: auto; display: grid; place-items: center; background: rgb(0 0 0 / 0.78); padding: 16px; }
+.hslide { width: min(720px, 100%); background: var(--p1); border: 2px solid var(--gold); border-radius: 16px; padding: 14px; box-shadow: 0 0 40px rgb(255 210 63 / 0.25); }
+.hslide .stage { position: relative; border-radius: 10px; overflow: hidden; max-height: 300px; }
+.hslide .stage svg { display: block; width: 100%; height: auto; }
+.hopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.hopt { border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; }
+.hopt kbd { justify-self: start; } .hopt small { opacity: 0.6; letter-spacing: 0.1em; text-transform: uppercase; font-size: 11px; }
+.hline { text-align: center; font: 700 18px var(--disp); color: var(--gold); margin: 14px 0 10px; }
+.hslide .tnext { background: var(--gold); color: #1a1400; padding: 8px 22px; font-size: 16px; }
+.hslide .tnext:hover { background: #ffe27a; }
