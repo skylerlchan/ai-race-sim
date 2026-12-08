@@ -1,0 +1,190 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Race Playtest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, like a lab's overnight incident report. Numbers in mono, verdicts in condensed caps.
+   A single dark look on purpose: it matches the game's night-time control room. */
+:root {
+  color-scheme: dark;
+  --ink: #0b0f1a;        /* page */
+  --panel: #121a2b;      /* raised surfaces */
+  --line: #24304a;
+  --text: #dfe6f3;
+  --mut: #8d9ab3;
+  --gold: #f2c94c;       /* accent, the game's gold */
+  --good: #5fd3a0;
+  --warn: #f0b04a;
+  --bad: #ff6b7d;
+  --lens: #b9a8ff;
+  --disp: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--text); font: 15px/1.6 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 80px; }
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--disp); text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(38px, 6vw, 58px); line-height: 1; font-weight: 700; }
+h2 { font-size: 28px; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; color: var(--mut); text-transform: uppercase; letter-spacing: 0.12em; }
+p { margin: 0; max-width: 68ch; }
+.kicker { font: 500 12px var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+section { display: grid; gap: 14px; }
+.lead { font-size: 18px; color: var(--text); }
+.mut { color: var(--mut); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.answer { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; }
+.stat b { font: 600 30px/1.1 var(--disp); color: var(--gold); }
+.stat span { font-size: 13px; color: var(--mut); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+tr:first-child th, tr:first-child td { border-top: 0; }
+thead th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--mut); background: rgb(255 255 255 / 0.02); }
+tbody th { font-weight: 500; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.barcell { width: 46%; }
+.barcell { display: flex; align-items: center; gap: 10px; }
+.bar { flex: 1; height: 10px; background: rgb(255 255 255 / 0.05); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--mut); border-radius: 3px; }
+.bar.good i { background: var(--good); } .bar.warn i { background: var(--warn); } .bar.bad i { background: var(--bad); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--mut); }
+.dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+.cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; align-items: end; height: 190px; padding: 16px 16px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.col { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 6px; text-align: center; }
+.colbar { align-self: end; background: linear-gradient(var(--bad), #b0384c); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
+.colbar span { position: absolute; top: -20px; left: 0; right: 0; font: 500 12px var(--mono); color: var(--text); }
+.col small { font: 500 12px var(--mono); color: var(--mut); }
+td.best { color: var(--good); font-weight: 600; }
+ul.list { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 70ch; }
+.calls { display: grid; gap: 10px; }
+.call { border: 1px solid var(--gold); border-radius: 10px; padding: 14px 16px; background: rgb(242 201 76 / 0.06); display: grid; gap: 6px; }
+.call b { font: 600 19px var(--disp); }
+.lens { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgb(185 168 255 / 0.14); color: var(--lens); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .split { grid-template-columns: 1fr; } .barcell { width: auto; } .cols { gap: 4px; padding-inline: 8px; } .colbar span { font-size: 10px; } }
+a { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+
+<main>
+<header style="display:grid;gap:12px">
+  <span class="kicker">Overnight playtest · Dec 9, 2026</span>
+  <h1>AI Race Playtest</h1>
+  <p class="lead">I played every scenario in the browser and had the computer play every possible game. Real players rarely win: a random player wins 0.2% of games and a careful one about 6%. Most labs blow out in 2029, usually because another lab gets there first.</p>
+</header>
+
+<section>
+  <h2>How many scenarios</h2>
+  <div class="answer">
+    <div class="stat"><b>7</b><span>scenarios per game, always in the same order (2027 to 2033)</span></div>
+    <div class="stat"><b>128</b><span>ways to sign the 7 scenarios (2 orders each)</span></div>
+    <div class="stat"><b>18</b><span>abilities to unlock across 4 branches</span></div>
+    <div class="stat"><b>147.1 million</b><span>different complete games (every unlock and every order)</span></div>
+    <div class="stat"><b>11.9 million</b><span>different lab situations reached by 2033</span></div>
+  </div>
+  <p class="mut">The words file holds 21 scenarios, but the game uses only 7. The other 14 are written but never shown.</p>
+</section>
+
+<section>
+  <h2>The map of every game</h2>
+  <p>Of all 147.1 million possible games, 45.7 million (31.066%) reach superintelligence. That share looks high because every year a lab survives multiplies its unlock choices. Long games therefore make up most of the map. The player table below shows the odds a real player faces.</p>
+  <div class="tablewrap"><table><tbody><tr><th><span class="dot warn"></span>Another lab got there first</th><td class="barcell"><div class="bar warn"><i style="width:37.75%"></i></div><span class="num">37.75%</span></td><td class="num">55.6 million</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td class="barcell"><div class="bar good"><i style="width:31.07%"></i></div><span class="num">31.07%</span></td><td class="num">45.7 million</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td class="barcell"><div class="bar warn"><i style="width:18.64%"></i></div><span class="num">18.64%</span></td><td class="num">27.4 million</td></tr><tr><th><span class="dot bad"></span>The public shut you down</th><td class="barcell"><div class="bar bad"><i style="width:7.72%"></i></div><span class="num">7.72%</span></td><td class="num">11.4 million</td></tr><tr><th><span class="dot bad"></span>Lost control of the AI</th><td class="barcell"><div class="bar bad"><i style="width:4.80%"></i></div><span class="num">4.80%</span></td><td class="num">7.1 million</td></tr><tr><th><span class="dot bad"></span>The race turned into a war</th><td class="barcell"><div class="bar bad"><i style="width:0.40%"></i></div><span class="num">0.03%</span></td><td class="num">42,822</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>How long labs survive</h2>
+  <p>The year each game ends, for 20,000 random players. 2033 includes the winners.</p>
+  <div class="cols" role="img" aria-label="Share of random players' games ending in each year"><div class="col"><div class="colbar" style="height:1.0%"><span>0%</span></div><small>2027</small></div><div class="col"><div class="colbar" style="height:45.9%"><span>20%</span></div><small>2028</small></div><div class="col"><div class="colbar" style="height:100.0%"><span>44%</span></div><small>2029</small></div><div class="col"><div class="colbar" style="height:34.3%"><span>15%</span></div><small>2030</small></div><div class="col"><div class="colbar" style="height:34.8%"><span>15%</span></div><small>2031</small></div><div class="col"><div class="colbar" style="height:7.9%"><span>3%</span></div><small>2032</small></div><div class="col"><div class="colbar" style="height:6.9%"><span>3%</span></div><small>2033</small></div></div>
+  <p>The same for 20,000 players who never make a move the game warns about. They last longer, and most still blow out.</p>
+  <div class="cols" role="img" aria-label="Share of warning-heeding players' games ending in each year"><div class="col"><div class="colbar" style="height:1.0%"><span>0%</span></div><small>2027</small></div><div class="col"><div class="colbar" style="height:6.0%"><span>2%</span></div><small>2028</small></div><div class="col"><div class="colbar" style="height:100.0%"><span>33%</span></div><small>2029</small></div><div class="col"><div class="colbar" style="height:33.9%"><span>11%</span></div><small>2030</small></div><div class="col"><div class="colbar" style="height:76.8%"><span>25%</span></div><small>2031</small></div><div class="col"><div class="colbar" style="height:33.9%"><span>11%</span></div><small>2032</small></div><div class="col"><div class="colbar" style="height:56.1%"><span>18%</span></div><small>2033</small></div></div>
+</section>
+
+<section>
+  <h2>Player types</h2>
+  <p>Simulated players. Pure racing and pure caution both die in 2028. Heeding every warning wins about 1 in 17 games. Only a player who plans to the end wins every time.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Player</th><th class="num">Games</th><th class="num">Wins</th><th class="num">Avg. years</th><th>Most common end</th></tr></thead>
+    <tbody><tr><th>Random clicker</th><td class="num">20,000</td><td class="num">0.2%</td><td class="num">3.5 yrs</td><td><span class="dot warn"></span>Another lab got there first</td></tr><tr><th>Racer (always the fast order, buys intelligence)</th><td class="num">1</td><td class="num">0.0%</td><td class="num">2.0 yrs</td><td><span class="dot bad"></span>The public shut you down</td></tr><tr><th>Safety-first (always the careful order, buys safety)</th><td class="num">1</td><td class="num">0.0%</td><td class="num">2.0 yrs</td><td><span class="dot warn"></span>Another lab got there first</td></tr><tr><th>Balancer (buys whatever lowers its worst bar, heeds warnings)</th><td class="num">1</td><td class="num">0.0%</td><td class="num">7.0 yrs</td><td><span class="dot bad"></span>The public shut you down</td></tr><tr><th>Warning-heeder (random, but never makes a move the game warns about)</th><td class="num">20,000</td><td class="num">5.7%</td><td class="num">4.7 yrs</td><td><span class="dot warn"></span>Another lab got there first</td></tr><tr><th>Planner (looks ahead to the end)</th><td class="num">1</td><td class="num">100.0%</td><td class="num">7.0 yrs</td><td><span class="dot good"></span>Reached superintelligence (win)</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>Why they blow out</h2>
+  <p>What ended each game, across the map of every game. The last scenario is the biggest trap. Letting the AI run alone pushes AI incidents past 5. Keeping humans in charge pushes peer risk past 5. Labs that arrive in 2033 with both high have no safe choice left.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ending</th><th>Last move</th><th class="num">Share of games</th></tr></thead>
+    <tbody><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>Survived</td><td class="num">31.07%</td></tr><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Ending the year</td><td class="num">16.63%</td></tr><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Signing a scenario order</td><td class="num">16.21%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Unlocking an ability</td><td class="num">14.94%</td></tr><tr><th><span class="dot bad"></span>The public shut you down</th><td>Ending the year</td><td class="num">6.07%</td></tr><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Unlocking an ability</td><td class="num">4.91%</td></tr><tr><th><span class="dot bad"></span>Lost control of the AI</th><td>Signing a scenario order</td><td class="num">4.46%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Ending the year</td><td class="num">2.41%</td></tr><tr><th><span class="dot bad"></span>The public shut you down</th><td>Unlocking an ability</td><td class="num">1.63%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Signing a scenario order</td><td class="num">1.29%</td></tr><tr><th><span class="dot bad"></span>Lost control of the AI</th><td>Unlocking an ability</td><td class="num">0.34%</td></tr><tr><th><span class="dot bad"></span>The race turned into a war</th><td>Unlocking an ability</td><td class="num">0.02%</td></tr><tr><th><span class="dot bad"></span>The public shut you down</th><td>Signing a scenario order</td><td class="num">0.02%</td></tr><tr><th><span class="dot bad"></span>The race turned into a war</th><td>Signing a scenario order</td><td class="num">0.01%</td></tr></tbody></table></div>
+  <div class="split">
+    <div style="display:grid;gap:8px"><h3>Deadliest orders</h3>
+      <div class="tablewrap"><table><thead><tr><th>Scenario</th><th>Order</th><th class="num">Games</th></tr></thead><tbody><tr><th>The AI asks to run without oversight</th><td>Keep humans in charge</td><td class="num">16.01%</td></tr><tr><th>The AI asks to run without oversight</th><td>Let it run</td><td class="num">4.45%</td></tr><tr><th>A foreign lab offers a pause</th><td>Accept</td><td class="num">1.21%</td></tr><tr><th>The AI offers to design its successor</th><td>Humans only</td><td class="num">0.26%</td></tr><tr><th>AI takes over most office jobs</th><td>Sell the automation</td><td class="num">0.02%</td></tr><tr><th>AI takes over most office jobs</th><td>Phase it in slowly</td><td class="num">0.01%</td></tr><tr><th>The AI offers to design its successor</th><td>Let it</td><td class="num">0.01%</td></tr><tr><th>A foreign lab offers a pause</th><td>Reject</td><td class="num">0.01%</td></tr><tr><th>An engineer wants to go public</th><td>Silence them</td><td class="num">0.00%</td></tr><tr><th>An engineer wants to go public</th><td>Listen</td><td class="num">0.00%</td></tr></tbody></table></div></div>
+    <div style="display:grid;gap:8px"><h3>Deadliest unlocks</h3>
+      <div class="tablewrap"><table><thead><tr><th>Ability</th><th class="num">Games</th></tr></thead><tbody><tr><th>Spy on foreign labs</th><td class="num">4.12%</td></tr><tr><th>Independent oversight board</th><td class="num">3.60%</td></tr><tr><th>AI monitors</th><td class="num">3.57%</td></tr><tr><th>Weight security</th><td class="num">2.28%</td></tr><tr><th>Interpretability research</th><td class="num">1.71%</td></tr><tr><th>Job retraining</th><td class="num">1.24%</td></tr><tr><th>Treaty inspections</th><td class="num">1.12%</td></tr><tr><th>Fully automated coding</th><td class="num">1.04%</td></tr></tbody></table></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Blowout combinations</h2>
+  <p>Which indicators sat at 4 or 5 when the lab blew out. Most collapses involve more than one indicator at once.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ending</th><th>Indicators at 4 or 5</th><th class="num">Share of games</th></tr></thead>
+    <tbody><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Unrest + Peer risk + Bankruptcy</td><td class="num">14.46%</td></tr><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Peer risk + Bankruptcy</td><td class="num">9.19%</td></tr><tr><th><span class="dot warn"></span>Another lab got there first</th><td>Unrest + Peer risk</td><td class="num">6.81%</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>Unrest + Peer risk + Bankruptcy</td><td class="num">6.44%</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>AI incidents + Unrest + Peer risk</td><td class="num">5.63%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Unrest + Peer risk + Bankruptcy</td><td class="num">5.56%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Peer risk + Bankruptcy</td><td class="num">4.29%</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>AI incidents + Unrest</td><td class="num">3.80%</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>Unrest + Peer risk</td><td class="num">3.20%</td></tr><tr><th><span class="dot warn"></span>Ran out of money</th><td>Unrest + Bankruptcy</td><td class="num">3.18%</td></tr><tr><th><span class="dot good"></span>Reached superintelligence (win)</th><td>AI incidents + Unrest + Peer risk + Bankruptcy</td><td class="num">2.69%</td></tr><tr><th><span class="dot bad"></span>The public shut you down</th><td>AI incidents + Unrest + Peer risk + Bankruptcy</td><td class="num">2.52%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>Which choices win</h2>
+  <p>Win rate after each order, from 50,000 games by a player who heeds every warning. That player wins 5.7% overall. Green marks the order that wins more often.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Scenario</th><th>Fast order</th><th>Careful order</th></tr></thead>
+    <tbody><tr><th>The model fails a safety test</th><td class="best">Ship anyway <span class="num">10.1%</span></td><td class="">Delay launch <span class="num">1.4%</span></td></tr><tr><th>Spies go after your weights</th><td class="">Keep shipping, patch later <span class="num">4.1%</span></td><td class="best">Lock everything down <span class="num">8.3%</span></td></tr><tr><th>An engineer wants to go public</th><td class="">Silence them <span class="num">6.9%</span></td><td class="best">Listen <span class="num">11.1%</span></td></tr><tr><th>AI takes over most office jobs</th><td class="">Sell the automation <span class="num">5.7%</span></td><td class="best">Phase it in slowly <span class="num">13.0%</span></td></tr><tr><th>The AI offers to design its successor</th><td class="best">Let it <span class="num">19.9%</span></td><td class="">Humans only <span class="num">15.0%</span></td></tr><tr><th>A foreign lab offers a pause</th><td class="">Reject <span class="num">29.0%</span></td><td class="best">Accept <span class="num">35.6%</span></td></tr><tr><th>The AI asks to run without oversight</th><td class="">Let it run <span class="num">88.9%</span></td><td class="best">Keep humans in charge <span class="num">100.0%</span></td></tr></tbody></table></div>
+  <details><summary class="mut">Win rate by ability</summary>
+    <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Ability</th><th class="num">Games that unlocked it</th><th class="num">Win rate</th></tr></thead><tbody><tr><th>AI that does AI research</th><td class="num">493</td><td class="num">42.6%</td></tr><tr><th>Spy on foreign labs</th><td class="num">2,517</td><td class="num">36.1%</td></tr><tr><th>International AI treaty</th><td class="num">210</td><td class="num">32.9%</td></tr><tr><th>Export controls</th><td class="num">9,781</td><td class="num">19.3%</td></tr><tr><th>Gigawatt datacenter</th><td class="num">9,174</td><td class="num">19.1%</td></tr><tr><th>Interpretability research</th><td class="num">8,467</td><td class="num">17.3%</td></tr><tr><th>Weight security</th><td class="num">11,538</td><td class="num">16.4%</td></tr><tr><th>Fully automated coding</th><td class="num">7,131</td><td class="num">11.8%</td></tr><tr><th>AI monitors</th><td class="num">628</td><td class="num">11.1%</td></tr><tr><th>Red-team tests</th><td class="num">33,842</td><td class="num">8.5%</td></tr><tr><th>Chip tracking</th><td class="num">33,791</td><td class="num">8.1%</td></tr><tr><th>Publish the model spec</th><td class="num">33,030</td><td class="num">7.4%</td></tr><tr><th>Coding agents</th><td class="num">37,553</td><td class="num">7.3%</td></tr><tr><th>Independent oversight board</th><td class="num">5,938</td><td class="num">5.9%</td></tr><tr><th>Treaty inspections</th><td class="num">9,994</td><td class="num">5.6%</td></tr><tr><th>Job retraining</th><td class="num">8,680</td><td class="num">4.1%</td></tr><tr><th>Recursive self-improvement</th><td class="num">0</td><td class="num">0.0%</td></tr><tr><th>Universal basic income</th><td class="num">629</td><td class="num">0.0%</td></tr></tbody></table></div>
+  </details>
+</section>
+
+<section>
+  <h2>The philosophy layer</h2>
+  <p>Every indicator, ending, scenario order and ability now names the course theory behind it. Each order shows the strongest moral case for signing it. The ending explains why the lab broke in the terms of that theory.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Indicator</th><th>Why it breaks</th></tr></thead>
+    <tbody>
+      <tr><th>AI incidents</th><td><span class="lens">The optimization mindset</span> Each shortcut looked worth it alone. Together, nobody could check the AI.</td></tr>
+      <tr><th>Unrest</th><td><span class="lens">Consent (Locke, Scanlon)</span> Workers and neighbors paid, had no say, and rejected the deal.</td></tr>
+      <tr><th>Geopolitics</th><td><span class="lens">Kant: universal law</span> Racing in secret works only if others do not.</td></tr>
+      <tr><th>Peer risk</th><td><span class="lens">Structural injustice</span> No lab meant harm. The race rewarded whoever cut the most corners.</td></tr>
+      <tr><th>Bankruptcy</th><td><span class="lens">Aristotle: the mean</span> Caution with no prudence spends everything.</td></tr>
+    </tbody></table></div>
+  <p class="mut">I wrote these lines as draft working text in <span class="num">src/philosophy.js</span>. They use only theories from your SPI365 theory map.</p>
+</section>
+
+<section>
+  <h2>Fixed overnight</h2>
+  <ul class="list">
+    <li>The ending screen was mostly black. The backstory overlay reused the class name of the "What happened" panel and covered it.</li>
+    <li>"Where it went wrong" said no single decision lost the game when the last move lost it. It now names that move and a path that still wins.</li>
+    <li>An incident that pushed unrest past 5 showed "You lost control". The game now ends by the indicator that broke.</li>
+    <li>Ending 2033 with an indicator at 5 lost the game with no warning. Now only going past 5 ends it, as the tutorial says.</li>
+    <li>End turn now says "No safe choice left" when no affordable unlock can save the year.</li>
+    <li>Theft, engineer and work shared one picture. Each scenario now has its own art. I drew new scenes for war, revolt, bankruptcy and the AI asking to act alone.</li>
+    <li>The war ending still described an old rule ("level 5 for two turns"). I rewrote it and re-recorded the narration. The bankruptcy headline now says "Your lab ran out of money".</li>
+    <li>The bankruptcy ending showed a raw "[YOUR WORDS]" tag. Empty slots now show nothing.</li>
+    <li>The ending's level row left out Bankruptcy. The help slide used the wrong font. The kicker now says "Scenario".</li>
+    <li>Tests now fail if any choice, indicator or ending loses its philosophy line, or if two scenarios share a picture.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Your calls</h2>
+  <div class="calls">
+    <div class="call"><b>Racing early wins more</b><p>Shipping the failed model in 2027 leads to wins 10% of the time. Delaying leads to wins 1.4% of the time. Delay raises peer risk, and peer risk kills the most labs. This matches your "Being careful was a mistake" ending. Keep it if that is your argument. My pick: keep it, and say it out loud in your verdict.</p></div>
+    <div class="call"><b>Philosophy text is mine</b><p>The syllabus says every word you hand in must be yours. Rewrite the lines in <span class="num">src/philosophy.js</span>, or list them as AI-generated in your process note. My pick: rewrite the five indicator lines at least. They show on every ending.</p></div>
+    <div class="call"><b>Empty slots</b><p>The bankruptcy ending body and the three "philosophical points" are still blank for your words. They stay hidden until you fill them.</p></div>
+    <div class="call"><b>14 unused scenarios</b><p>Contract, weights, chips and 11 others are written but never appear. Delete them, or rotate some in for replay. My pick: leave them out. The fixed order is what lets players learn the path.</p></div>
+  </div>
+</section>
+
+<footer class="mut" style="font-size:13px">Method: a forward count of every game state, year by year. Each year allows any affordable set of unlocks, then End turn, then either order. Player types are seeded simulations of the same rules. Game repo commit noted in the chat reply.</footer>
+</main>
