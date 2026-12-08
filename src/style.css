@@ -731,3 +731,10 @@ body { background: var(--bg); color: var(--txt); }
 .turnbox b { font-size: 30px; } .stop small { font-size: 11px; letter-spacing: 0.08em; }
 .points ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; color: #dfe7f5; }
 .points li::marker { color: var(--gold); font-weight: 700; }
+
+/* ---- menu: the question sits dead center, Play right below it ---- */
+.menu { top: 50%; bottom: auto; transform: translateY(-0.7em); font-size: clamp(30px, 4.4vw, 60px); gap: 26px; }
+.tagline { margin: 0; font-size: 1em; line-height: 1.15; }
+.phase-menu .logo { top: 8%; font-size: clamp(26px, 3.6vw, 52px); }
+.hero { top: 15%; transform-origin: 50% 0; }
+.phase-menu .hero { transform: translate(-50%, 0) scale(0.5); }
