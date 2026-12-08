@@ -317,7 +317,7 @@ function tutorial() {
   const pips = tut === 1 ? `<span class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></span>` : '';
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
     <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}</span>${icon('arrow', 40)}</div></div>
-    ${tut === 0 || tut === 3 ? `<div class="tipcard at${tut}"><p>${esc(line)}</p>
+    ${tut === 0 || tut === 3 ? `<div class="tipcard at${tut}"><p>${esc(line)}</p>${tut === 0 ? `<p class="sub">${esc(W.tutDecide)}</p>` : ''}
     ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div>` : ''}</div>`;
 }
 

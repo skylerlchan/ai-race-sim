@@ -790,3 +790,4 @@ body { background: var(--bg); color: var(--txt); }
 .fxrow .why { font-style: normal; quotes: none; color: #a9b6cb; } .fxrow .why::before, .fxrow .why::after { content: none; }
 .fxrow .why a { margin-left: 4px; font-size: 11px; color: #8fc4ff; text-decoration: none; white-space: nowrap; } .fxrow .why a:hover { text-decoration: underline; }
 .fxrow .why a .ic { vertical-align: -1px; }
+.tipcard p.sub { font-size: 17px; color: var(--gold); margin-top: -4px; }

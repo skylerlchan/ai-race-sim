@@ -268,6 +268,7 @@ export const WORDS = {
     'Sign one order.',
   ],
   tutUnlock: 'Press Unlock.',
+  tutDecide: 'Each year, you make your decisions by unlocking abilities.',
   signHere: 'Drag to sign',
   signed: 'Signed',
   next: 'Next',
