@@ -37,8 +37,7 @@ let arriving = false; // true for the first draw after the title sequence
 let tut = null; // tutorial step, or null when it is closed
 let tutFollow = 0; // animation frame that keeps the tutorial spotlight on its target
 let signOrder = null; // { a, b }: signs a scenario order from the keyboard
-let tutSeen = false; // only a first-time player gets the tutorial and its lost game
-try { tutSeen = localStorage.getItem('tutSeen') === '1'; } catch { /* storage is optional */ }
+let tutSeen = false; // the tutorial runs on the first game after the page opens; later games skip it (? replays it)
 // The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
 // Steps: 0 the goal, 1 unlock two abilities, 2 end the turn, 3 sign an order.
 // Tutorial steps: 0 timeline, 1 the five indicators, 2 abilities, 3 End the year, 4 the first scenario.
@@ -377,8 +376,7 @@ function renderIntro() {
     onPlay: () => {
       seenIntro = true;
       newRun();
-      tut = 0; tutSeen = true; // every game from the menu opens with the tutorial; Skip tutorial ends it
-      try { localStorage.setItem('tutSeen', '1'); } catch { /* storage is optional */ } tutHelp = false; drained = 0;
+      tut = tutSeen ? null : 0; tutSeen = true; tutHelp = false; drained = 0;
       if (tut === 0) g.firstDilemma = 'test'; // a first-time player always meets the same first scenario
       sound.setTension(0.2);
       screen = 'play';
