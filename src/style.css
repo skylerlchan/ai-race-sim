@@ -791,3 +791,13 @@ body { background: var(--bg); color: var(--txt); }
 .fxrow .why a { margin-left: 4px; font-size: 11px; color: #8fc4ff; text-decoration: none; white-space: nowrap; } .fxrow .why a:hover { text-decoration: underline; }
 .fxrow .why a .ic { vertical-align: -1px; }
 .tipcard p.sub { font-size: 17px; color: var(--gold); margin-top: -4px; }
+
+/* ---- timeline, cleaned up: the rail on top, years underneath, nothing overlapping ---- */
+.timeline { height: 50px; }
+.timeline::before, .prog { top: 16px; }
+.stop .dot { top: 17.5px; width: 10px; height: 10px; border: 2px solid #34435a; background: var(--p1); }
+.stop.past .dot { background: var(--cap); border-color: var(--cap); box-shadow: none; }
+.stop.now .dot { width: 16px; height: 16px; background: #fff; border: 3px solid var(--cap); box-shadow: 0 0 0 4px rgb(176 140 255 / 0.18), 0 0 14px var(--cap); animation: nowglow 1.8s ease-in-out infinite; }
+@keyframes nowglow { 50% { box-shadow: 0 0 0 7px rgb(176 140 255 / 0.08), 0 0 20px var(--cap); } }
+.stop small { top: 30px; bottom: auto; font-size: 11px; letter-spacing: 0.1em; line-height: 1; }
+.stop.now small { color: #fff; padding: 3px 7px; margin-top: -3px; border-radius: 9px; background: rgb(176 140 255 / 0.22); }
