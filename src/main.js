@@ -128,7 +128,7 @@ function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
     else { la = levelOf(state[k]); lb = end ? levelOf(end[k]) : levelOf(after(state, { [k]: v })[k]); }
     const past = blown ? blown === k : (k === 'income' ? v < 0 && state.income + v < 1 : state[k] + v > 5);
     if (!past && la === lb) return ''; // nothing changes on this row, so it is not shown
-    const bar = past ? `${segs(5, 5, 5, 'breach')}<b class="d bad">${esc(W.past5)}</b>`
+    const bar = past ? `<b class="d bad">${esc(W.past5)}</b>${segs(5, 5, 5, 'breach')}` // the word sits left, so every bar's right edge lines up
       : segs(la, lb); // the bar shows the change, so no level number
     const e = ev && fx[k] && EVIDENCE[`${ev}.${k}`];
     const src = e || (ev && fx[k] && EVIDENCE[RELATED[`${ev}.${k}`]]);
