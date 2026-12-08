@@ -85,14 +85,14 @@ function effects(fx, state, why = {}, ev = '') {
       const la = levelOf(state[k]);
       const lb = levelOf(to);
       stuck = la === lb;
-      bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
-      if (state[k] + v > 5) { stuck = false; bar = `${segs(5, 5, 5, 'breach')}<b class="past">${esc(W.past5)}</b>`; } // this row is what shuts the lab down
+      bar = segs(state[k], to); // the bar shows the change, so no level number
+      if (state[k] + v > 5) { stuck = false; bar = `<span class="brk"><b class="past">${esc(W.past5)}</b>${segs(5, 5, 5, 'breach')}</span>`; } // this row is what shuts the lab down
     } else if (state && k === 'income') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
       stuck = la === lb;
-      bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
-      if (v < 0 && state.income + v < 1) { stuck = false; bar = `${segs(5, 5, 5, 'breach')}<b class="past">${esc(W.past5)}</b>`; }
+      bar = segs(la, lb);
+      if (v < 0 && state.income + v < 1) { stuck = false; bar = `<span class="brk"><b class="past">${esc(W.past5)}</b>${segs(5, 5, 5, 'breach')}</span>`; }
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
