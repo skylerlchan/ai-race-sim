@@ -1,4 +1,4 @@
-import { TECHS, DILEMMAS, CRISES, GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, RIVAL_GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -93,14 +93,16 @@ function preview() {
   return snap(after(g, TECHS[sel].fx));
 }
 
+// The race is a clock: turns left before someone else gets there first.
+const turnsLeft = () => Math.max(1, Math.ceil((RIVAL_GOAL - g.rival) / rivalSpeed(g)));
+
 function topbar() {
   return `<header class="objective">
-    <div class="turnbox"><small>${esc(W.year)}</small><b>${yearOf(g)}</b><small>${esc(W.turn)} ${g.turn}${g.endless ? ` · ${esc(W.endless)}` : ''}</small></div>
+    <div class="turnbox"><small>${esc(W.year)}</small><b>${yearOf(g)}</b><small class="left ${turnsLeft() <= 5 ? 'low' : ''}">${esc(g.endless ? W.endless : W.turnsLeft(turnsLeft()))}</small></div>
     <div class="goalbox">
-      <div class="goaltext">${icon('star', 15)} ${esc(W.objective)}<span class="goalhint">${esc(W.objectiveHint)}</span></div>
+      <div class="goaltext">${icon('star', 15)} ${esc(W.objective)}</div>
       <div class="duel">
         <span class="who you">${esc(W.you)}</span>${segs(Math.min(GOAL, g.cap), Math.min(GOAL, g.cap), GOAL, 'xp race')}<b class="num you">${g.cap}${delta('cap')}</b>
-        <span class="who riv">${esc(W.rival)} <small>${esc(W.rivalNext(rivalNext(g)))}</small></span>${segs(rivalLevel(g), rivalLevel(g), GOAL, 'xp race riv')}<b class="num riv">${rivalLevel(g)}${delta('rival')}</b>
       </div>
     </div>
     <button class="iconbtn" id="help" aria-label="${esc(W.help)}" title="${esc(W.help)}">?</button>
@@ -189,7 +191,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><span class="fx">${effects(t.fx, st === 'owned' ? null : g)}</span>
+    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q><span class="fx">${effects(t.fx, st === 'owned' ? null : g)}</span>
       <small class="next">${kids.length ? `${esc(W.unlocks)}: ${esc(kids.join(', '))}` : esc(W.lastOne)}</small></div>
     ${action}
   </div>`;
@@ -218,6 +220,7 @@ function crisis() {
     : W.crisisLevel(name, level(g, c.needs.stat), c.needs.max);
   return `<div class="veil"><div class="modal crisis ${ok ? 'won' : ''} enter">
     <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${c.year}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
+    <div class="report"><small>${esc(W.newsDesk)} · ${c.year}</small><p>${esc(W.crisisNews[c.id] ?? '')}</p></div>
     <div class="chain ${ok ? 'good' : 'bad'}">
       <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
       <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>

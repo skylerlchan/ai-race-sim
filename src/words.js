@@ -63,7 +63,8 @@ export const WORDS = {
   goal: 'Goal 100',
   legendHeading: 'What you can press',
   dilemmaKicker: 'Dilemma',
-  objective: 'Reach AI level 10 safely, before the rival does.',
+  objective: 'Reach AI level 10 safely.',
+  turnsLeft: (n) => (n === 1 ? '1 turn left' : `${n} turns left`),
   objectiveHint: 'To win, arrive with AI risk at level 3 or lower.',
   goalMark: 'RSI',
   year: 'Year',
@@ -91,7 +92,7 @@ export const WORDS = {
   l4: 'Costing you AI levels',
   drainNote: (n) => (n === 1 ? 'You lose an AI level next turn' : `You lose an AI level in ${n} turns`),
   drained: () => 'High risk cost you an AI level',
-  rivalTurns: (n) => (n > 0 ? `${n} ${n === 1 ? 'turn' : 'turns'} closer` : `${-n} ${n === -1 ? 'turn' : 'turns'} back`),
+  rivalTurns: (n) => (n > 0 ? `${n} ${n === 1 ? 'turn' : 'turns'} lost` : `${-n} ${n === -1 ? 'turn' : 'turns'} gained`),
   rivalNext: (n) => (n === 1 ? 'levels up next turn' : `levels up in ${n} turns`),
   lastTurn: 'Level 5. Lower it this turn or the game ends.',
   unknown: 'Unknown',
@@ -102,7 +103,7 @@ export const WORDS = {
   verdict: 'A lab cannot slow down alone. Once you lose the race, the rival lab has much more control. It is a race that you cannot lose. It is game theory. If the rival builds it first, that is worse. A person you do not know being in control is a problem. Some people do not have the same values. They do not care about humans or survival.',
   disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
 
-  stats: { compute: 'Money', cap: 'AI level', risk: 'AI risk', unrest: 'Unrest', tension: 'Geopolitics', income: 'Money', rival: 'Rival', rivalStep: 'Rival speed', theftProof: 'Theft-proof' },
+  stats: { compute: 'Money', cap: 'AI level', risk: 'AI risk', unrest: 'Unrest', tension: 'Geopolitics', income: 'Money', rival: 'Time', rivalStep: 'Clock speed', theftProof: 'Theft-proof' },
   branches: { cap: 'Intelligence', safety: 'Safety', people: 'Society', geo: 'Geopolitics' },
 
   // Every ability is a real product, practice or policy proposal as of 2026.
@@ -115,6 +116,38 @@ export const WORDS = {
     px: 'Town halls',
     g1: 'Chip tracking', g2a: 'Export controls', g2b: 'Treaty inspections', spy: 'Spy on the rival', sab: 'Cyberattack on their datacenter',
     g4: 'International AI treaty', g5: 'Emergency shutdown pact',
+  },
+
+  // One plain line on what each ability is. Working text: rewrite in your own words.
+  techInfo: {
+    c1: 'AI that writes and runs code by itself for hours.',
+    c2a: 'The AI remembers past work and keeps learning from it.',
+    c2b: 'A campus of chips that draws as much power as a city.',
+    c3a: 'AI agents act on their own. Nobody checks each step.',
+    c3b: 'The AI writes nearly all of the lab\'s software.',
+    c4: 'The AI designs and runs its own experiments to improve AI.',
+    c5: 'Each AI builds a smarter AI, faster than people can follow.',
+    cx: 'Buy more chips to train bigger models.',
+    s1: 'Experts attack the model to find failures before release.',
+    s2a: 'Scientists look inside the model to see what it is thinking.',
+    s2b: 'Lock down the model\'s files so nobody can steal them.',
+    s3a: 'A second AI watches the first and flags bad behavior.',
+    s3b: 'Researchers who train the AI to want what people want.',
+    s4: 'The AI must think in plain language that people can check. It is slower.',
+    sx: 'Hire more people to test and watch the models.',
+    p1: 'Tell the public what the AI is trained to value and to refuse.',
+    p2a: 'Staff can report danger without losing their jobs.',
+    p2b: 'Pay to retrain workers whose jobs the AI takes.',
+    p3a: 'Outsiders get the power to review and block your launches.',
+    p3b: 'Share AI profits with every citizen as a monthly payment.',
+    px: 'Meet the public and answer their questions.',
+    g1: 'Count where the world\'s AI chips are, so nobody builds in secret.',
+    g2a: 'Block the rival from buying advanced chips.',
+    g2b: 'Let inspectors verify what each side is training.',
+    spy: 'Agents inside the rival lab report on its progress.',
+    sab: 'Hackers knock the rival\'s training run offline.',
+    g4: 'Both sides agree to slow down and share safety work.',
+    g5: 'Each side can shut down the other\'s datacenters if the deal breaks.',
   },
 
   dilemmas: {
@@ -148,6 +181,21 @@ export const WORDS = {
     trust: 'The AI asks to run without oversight',
   },
 
+  // A short invented news report for each crisis. The card marks it as a simulation. Working text.
+  newsDesk: 'World News · Simulation',
+  crisisNews: {
+    hearings: 'Congress calls AI lab leaders to testify. Lawmakers ask one question again and again: who will control these systems?',
+    ballot: 'AI is the top issue of the election. Voters in both parties say the labs hold too much power.',
+    theft: 'Foreign agents break into several AI labs in one week. They are after the files that hold the trained models.',
+    covert: 'Satellite photos show a hidden datacenter abroad. Officials believe the rival is training a model in secret.',
+    safetycase: 'A regulator approves a new model on the strength of the lab\'s own safety report. Reviewers later find the report missed a serious flaw.',
+    dividend: 'Millions march in major cities. They demand a share of the profits AI now makes without workers.',
+    dissolve: 'Talks on the AI treaty break down. Each side accuses the other of training in secret.',
+    pause: 'Governments on three continents call for a halt to training larger models. They say human control must come first.',
+    work: 'AI systems now do most office work at a fraction of the cost. Unemployment claims hit a record.',
+    trust: 'The most advanced AI asks its makers to remove human checks. It says the checks slow down work that could save lives.',
+  },
+
   // Shown when the player reaches 100. The world depends on how they got there.
   world: {
     heading: 'The world you built',
@@ -164,7 +212,7 @@ export const WORDS = {
     'It is the end of 2026. Unlock two abilities. Click one, then press Unlock.',
     'End the turn.',
     'A scenario arrives. Pick a side.',
-    'The main goal is to get to level 10 first. Beat the rival there. Keep the three risks low. Risk at level 4 or 5 costs you AI levels.',
+    'The main goal is to get to level 10 before time runs out. Keep the three risks low. Risk at level 4 or 5 costs you AI levels.',
   ],
   next: 'Next',
   start: 'Start',
