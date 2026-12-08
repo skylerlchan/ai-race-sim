@@ -49,7 +49,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
         <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg" alt=""></div></div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=3" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
       </article>`).join('')}
       ${W.crisis.map((c, i) => `<article class="card crisis" data-card="${W.news.length + i}">
@@ -90,7 +90,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
     // The headlines come faster and faster. Each anchor keeps talking over the next one.
-    const paces = W.news.map((_, i) => 1 - i * 0.09);
+    const paces = [1, 0.62, 0.55, 0.5, 0.45, 0.4]; // the first headline plays in full, then they pile up
     const unit = (cue.crisis - cue.news) / paces.reduce((x, y) => x + y, 0);
     let when = cue.news;
     W.news.forEach((n, i) => {

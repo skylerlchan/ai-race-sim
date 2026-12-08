@@ -697,3 +697,9 @@ body { background: var(--bg); color: var(--txt); }
 .tipcard.at1.u { right: 356px; top: 300px; }
 .tipcard.at2 { right: 356px; bottom: 30px; }
 .rightcol .unlock { display: block; text-align: center; }
+
+/* ---- twelve rounds: one column per month, colors only on the risk meters ---- */
+.timeline { gap: 5px; margin-bottom: 16px; } .col small { left: 50%; transform: translateX(-50%); bottom: -15px; text-transform: uppercase; }
+.col.now small { color: #fff; font-weight: 700; } .col.end { box-shadow: none; }
+.riskbar { grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; }
+.meter .to .ic { vertical-align: -2px; }

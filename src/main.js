@@ -1,5 +1,5 @@
 import { SOURCES } from './sources.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, RIVAL_GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, monthOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, monthOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -97,18 +97,18 @@ function preview() {
 }
 
 // The race is a clock: turns left before someone else gets there first.
-const turnsLeft = () => Math.max(1, Math.ceil((RIVAL_GOAL - g.rival) / rivalSpeed(g)));
+const turnsLeft = () => Math.max(1, ROUNDS - g.turn + 1);
 
 // The top bar is one thing: a month-by-month timeline of AI progress.
 function timeline() {
-  const last = g.endless ? g.turn : g.turn + turnsLeft() - 1; // the month the clock runs out
+  const last = g.endless ? g.turn : ROUNDS; // twelve months, then the game ends
   const first = Math.max(1, last - 47);
   let cols = '';
   for (let t = first; t <= last; t++) {
     const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
     const d = monthOf(t);
     const cls = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
-    cols += `<span class="col ${cls}${t === last && !g.endless ? ' end' : ''}" style="--h:${Math.min(GOAL, lvl) * 10}%"><i></i>${t === g.turn ? `<em>${g.cap}${delta('cap')}</em>` : ''}${d.m === 0 ? `<small>${d.y}</small>` : ''}</span>`;
+    cols += `<span class="col ${cls}${t === last && !g.endless ? ' end' : ''}" style="--h:${Math.min(GOAL, lvl) * 10}%"><i></i>${t === g.turn ? `<em>${g.cap}${delta('cap')}</em>` : ''}<small>${esc(W.months[d.m])}</small></span>`;
   }
   return `<div class="timeline"><span class="asi">${esc(W.asi)}</span>${cols}</div>`;
 }
@@ -116,7 +116,7 @@ function timeline() {
 function topbar() {
   const d = monthOf(g.turn);
   return `<header class="objective">
-    <div class="turnbox"><b>${esc(W.months[d.m])}</b><small>${d.y}</small><small class="left ${turnsLeft() <= 5 ? 'low' : ''}">${esc(g.endless ? W.endless : W.turnsLeft(turnsLeft()))}</small></div>
+    <div class="turnbox"><b>${esc(W.months[d.m])}</b><small>${d.y}</small><small class="left">${esc(g.endless ? W.endless : W.round(Math.min(g.turn, ROUNDS), ROUNDS))}</small></div>
     <div class="goalbox">${timeline()}</div>
     <button class="iconbtn" id="help" aria-label="${esc(W.help)}" title="${esc(W.help)}">?</button>
     <button class="iconbtn" id="snd" aria-label="${esc(sound.isOn() ? W.soundOn : W.soundOff)}">${icon(sound.isOn() ? 'sound' : 'mute', 20)}</button>
@@ -128,8 +128,8 @@ function meter(m, pv) {
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
-  const note = lv >= 5 ? W.lastTurn : lv >= 4 ? W.l4 : '';
-  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${esc(W.lv)} ${lv}${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">→${levelOf(to)}</span>` : ''}</b></div>
+  const note = ''; // colors only
+  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
 
@@ -143,7 +143,7 @@ function leftPanel() {
   return `<section class="riskbar">
     <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
-    <p class="drainline ${drain ? 'bad' : ''}">${esc(drain ? W.drainNote(drainTurns(g)) : W.riskRule)}</p>
+    ${drain ? `<p class="drainline bad">${esc(W.drainNote(drainTurns(g)))}</p>` : '<span></span>'}
   </section>`;
 }
 
@@ -286,7 +286,7 @@ function worldEnding() {
     <p class="lead">${text(W.endings.aligned.body)}</p>
     ${story()}
     <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
-    <div class="inline center"><button class="btn big" id="more">${esc(W.keepGoing)}</button><button class="btn big" id="again">${esc(W.again)}</button></div>
+    <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
 
@@ -310,7 +310,7 @@ function ending() {
     <p class="lead">${text(e.body)}</p>
     ${story()}
     <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
-    <div class="inline center">${g.ending === 'aligned' ? `<button class="btn big" id="more">${esc(W.keepGoing)}</button>` : ''}<button class="btn big" id="again">${esc(W.again)}</button></div>
+    <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
 
