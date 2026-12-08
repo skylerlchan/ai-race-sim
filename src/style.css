@@ -941,23 +941,18 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .backstory.out { animation: storyout 0.45s ease-in forwards; }
 @keyframes storyout { to { opacity: 0; } }
 .backstory .frame { position: relative; width: min(100vw, calc(100vh * 800 / 340)); aspect-ratio: 800 / 340; overflow: hidden; background: #05070b; }
-.backstory .shot { position: absolute; inset: 0; opacity: 0; }
+.backstory .shot { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease; }
 .backstory .shot.on { opacity: 1; }
 .backstory .shot svg { width: 100%; height: 100%; display: block; }
-/* Stop motion: the camera moves in hard steps, about 8 frames a second, never smoothly. */
+/* A slow, smooth camera push on each shot. No shake, no flicker: he found the wiggle annoying. */
 .backstory .cam { width: 100%; height: 100%; transform: scale(1.04); }
-.backstory .shot.on .cam { animation: storypush var(--d, 4s) steps(24) forwards; }
-@keyframes storypush { from { transform: scale(1.04); } to { transform: scale(1.32); } }
-.backstory .jit { width: 100%; height: 100%; animation: storyjit 0.5s steps(1) infinite; }
-@keyframes storyjit { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(1px, -1px) rotate(0.15deg); } 50% { transform: translate(-1px, 1px) rotate(-0.1deg); } 75% { transform: translate(1px, 1px) rotate(0.05deg); } }
-.backstory .grain { position: absolute; inset: -50%; pointer-events: none; opacity: 0.18; mix-blend-mode: overlay; animation: storygrain 0.375s steps(3) infinite;
+.backstory .shot.on .cam { animation: storypush var(--d, 4s) ease-out forwards; }
+@keyframes storypush { from { transform: scale(1.04); } to { transform: scale(1.16); } }
+.backstory .jit { width: 100%; height: 100%; }
+.backstory .grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-@keyframes storygrain { 0% { transform: translate(0, 0); } 33% { transform: translate(-7%, 4%); } 66% { transform: translate(5%, -6%); } }
-.backstory .flicker { position: absolute; inset: 0; pointer-events: none; background: #000; animation: storyflick 0.125s steps(1) infinite; }
-@keyframes storyflick { 0% { opacity: 0; } 50% { opacity: 0.05; } }
+.backstory .flicker { display: none; }
 .backstory .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.75)); }
-.backstory.cut .frame::after { content: ''; position: absolute; inset: 0; background: #000; animation: storycut 0.12s steps(1) forwards; }
-@keyframes storycut { to { opacity: 0; } }
 .backstory .when { position: absolute; top: max(18px, env(safe-area-inset-top, 0px)); left: 22px; color: var(--mut); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; }
 .backstory .sub { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(820px, 90vw); margin: 0; text-align: center; color: #fff; font-size: clamp(18px, 2.4vw, 28px); line-height: 1.35; text-shadow: 0 2px 12px #000, 0 0 2px #000; }
 .backstory.cut .sub { animation: subin 0.4s ease-out; }

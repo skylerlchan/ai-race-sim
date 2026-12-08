@@ -280,8 +280,8 @@ function info() {
 const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
 // ---------- the backstory before each scenario ----------
-// A short narrated stop-motion film: three shots of scene art, each held in jerky 8-frames-a-second moves,
-// with film grain and a subtitle. It lives on <body>, outside the game's redraws, so nothing restarts it.
+// A short narrated film: three shots of scene art, each with a slow smooth camera push, and a subtitle.
+// Each story plays once per browser: a returning player goes straight to the scenario (see seenStories). It lives on <body>, outside the game's redraws, so nothing restarts it.
 // Shots change on the narrator's own word timings (src/storytimes.js). Skip ends it at once.
 const STORY_SHOTS = {
   test: [['test', '45% 45%'], ['test', '88% 55%'], ['release', '50% 50%']],
@@ -293,7 +293,15 @@ const STORY_SHOTS = {
   trust: [['loop', '50% 50%'], ['test', '20% 40%'], ['alone', '50% 70%']],
 };
 let storyEl = null;
+// Stories already watched, remembered across games in this browser.
+const seenStories = new Set();
+try { JSON.parse(localStorage.getItem('seenStories') || '[]').forEach((x) => seenStories.add(x)); } catch { /* storage is optional */ }
+function markSeen(id) {
+  seenStories.add(id);
+  try { localStorage.setItem('seenStories', JSON.stringify([...seenStories])); } catch { /* storage is optional */ }
+}
 function playStory(id) {
+  markSeen(id);
   endStory(false);
   const lines = W.stories[id];
   const { at, dur } = STORY_TIMES[id];
@@ -771,7 +779,9 @@ function turn() {
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
   if (g.phase === 'dilemma') {
     const id = g.dilemma;
-    if (W.stories?.[id] && STORY_TIMES[id]) setTimeout(() => { if (g?.dilemma === id) playStory(id); }, 350); // the narrated backstory first
+    const film = W.stories?.[id] && STORY_TIMES[id];
+    if (film && !seenStories.has(id)) setTimeout(() => { if (g?.dilemma === id) playStory(id); }, 350); // the narrated backstory, first time only
+    else if (film) setTimeout(() => { if (g?.dilemma === id) sound.say(`hook-${id}`, W.stories[id].at(-1)); }, 450); // seen it: read only its last line (audio/hook-*.mp3, cut from the story)
     else setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.crisisIntro?.[id] || scenWords(id).title); }, 450);
   }
   if (g.phase === 'crisis') {
