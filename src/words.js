@@ -281,7 +281,7 @@ export const WORDS = {
     'You have five indicators. Push one past 5/5 and your lab shuts down.',
     'You decide by unlocking abilities. Click this ability below',
     'End the year',
-    'Scenarios force your hand. This time, ship it. Hold to sign',
+    'Hold to sign',
   ],
   tutUnlock: 'Unlock it',
   signHere: 'Hold to sign',
