@@ -288,6 +288,7 @@ export const WORDS = {
   signHere: 'Hold to sign',
   signed: 'Signed',
   next: 'Next',
+  skipTutorial: 'Skip tutorial',
   pause: 'Pause',
   paused: 'Paused',
   resume: 'Resume',

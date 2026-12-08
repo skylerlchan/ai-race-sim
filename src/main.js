@@ -325,7 +325,7 @@ function tutorial() {
   const demo = tut === 1 ? `<span class="blowdemo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="over"></i><b>${esc(W.shutDown)}</b></span>` : '';
   const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
-    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div></div>`;
+    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
 }
 
 // Pause: resume, or wipe the game and start over from year one.
@@ -361,7 +361,8 @@ function renderIntro() {
     onPlay: () => {
       seenIntro = true;
       newRun();
-      tut = tutSeen ? null : 0; tutSeen = true; try { localStorage.setItem('tutSeen', '1'); } catch { /* storage is optional */ } tutHelp = false; drained = 0;
+      tut = 0; tutSeen = true; // every game from the menu opens with the tutorial; Skip tutorial ends it
+      try { localStorage.setItem('tutSeen', '1'); } catch { /* storage is optional */ } tutHelp = false; drained = 0;
       if (tut === 0) g.firstDilemma = 'test'; // a first-time player always meets the same first scenario
       sound.setTension(0.2);
       screen = 'play';
@@ -435,6 +436,7 @@ function renderPlay() {
     };
     cancelAnimationFrame(tutFollow);
     place();
+    document.getElementById('tutskip')?.addEventListener('click', () => { sound.sfx.click(); tut = null; g.firstDilemma = null; render(); });
     document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); if (tut === 0) tut = 1; else { tut = tutHelp ? null : 2; tutHelp = false; } render(); });
   }
   document.body.dataset.tut = tut ?? '';

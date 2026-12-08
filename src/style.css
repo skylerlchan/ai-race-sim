@@ -872,3 +872,5 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .kicker.bad { color: #ff6b5e; }
 .btn.ghost { background: transparent; border: 1px solid rgb(255 255 255 / 0.35); color: var(--txt); }
 .objective { grid-template-columns: auto 1fr auto auto auto; }
+.tskip { position: fixed; right: 24px; bottom: 24px; z-index: 1000; pointer-events: auto; background: rgb(0 0 0 / 0.6); color: #fff; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 999px; padding: 10px 18px; font: 600 15px var(--disp); letter-spacing: .04em; cursor: pointer; }
+.tskip:hover { background: #000; border-color: #fff; }
