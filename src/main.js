@@ -42,9 +42,10 @@ try { tutSeen = localStorage.getItem('tutSeen') === '1'; } catch { /* storage is
 // The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
 // Steps: 0 the goal, 1 unlock two abilities, 2 end the turn, 3 sign an order.
 // Tutorial steps: 0 timeline, 1 the five indicators, 2 abilities, 3 End the year, 4 the first scenario.
-const TUT_TARGETS = ['.objective', '.riskbar', '.boardwrap', '#end', '.modal'];
+// Step 5 comes after the first scenario: it points at the ? button for help.
+const TUT_TARGETS = ['.objective', '.riskbar', '.boardwrap', '#end', '.modal', '#help'];
 let paused = false;
-let tutHelp = false; // opened from the ? button: show the goal card only
+let tutHelp = false; // opened from the ? button: the same steps, each with a Next button, and nothing forced
 let best = 0;
 try { best = Number(localStorage.getItem('best')) || 0; } catch { /* storage is optional */ }
 
@@ -319,14 +320,15 @@ function worldEnding() {
 function tutorial() {
   if (tut == null || paused) return '';
   const done = Object.keys(g.owned).length - 1;
-  const line = tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
+  const line = tutHelp ? W.tutHelp[tut] : tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
   const pips = ''; // no progress dashes: they read as clutter next to the words
-  const next = tut <= 1 ? `<button class="tnext" id="tutnext">${esc(tutHelp && tut === 1 ? W.start : W.next)}</button>` : '';
+  const lastHelp = W.tutHelp.length - 1;
+  const next = tut <= 1 || tutHelp || tut === 5 ? `<button class="tnext" id="tutnext">${esc(tut === 5 ? W.gotIt : tutHelp && tut === lastHelp ? W.start : W.next)}</button>` : '';
   // Step 1 shows what happens past 5 out of 5: a bar fills, overflows, and the lab shuts down.
   const demo = tut === 1 ? `<span class="blowdemo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="over"></i><b>${esc(W.shutDown)}</b></span>` : '';
   const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
-    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
+    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 || tutHelp || tut === 5 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp || tut === 5 ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
 }
 
 // Pause: resume, or wipe the game and start over from year one.
@@ -380,7 +382,7 @@ function unlockSelected() {
   sound.sfx.buy();
   if (stageOf(g.cap * 10) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
   sound.setTension(Math.min(1, g.cap / 10));
-  if (tut === 2 && Object.keys(g.owned).length - 1 >= 2) tut = 3;
+  if (tut === 2 && !tutHelp && Object.keys(g.owned).length - 1 >= 2) tut = 3;
   render();
 }
 
@@ -401,9 +403,9 @@ function renderPlay() {
   </div>`;
   if (tut != null && !paused) {
     // everything is blacked out except the one thing to press, and an arrow points at it
-    const unlockBtn = tut === 2 && document.getElementById('unlock');
+    const unlockBtn = tut === 2 && !tutHelp && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
-    const aims = tut === 4 ? [app.querySelector('.opt-a .signline')] : [unlockBtn || (tut === 2 ? app.querySelector('.node.ready') : target)];
+    const aims = tut === 4 ? [app.querySelector('.opt-a .signline')] : [unlockBtn || (tut === 2 && !tutHelp ? app.querySelector('.node.ready') : target)];
     const tutEl = app.querySelector('.tut');
     app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
     // The screen slides in when a game starts, so the spotlight follows its target every frame
@@ -448,7 +450,7 @@ function renderPlay() {
     cancelAnimationFrame(tutFollow);
     place();
     document.getElementById('tutskip')?.addEventListener('click', () => { sound.sfx.click(); tut = null; g.firstDilemma = null; render(); });
-    document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); if (tut === 0) tut = 1; else { tut = tutHelp ? null : 2; tutHelp = false; } render(); });
+    document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); if (tut === 5 || (tutHelp && tut >= W.tutHelp.length - 1)) { tut = null; tutHelp = false; } else tut++; render(); });
   }
   document.body.dataset.tut = tut ?? '';
   flash = null; just = null; arriving = false;
@@ -507,7 +509,7 @@ function renderPlay() {
         const r = answer(g, opt);
         rivaled = false;
         g = r.state;
-        if (tut === 4) { tut = null; g.doom = 0; } // the shipped model causes an incident every year: the first game is lost
+        if (tut === 4) { tut = 5; g.doom = 0; } // the shipped model causes an incident every year: the first game is lost
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
         settle(r.events);
       }, 1250);
@@ -585,6 +587,8 @@ function turn() {
   const r = endTurn(g);
   g = r.state;
   sel = null;
+  if (tutHelp) { tut = null; tutHelp = false; } // help never forces a choice
+  if (tut === 5) tut = null;
   if (tut != null && tut < 4) tut = g.phase === 'dilemma' ? 4 : null;
   drained = r.events.find((e) => e.type === 'drain')?.amount ?? 0;
   shipped = r.events.some((e) => e.shipped);
@@ -621,7 +625,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || screen !== 'play') return;
   if (paused) { if (e.key === 'Escape') { paused = false; render(); } return; }
   if (e.key === 'Escape' && g?.phase !== 'over') { paused = true; render(); return; }
-  if (tut != null && tut <= 1) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutnext')?.click(); } return; }
+  if (tut != null && (tut <= 1 || tut === 5 || tutHelp)) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutnext')?.click(); } return; }
   if ((g.phase === 'dilemma' || g.phase === 'crisis') && (e.key === '1' || e.key === '2')) signOrder?.[e.key === '1' ? 'a' : 'b']?.();
   else if (g.phase === 'build' && e.key === ' ') { e.preventDefault(); turn(); }
 });
