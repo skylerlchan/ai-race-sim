@@ -32,7 +32,7 @@ export const WORDS = {
     { clips: ['distress', 'siren'], head: 'People are in distress' },
   ],
   subtitle: 'How should we manage the AI race?',
-  how: ['You run an AI lab for 12 months.', 'Balance safety, society and intelligence.', 'See where the world ends up.'],
+  how: ['You run an AI lab for 6 rounds.', 'Balance safety, society and intelligence.', 'See where the world ends up.'],
   play: 'Play',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
@@ -104,6 +104,9 @@ export const WORDS = {
   pressure: 'A stronger AI raises the stakes.',
   step: (n) => `Step ${n} of 3`,
   storyHeading: 'What happened',
+  pointsHeading: 'The philosophical points',
+  // YOUR WORDS. One string per point. The panel appears on the ending screen once a line is filled in.
+  points: ['[YOUR WORDS]', '[YOUR WORDS]', '[YOUR WORDS]'],
   storyBuy: 'You unlocked',
   storySigned: 'You signed:',
   disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
@@ -214,7 +217,7 @@ export const WORDS = {
     },
   },
   tutorial: [
-    'You run an AI lab for 12 months.',
+    'You run an AI lab for 6 rounds. Each round is two years.',
     'Click an ability.',
     'End the turn.',
     'Sign one order.',

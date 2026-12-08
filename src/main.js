@@ -1,5 +1,5 @@
 import { SOURCES } from './sources.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, monthOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -106,19 +106,17 @@ function timeline() {
   let stops = '';
   for (let t = first; t <= last; t++) {
     const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
-    const d = monthOf(t);
     const when = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
     const crisis = g.log.find((e) => e.k === 'crisis' && e.t === t); // months with a crisis leave a mark on the rail
-    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><i class="stem"></i><b class="dot">${t === g.turn ? `${g.cap}${delta('cap')}` : ''}</b><small>${esc(W.months[d.m])}</small></span>`;
+    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><i class="stem"></i><b class="dot">${t === g.turn ? `${g.cap}${delta('cap')}` : ''}</b><small>${yearAt(t)}</small></span>`;
   }
   const n = last - first + 1;
   return `<div class="timeline" style="--n:${n};--p:${n > 1 ? (g.turn - first) / (n - 1) : 0}"><span class="prog"></span>${stops}</div>`;
 }
 
 function topbar() {
-  const d = monthOf(g.turn);
   return `<header class="objective">
-    <div class="turnbox"><b>${esc(W.months[d.m])}</b><small>${d.y}</small><small class="left">${esc(g.endless ? W.endless : W.round(Math.min(g.turn, ROUNDS), ROUNDS))}</small></div>
+    <div class="turnbox"><b>${yearOf(g)}</b><small class="left">${esc(g.endless ? W.endless : W.round(Math.min(g.turn, ROUNDS), ROUNDS))}</small></div>
     <div class="goalbox">${timeline()}</div>
     <button class="iconbtn" id="help" aria-label="${esc(W.help)}" title="${esc(W.help)}">?</button>
     <button class="iconbtn" id="snd" aria-label="${esc(sound.isOn() ? W.soundOn : W.soundOff)}">${icon(sound.isOn() ? 'sound' : 'mute', 20)}</button>
@@ -220,7 +218,7 @@ function dilemma() {
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${esc(W.months[monthOf(g.turn).m])} ${yearOf(g)}</small><h2>${esc(w.title)}</h2></div></div>
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2></div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -263,7 +261,6 @@ function story() {
   const line = (cls, ic, html) => `<li class="${cls}" style="--i:${n++}">${icon(ic, 15)}<span>${html}</span></li>`;
   let out = '';
   for (const [t, list] of byMonth) {
-    const d = monthOf(t);
     const bought = list.filter((e) => e.k === 'buy').map((e) => W.techs[e.id]);
     let rows = '';
     if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
@@ -273,20 +270,27 @@ function story() {
       if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
       if (e.k === 'drain') rows += line('bad', 'risk', `<b>${esc(W.drained())}.</b>`);
     }
-    out += `<div class="chapter"><time>${esc(W.months[d.m])} ${d.y}</time><ul>${rows}</ul></div>`;
+    out += `<div class="chapter"><time>${yearAt(t)}</time><ul>${rows}</ul></div>`;
   }
   return `<section class="panel story"><h2>${esc(W.storyHeading)}</h2><div class="chapters">${out}</div></section>`;
+}
+
+// The philosophical points. They are the author's own words, so the panel stays hidden until W.points is filled in.
+function points() {
+  const list = (W.points ?? []).filter((p) => p && !isBlank(p));
+  return list.length ? `<section class="panel points"><h2>${esc(W.pointsHeading)}</h2><ol>${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : '';
 }
 
 function worldEnding() {
   const w = worldOf(g);
   const tone = w.grade === 'utopia' ? 'good' : w.grade === 'fragile' ? 'warn' : 'bad';
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${esc(W.months[monthOf(g.turn).m])} ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
+    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
     ${story()}
+    ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
@@ -312,6 +316,7 @@ function ending() {
       <span class="fx"><span class="chip">${icon('cap', 14)} ${esc(W.stats.cap)} ${g.cap}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(e.body)}</p>
     ${story()}
+    ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }

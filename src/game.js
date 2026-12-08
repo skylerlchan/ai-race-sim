@@ -2,7 +2,7 @@
 // No player-facing text lives here. Abilities follow the AI 2027 report. Crises and the geopolitics
 // branch follow AI 2040: Plan A. "compute" is the player's money, in billions of dollars.
 
-export const ROUNDS = 12; // the game is twelve months long. Where the lab stands after the last one is the ending.
+export const ROUNDS = 6; // six rounds of two years each. Where the lab stands after the last one is the ending.
 export const GOAL = 10; // the AI level that counts as recursive self-improvement
 export const RIVAL_GOAL = 100; // the rival's hidden progress; it shows as a level out of 10
 export const STRAIN = 10; // strain points that cost one AI level
@@ -19,36 +19,26 @@ const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war' }; // two turns at
 export const TECHS = {
   // ---- intelligence ----
   c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { cap: 1, income: 1, unrest: 1 } },
-  c2a: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, -18], icon: 'learn', fx: { cap: 1, risk: 1 } },
   c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { cap: 1, income: 2, unrest: 1 } },
-  c3a: { branch: 'cap', parent: 'c2a', cost: 7, pos: [245, -26], icon: 'wave', fx: { cap: 2, risk: 2 } },
-  c3b: { branch: 'cap', parent: 'c2a', cost: 9, pos: [245, -6], icon: 'bot', fx: { cap: 2, income: 1, unrest: 1, risk: 1 } },
-  c4: { branch: 'cap', parent: 'c3b', cost: 12, pos: [315, -8], icon: 'loop', fx: { cap: 2, risk: 1, tension: 1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 16, pos: [380, -8], icon: 'star', fx: { cap: 2, risk: 3, unrest: 1, tension: 1 } },
-  cx: { branch: 'cap', parent: 'c2b', cost: 5, pos: [245, 20], icon: 'plus', repeat: 2, fx: { cap: 1, tension: 1 } },
+  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { cap: 2, income: 1, unrest: 1, risk: 1 } },
+  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { cap: 2, risk: 1, tension: 1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { cap: 2, risk: 3, unrest: 1, tension: 1 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1 } },
   s2b: { branch: 'safety', parent: 's1', cost: 5, pos: [170, 18], icon: 'lock', fx: { tension: -1, theftProof: 1 } },
-  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -26], icon: 'watch', fx: { risk: -1 } },
-  s3b: { branch: 'safety', parent: 's2a', cost: 8, pos: [245, -6], icon: 'heart', fx: { risk: -2 } },
-  s4: { branch: 'safety', parent: 's3b', cost: 10, pos: [315, -8], icon: 'glass', fx: { risk: -2, cap: -1 } },
-  sx: { branch: 'safety', parent: 's2b', cost: 5, pos: [245, 20], icon: 'plus', repeat: 3, fx: { risk: -1 } },
+  s3a: { branch: 'safety', parent: 's2a', cost: 7, pos: [245, -16], icon: 'watch', fx: { risk: -1 } },
   // ---- society ----
   p1: { branch: 'people', parent: 'root', cost: 3, pos: [95, 0], icon: 'book', fx: { unrest: -1 } },
-  p2a: { branch: 'people', parent: 'p1', cost: 4, pos: [170, -18], icon: 'horn', fx: { risk: -1 } },
   p2b: { branch: 'people', parent: 'p1', cost: 6, pos: [170, 14], icon: 'case', fx: { unrest: -1, income: -1 } },
-  p3a: { branch: 'people', parent: 'p2a', cost: 7, pos: [245, -22], icon: 'pillars', fx: { risk: -1, unrest: -1 } },
+  p3a: { branch: 'people', parent: 'p1', cost: 6, pos: [170, -18], icon: 'pillars', fx: { risk: -1, unrest: -1 } },
   p3b: { branch: 'people', parent: 'p2b', cost: 9, pos: [245, 8], icon: 'coins', fx: { unrest: -2, income: -1 } },
-  px: { branch: 'people', parent: 'p3b', cost: 5, pos: [315, 6], icon: 'plus', repeat: 3, fx: { unrest: -1 } },
   // ---- geopolitics ----
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1 } },
   g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1 } },
   spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { cap: 1, tension: 1 } },
-  sab: { branch: 'geo', parent: 'spy', cost: 7, pos: [315, 11], icon: 'bolt', repeat: 3, fx: { risk: -1, tension: 2 } },
   g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, cap: -1 } },
-  g5: { branch: 'geo', parent: 'g4', cost: 7, pos: [315, -11], icon: 'switch', fx: { tension: -1, risk: -1 } },
 };
 
 // Each scenario: the scene art, the meter it is about, and two options.
@@ -150,7 +140,8 @@ function fund(s) {
 // The game opens at the end of 2026. Each year after that takes two turns.
 // One turn is one month. The game opens in December 2026.
 export const monthOf = (turn) => ({ m: (11 + turn - 1) % 12, y: 2026 + Math.floor((11 + turn - 1) / 12) });
-export const yearOf = (s) => monthOf(s.turn).y;
+export const yearAt = (turn) => 2026 + 2 * (turn - 1);
+export const yearOf = (s) => yearAt(s.turn);
 export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
 export function statusOf(s, id) {
   const t = TECHS[id];

@@ -49,7 +49,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
         <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=4" alt=""></div></div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=5" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
       </article>`).join('')}
       <div class="bug"><i></i><span class="live">${esc(W.newsLive)} · ${esc(W.newsChannel)}</span><span class="sim">${esc(W.scenarioBug)}</span></div>
