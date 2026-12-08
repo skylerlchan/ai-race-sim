@@ -779,3 +779,14 @@ body { background: var(--bg); color: var(--txt); }
 .meter.money b { color: var(--gold); }
 .segs.cash .seg { --c: var(--gold); }
 .meter.money.ml1 .segs { animation: flashbar 1s ease-in-out infinite; } .meter.money.ml1 b { color: var(--riv); }
+.why.ev { display: grid; gap: 1px; font-style: normal; quotes: none; }
+.why.ev::before, .why.ev::after { content: none; }
+.why.ev q { font-style: italic; quotes: '“' '”'; color: #c3cfe0; }
+.why.ev a { font-size: 11px; color: #8fc4ff; text-decoration: none; } .why.ev a:hover { text-decoration: underline; }
+.why.ev a::before { content: "— "; }
+
+/* ---- no quotation styling anywhere: plain reasons with a source link ---- */
+.quote { margin: 0; font-style: normal; } .quote::before, .quote::after { content: none !important; }
+.fxrow .why { font-style: normal; quotes: none; color: #a9b6cb; } .fxrow .why::before, .fxrow .why::after { content: none; }
+.fxrow .why a { margin-left: 4px; font-size: 11px; color: #8fc4ff; text-decoration: none; white-space: nowrap; } .fxrow .why a:hover { text-decoration: underline; }
+.fxrow .why a .ic { vertical-align: -1px; }

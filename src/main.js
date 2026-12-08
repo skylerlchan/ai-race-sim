@@ -1,4 +1,5 @@
 import { SOURCES } from './sources.js';
+import { EVIDENCE } from './evidence.js';
 import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, moneyLevel, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
@@ -56,7 +57,8 @@ function segs(before, to = before, n = 5, kind = '') {
 }
 
 // What a move does, drawn as bars. With no state it lists plain numbers.
-function effects(fx, state, why = {}) {
+// why: the working reason per stat. ev: the key prefix into EVIDENCE, where a real quote replaces the working reason.
+function effects(fx, state, why = {}, ev = '') {
   const out = [];
   for (const [k, v] of Object.entries(fx)) {
     if (k === 'theft' || k === 'cap' || !v) continue; // the AI level is not shown
@@ -75,7 +77,11 @@ function effects(fx, state, why = {}) {
       bar = `<b>${esc(W.rivalTurns(Math.sign(v) * Math.max(1, Math.round(Math.abs(v) / 4))))}</b>`;
     }
     const reason = why[k === 'income' ? 'income' : k] ?? why[k === 'compute' ? 'income' : k === 'income' ? 'compute' : ''];
-    out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${reason ? `<q class="why">${esc(reason)}</q>` : ''}</span>`);
+    const e = ev && (EVIDENCE[`${ev}.${k}`] ?? EVIDENCE[`${ev}.${k === 'compute' ? 'income' : k}`]);
+    // A plain reason, plus a link to the source when research found one. No quotes.
+    const link = e ? ` <a href="${esc(e.url)}" target="_blank" rel="noopener">${icon('link', 11)} ${esc(e.source)}</a>` : '';
+    const said = reason || e ? `<span class="why">${esc(e?.reason ?? reason ?? '')}${link}</span>` : '';
+    out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
   }
   return out.join('');
 }
@@ -211,7 +217,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel])}</span>
+    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span>
       <small class="next">${kids.length ? `${esc(W.unlocks)}: ${esc(kids.join(', '))}` : esc(W.lastOne)}</small></div>
     ${action}
   </div>`;
@@ -224,7 +230,7 @@ function dilemma() {
   const d = DILEMMAS[g.dilemma];
   const w = W.dilemmas[g.dilemma];
   const SIG = 'M6 34C16 6 26 6 30 30S44 46 52 22 66 4 74 30 92 42 100 20 118 10 126 32 146 40 156 24 182 18 214 28';
-  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o])}</span>
+  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o], `${g.dilemma}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
@@ -247,7 +253,7 @@ function crisis() {
     <div class="chain ${ok ? 'good' : 'bad'}">
       <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
       <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>
-      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g, W.whyCrisis[c.id]?.[ok ? 'pass' : 'fail'])}</span></div>
+      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g, W.whyCrisis[c.id]?.[ok ? 'pass' : 'fail'], `${c.id}.${ok ? 'pass' : 'fail'}`)}</span></div>
     </div>
     <div class="inline center"><button class="btn big" id="resolve">${esc(W.continue)}</button></div>
   </div></div>`;
