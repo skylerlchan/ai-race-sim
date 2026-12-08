@@ -98,7 +98,7 @@ export function newGame(seed = 1) {
     seed, draws: 0, turn: 1, hist: [], log: [], // log: every decision and its result, for the story told at the end
     phase: 'build', // build | dilemma | crisis | over
     cap: 2, compute: 7, income: 4, strain: 0,
-    risk: 2, unrest: 2, tension: 2, peer: 2,
+    risk: 3, unrest: 3, tension: 3, peer: 3,
     rival: 10, rivalStep: 4, theftProof: 0,
     owned: { root: 1 }, counts: {}, when: {}, last: null, dilemma: null, seen: [], accidents: 0,
     hot: { risk: 0, unrest: 0, tension: 0, peer: 0 }, peak: 1, pressed: [],
@@ -118,9 +118,10 @@ export const rivalLevel = (s) => Math.min(10, Math.floor(s.rival / 10));
 export const rivalNext = (s) => Math.max(1, Math.ceil(((rivalLevel(s) + 1) * 10 - s.rival) / rivalSpeed(s)));
 export const rivalSpeed = (s) => s.rivalStep + (level(s, 'tension') >= 5 ? 2 : level(s, 'tension') >= 4 ? 1 : 0);
 // Chance of an incident each turn, by AI risk level.
-// Other labs advance every year. This is what makes most labs blow out: standing still loses the race,
-// and building to keep up raises every other risk.
-export const RIVALS = { peer: 1 };
+// Some years a rival lab makes a breakthrough and peer risk rises a level. It gets likelier every year:
+// 15% in 2027, 30% in 2028, and so on. Together with risks that start at level 3, this is what makes
+// most labs blow out. Only players who plan ahead win.
+export const RIVAL_CHANCE = (turn) => 0.15 * turn;
 export const INCIDENT = [0, 0, 0.05, 0.12, 0.25, 0.45];
 
 export function costOf(s, id) {
@@ -224,7 +225,7 @@ export function endTurn(state) {
   if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
   s.compute += revenue(s);
-  apply(s, RIVALS); // other labs never stop: peer risk climbs every year unless the lab keeps building
+  if (rng(s) < RIVAL_CHANCE(s.turn)) { apply(s, { peer: 1 }); events.push({ type: 'rival' }); s.log.push({ t: s.turn, k: 'rival' }); }
 
   // The first game is meant to be lost. The tutorial makes the player ship a model that failed its safety test
   // (s.doom set), and that model causes an incident every year after. AI incidents climb one level a year,

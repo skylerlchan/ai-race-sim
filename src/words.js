@@ -100,8 +100,7 @@ export const WORDS = {
   unknown: 'Unknown',
   noChange: 'No change',
   pressure: 'A stronger AI raises the stakes.',
-  rivalsDrift: '+1 every year',
-  rivalsWhy: 'Other labs keep advancing. Standing still means falling behind.',
+  rivalNews: 'A rival lab made a breakthrough',
   step: (n) => `Step ${n} of 3`,
   // WHY each number moves. Working text, shown under every effect row. Rewrite in your own words.
   why: {
@@ -295,7 +294,7 @@ export const WORDS = {
   restart: 'Restart from 2027',
   shutDown: 'Shut down',
   pastFive: 'went past 5',
-  nextYear: 'Next year',
+  nextYear: 'next year funding',
   start: 'Start',
   help: 'How to play',
 

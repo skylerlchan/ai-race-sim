@@ -28,6 +28,7 @@ let seenIntro = false;
 let g = null;
 let sel = null; // selected ability
 let shipped = false; // the incident came from the failed model the tutorial shipped
+let rivaled = false; // a rival lab made a breakthrough at the end of the last year
 let flash = null; // 'accident' | 'blocked' | 'evolve' | 'drain'
 let drained = 0; // AI XP lost to high risk levels on the last turn
 let just = null; // ability unlocked a moment ago
@@ -154,7 +155,7 @@ function meter(m, pv) {
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
   const note = ''; // colors only
-  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}${m === 'peer' ? ` <i class="drift" title="${esc(W.rivalsWhy)}">${esc(W.rivalsDrift)}</i>` : ''}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
+  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
 
@@ -256,7 +257,7 @@ function dilemma() {
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption">${rivaled ? `<small class="rivalline">${icon('peer', 13)} ${esc(W.rivalNews)} · ${esc(W.stats.peer)} +1</small>` : ''}<small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -286,6 +287,7 @@ function story() {
       if (e.k === 'order') rows += line('did', 'pen', `${esc(W.dilemmas[e.id].title)}. ${esc(W.storySigned)} <b>${esc(W.dilemmas[e.id][e.opt])}</b>.`);
       if (e.k === 'crisis') rows += line('did', 'accident', `${esc(W.crises[e.id])}. ${esc(W.storySigned)} <b>${esc(W.crisisOptions[e.id][e.opt])}</b>.`);
       if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
+      if (e.k === 'rival') rows += line('bad', 'peer', `<b>${esc(W.rivalNews)}</b>`);
       if (e.k === 'drain') rows += line('bad', 'risk', `<b>${esc(W.drained())}.</b>`);
     }
     out += `<div class="chapter"><time>${yearAt(t)}</time><ul>${rows}</ul></div>`;
@@ -393,7 +395,7 @@ function renderPlay() {
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
-      <div class="boardwrap">${board()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.nextYear)} <em>$${g.compute + revenue(g)}B</em> (+$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
+      <div class="boardwrap">${board()}<div class="wallet"><b>$${g.compute}B${delta('compute')}</b><small>(${esc(W.nextYear)} +$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${rivaled ? `<div class="toast bad rivaltoast">${icon('peer', 20)} ${esc(W.rivalNews)} <span class="fx">${effects({ peer: 1 }, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
       <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
     ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
@@ -504,6 +506,7 @@ function renderPlay() {
       setTimeout(() => {
         sound.stopVoice();
         const r = answer(g, opt);
+        rivaled = false;
         g = r.state;
         if (tut === 4) { tut = null; g.doom = 0; } // the shipped model causes an incident every year: the first game is lost
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
@@ -586,6 +589,7 @@ function turn() {
   if (tut != null && tut < 4) tut = g.phase === 'dilemma' ? 4 : null;
   drained = r.events.find((e) => e.type === 'drain')?.amount ?? 0;
   shipped = r.events.some((e) => e.shipped);
+  rivaled = r.events.some((e) => e.type === 'rival');
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
