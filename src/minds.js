@@ -8,31 +8,34 @@
 const leaderGap = (v) => Math.max(...v.others.map((o) => o.cap)) - v.me.cap;
 const ratio = (v) => v.me.safety / Math.max(1, v.me.cap);
 const can = (v, a) => v.legal.includes(a);
+const othersOffered = (v) => v.others.filter((o) => o.last === 'treaty').length;
 
 export const MINDS = {
   human: { label: 'You' },
 
-  racer: {
-    label: 'Race-first CEO',
+  // The default for every real lab: it keeps pace with whoever leads.
+  rival: {
+    label: 'Its own leadership',
     stub(v) {
-      if (can(v, 'rsi')) return 'rsi';
+      const gap = leaderGap(v);
+      if (v.treaty === 'active') return gap > 10 ? 'accelerate' : 'treaty';
+      if (othersOffered(v) >= 2 && gap < 8) return 'treaty';
+      if (gap > 0) return can(v, 'rsi') ? 'rsi' : 'accelerate';
+      if (gap < -10) return ratio(v) < 0.4 ? 'audit' : 'steady';
       return 'accelerate';
     },
   },
 
-  planner: {
-    label: 'State planner',
+  racer: {
+    label: 'Race at any cost',
     stub(v) {
-      if (v.treaty === 'active' && leaderGap(v) < 12) return 'treaty';
-      if (leaderGap(v) > 0) return can(v, 'rsi') ? 'rsi' : 'accelerate';
-      return 'steady';
+      return can(v, 'rsi') ? 'rsi' : 'accelerate';
     },
   },
 
   kant: {
     label: 'Kant',
     stub(v) {
-      if (v.treaty === 'active') return ratio(v) < 0.6 ? 'audit' : 'treaty';
       if (ratio(v) < 0.6) return 'audit';
       return 'treaty';
     },

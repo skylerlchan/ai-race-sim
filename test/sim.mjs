@@ -14,10 +14,11 @@ function play(minds, seed) {
 }
 
 const lineups = {
-  'all racers': { us1: 'racer', us2: 'racer', cn1: 'planner', cn2: 'racer' },
-  'one Kant among racers': { us1: 'kant', us2: 'racer', cn1: 'planner', cn2: 'racer' },
-  'all philosophers': { us1: 'kant', us2: 'mill', cn1: 'aristotle', cn2: 'kant' },
-  'mixed': { us1: 'mill', us2: 'racer', cn1: 'planner', cn2: 'aristotle' },
+  'all own leadership': { us1: 'rival', us2: 'rival', cn1: 'rival', cn2: 'rival' },
+  'Kant at Anthropic': { us1: 'kant', us2: 'rival', cn1: 'rival', cn2: 'rival' },
+  'Mill at DeepSeek': { us1: 'rival', us2: 'rival', cn1: 'rival', cn2: 'mill' },
+  'Aristotle at OpenAI': { us1: 'rival', us2: 'aristotle', cn1: 'rival', cn2: 'rival' },
+  'all race at any cost': { us1: 'racer', us2: 'racer', cn1: 'racer', cn2: 'racer' },
 };
 
 let failed = false;

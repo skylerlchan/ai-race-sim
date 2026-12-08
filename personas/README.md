@@ -19,10 +19,8 @@ Answer these in your own words, in the mind's file. Short is fine. Six to ten se
 
 ## Files
 
-- `racer.md`: a lab chief who believes the lead is everything.
-- `planner.md`: a state planner directing a Chinese lab.
-- `kant.md`: Kant running a lab.
-- `mill.md`: Mill running a lab.
-- `aristotle.md`: Aristotle running a lab.
+- `rival.md`: a real lab's own leadership. Every lab the player does not run uses this.
+- `racer.md`: a lab chief who races at any cost. Not used in the game yet.
+- `kant.md`, `mill.md`, `aristotle.md`: a philosopher in the chair of the player's lab.
 
 Add a file to add a mind. The filename is the mind's id.
