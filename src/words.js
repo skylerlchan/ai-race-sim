@@ -171,11 +171,11 @@ export const WORDS = {
   // YOUR WORDS. One string per point. The panel appears on the ending screen once a line is filled in.
   // Shown when the pointer rests on an indicator. "what" is working text. "ethics" is yours: it stays hidden until you replace [YOUR WORDS].
   meterInfo: {
-    risk: { what: 'How often your AI does something nobody intended. At level 5 you lose control of it.', ethics: '[YOUR WORDS]' },
-    unrest: { what: 'How angry the public is about jobs, power bills and trust. At level 5 people revolt.', ethics: '[YOUR WORDS]' },
-    tension: { what: 'How close nations are to fighting over AI. At level 5 there is war.', ethics: '[YOUR WORDS]' },
-    peer: { what: 'How close another lab is to beating you. At level 5 it gets there first.', ethics: '[YOUR WORDS]' },
-    income: { what: 'How close your lab is to running out of money. At level 5 it is bankrupt.', ethics: '[YOUR WORDS]' },
+    risk: { what: 'How often your AI does something nobody intended. Past 5, you lose control of it.', ethics: '[YOUR WORDS]' },
+    unrest: { what: 'How angry the public is about jobs, power bills and trust. Past 5, people revolt.', ethics: '[YOUR WORDS]' },
+    tension: { what: 'How close nations are to fighting over AI. Past 5, there is war.', ethics: '[YOUR WORDS]' },
+    peer: { what: 'How close another lab is to beating you. Past 5, it gets there first.', ethics: '[YOUR WORDS]' },
+    income: { what: 'How close your lab is to running out of money. Past 5, it is bankrupt.', ethics: '[YOUR WORDS]' },
   },
   points: ['[YOUR WORDS]', '[YOUR WORDS]', '[YOUR WORDS]'],
   storyBuy: 'You unlocked',
@@ -318,6 +318,7 @@ export const WORDS = {
   signShut: (m) => `Signing this shuts you down. ${m} goes past 5.`,
   endShut: (m) => `Shuts you down: ${m} past 5`,
   noWayOut: 'No safe choice left. Every order shuts you down.',
+  noWayOutYear: (m) => `No safe choice left. ${m} goes past 5 whatever you unlock.`,
   // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
   // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.
   stories: {

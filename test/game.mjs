@@ -89,5 +89,17 @@ const WIN = [['s1'], 'a', ['c1', 's2b'], 'a', ['p1'], 'b', [], 'b', ['c2b', 'g1'
   if (!path || s.ending !== 'aligned') { console.log('the solver must find a real win from the start'); bad = true; }
 }
 if ((results.random?.aligned || 0) > 6) { console.log('random play should almost never win:', results.random.aligned); bad = true; }
+// The philosophy layer covers every choice the player can make, every indicator and every ending.
+{
+  const { PHILOSOPHY: P } = await import('../src/philosophy.js');
+  const { TIMELINE } = await import('../src/game.js');
+  for (const id of TIMELINE) for (const o of ['a', 'b']) if (!P.orders[id]?.[o]?.lens) { console.log('scenario order needs a philosophy line:', id, o); bad = true; }
+  for (const id of Object.keys(TECHS)) if (!P.techs[id]?.lens) { console.log('ability needs a philosophy line:', id); bad = true; }
+  for (const m of [...METERS, 'income']) if (!P.meters[m]?.lens) { console.log('indicator needs a philosophy line:', m); bad = true; }
+  for (const e of ['loss', 'revolt', 'war', 'overtaken', 'broke']) if (!P.endings[e]) { console.log('ending needs a reflection:', e); bad = true; }
+  for (const g of ['utopia', 'fragile', 'cage']) if (!P.world[g]) { console.log('world grade needs a reflection:', g); bad = true; }
+  const arts = TIMELINE.map((id) => DILEMMAS[id].art);
+  if (new Set(arts).size !== arts.length) { console.log('two scenarios share a picture:', arts); bad = true; }
+}
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

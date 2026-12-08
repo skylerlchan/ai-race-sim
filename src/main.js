@@ -205,6 +205,18 @@ function xy(id) {
 // What would shut the lab down, so the player is warned before it happens. The game has no dice,
 // so trying the move on a copy of the state is exact. Returns the indicator that would go past 5, or null.
 const shutBy = (r) => (r.phase !== 'over' ? null : r.blown ?? (r.doom != null && r.ending === 'loss' ? 'risk' : null));
+// Whether some abilities the lab can still afford this year would let it end the year safely (up to three, as in a real year).
+function canEscape(s, from = 0, depth = 0) {
+  const ids = Object.keys(TECHS);
+  if (!shutBy(endTurn(s).state)) return true;
+  if (depth >= 3) return false;
+  for (let i = from; i < ids.length; i++) {
+    if (statusOf(s, ids[i]) !== 'ready') continue;
+    const b = buy(s, ids[i]);
+    if (b.phase !== 'over' && canEscape(b, TECHS[ids[i]].repeat ? i : i + 1, depth + 1)) return true;
+  }
+  return false;
+}
 const meterName = (m) => (m === 'income' ? W.stats.income : W.stats[m]);
 const lensRow = (p) => (p ? `<p class="lens"><b>${esc(p.lens)}</b> ${esc(p.line)}</p>` : '');
 const warnRow = (text) => `<p class="doomwarn">${icon('accident', 16)}<span>${esc(text)}</span></p>`;
@@ -540,12 +552,13 @@ function renderPlay() {
   g.news = [];
   if (funded) sound.sfx.evolve();
   const endKills = g.phase === 'build' && tut == null && shutBy(endTurn(g).state); // ending the year would shut the lab down
+  const endTrapped = endKills && !canEscape(g); // no set of abilities you can afford saves the year
   app.innerHTML = `<div class="game ${flash === 'accident' ? 'shake' : ''} ${arriving ? 'arrive' : ''}">
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
       <div class="boardwrap">${board()}<div class="wallet"><b>$${g.compute}B${delta('compute')}</b><small>(${esc(W.nextYear)} +$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'} ${endKills ? 'danger' : ''}" id="end">${esc(W.endTurn)}${endKills ? `<small class="endwarn">${icon('accident', 13)} ${esc(W.endShut(meterName(endKills)))}</small>` : ''}</button></aside>
+      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'} ${endKills ? 'danger' : ''}" id="end">${esc(W.endTurn)}${endKills ? `<small class="endwarn">${icon('accident', 13)} ${esc(endTrapped ? W.noWayOutYear(meterName(endKills)) : W.endShut(meterName(endKills)))}</small>` : ''}</button></aside>
     </div>
     ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
   </div>`;

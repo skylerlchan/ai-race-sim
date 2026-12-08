@@ -274,8 +274,9 @@ export function endTurn(state) {
 function nextYear(s, events) {
   s.hist.push(s.cap); // the AI level at the end of each year, for the timeline
   if (s.turn >= ROUNDS && !s.endless) {
-    const worst = METERS.reduce((x, m) => (s[m] > s[x] ? m : x), 'risk');
-    finish(s, level(s, worst) >= 5 ? ENDS[worst] : bankLevel(s) >= 5 ? 'broke' : 'aligned', events);
+    // Surviving all seven years without pushing anything past 5 reaches superintelligence.
+    // How good that world is depends on where the indicators stand (see worldOf in main.js).
+    finish(s, 'aligned', events);
     return;
   }
   s.turn++;
