@@ -46,7 +46,7 @@ for (const strategy of ['racer', 'careful', 'smart']) {
 }
 for (const c of CRISES) if (c.needs.tech && !TECHS[c.needs.tech]) { console.log('crisis needs a missing ability:', c.id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (t.parent !== 'root' && !TECHS[t.parent]) { console.log('missing parent:', id); bad = true; }
-for (const [id, t] of Object.entries(TECHS)) if (!['cap', ...METERS].some((k) => t.fx[k])) { console.log('every ability must move the AI level or a risk level:', id); bad = true; }
+for (const [id, t] of Object.entries(TECHS)) if (![...METERS, 'income', 'compute'].some((k) => t.fx[k])) { console.log('every ability must move money or a risk level:', id); bad = true; }
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
 if (seen.size < 3) { console.log('different play should reach different endings:', [...seen]); bad = true; }
 console.log(bad ? 'FAIL' : 'OK');

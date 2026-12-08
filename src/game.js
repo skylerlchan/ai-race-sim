@@ -11,18 +11,18 @@ export const STRAIN = 10; // strain points that cost one AI level
 // risk = loss of control over the AI, unrest = society (jobs, datacenters, power bills), tension = geopolitics.
 export const METERS = ['risk', 'unrest', 'tension'];
 export const levelOf = (n) => Math.max(1, Math.min(5, Math.round(n)));
-export const DRAIN = [0, 0, 0, 0, 2, 5]; // strain added every turn, by risk level. Ten strain costs one AI level.
+export const DRAIN = [0, 0, 0, 0, 0, 0]; // off: the AI level is no longer shown, so nothing drains it // strain added every turn, by risk level. Ten strain costs one AI level.
 export const SAFE_LEVEL = 3; // the highest AI risk level you may win with
 const ENDS = { risk: 'loss', unrest: 'revolt', tension: 'war' }; // two turns at level 5 end the game
 
 // fx keys: cap (AI level, whole levels only), compute, income, rival, rivalStep, theftProof, and the three risks
 export const TECHS = {
   // ---- intelligence ----
-  c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { cap: 1, income: 1, unrest: 1 } },
-  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { cap: 1, income: 2, unrest: 1 } },
-  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { cap: 2, income: 1, unrest: 1, risk: 1 } },
-  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { cap: 2, risk: 1, tension: 1 } },
-  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { cap: 2, risk: 3, unrest: 1, tension: 1 } },
+  c1: { branch: 'cap', parent: 'root', cost: 4, pos: [95, 0], icon: 'code', fx: { income: 1, unrest: 1 } },
+  c2b: { branch: 'cap', parent: 'c1', cost: 6, pos: [170, 18], icon: 'server', fx: { income: 2, unrest: 1 } },
+  c3b: { branch: 'cap', parent: 'c1', cost: 8, pos: [170, -16], icon: 'bot', fx: { income: 2, unrest: 1, risk: 1 } },
+  c4: { branch: 'cap', parent: 'c3b', cost: 11, pos: [245, -14], icon: 'loop', fx: { income: 2, risk: 1, tension: 1 } },
+  c5: { branch: 'cap', parent: 'c4', cost: 14, pos: [320, -12], icon: 'star', fx: { income: 3, risk: 3, unrest: 1, tension: 1 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { risk: -1 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { risk: -1 } },
@@ -37,15 +37,15 @@ export const TECHS = {
   g1: { branch: 'geo', parent: 'root', cost: 3, pos: [95, 0], icon: 'radar', fx: { tension: -1 } },
   g2a: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, 13], icon: 'wall', fx: { risk: -1, tension: 1 } },
   g2b: { branch: 'geo', parent: 'g1', cost: 5, pos: [170, -13], icon: 'scan', fx: { tension: -1 } },
-  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { cap: 1, tension: 1 } },
-  g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, cap: -1 } },
+  spy: { branch: 'geo', parent: 'g2a', cost: 4, pos: [245, 13], icon: 'spy', repeat: 2, fx: { compute: 3, tension: 1 } },
+  g4: { branch: 'geo', parent: 'g2b', cost: 11, pos: [245, -13], icon: 'hands', fx: { tension: -2, risk: -1, income: -1 } },
 };
 
 // Each scenario: the scene art, the meter it is about, and two options.
 export const DILEMMAS = {
-  test: { art: 'test', tag: 'risk', a: { cap: 1, risk: 1 }, b: { compute: -3 } },
-  successor: { art: 'loop', tag: 'risk', a: { cap: 1, risk: 2 }, b: { compute: -3 } },
-  lied: { art: 'test', tag: 'risk', a: { compute: 4, risk: 1 }, b: { cap: -1, risk: -1 } },
+  test: { art: 'test', tag: 'risk', a: { compute: 3, risk: 1 }, b: { compute: -3 } },
+  successor: { art: 'loop', tag: 'risk', a: { compute: 4, risk: 2 }, b: { compute: -3 } },
+  lied: { art: 'test', tag: 'risk', a: { compute: 4, risk: 1 }, b: { compute: -2, risk: -1 } },
   engineer: { art: 'engineer', tag: 'risk', a: { compute: 3, unrest: 1 }, b: { risk: -1, compute: -2 } },
   board: { art: 'treaty', tag: 'risk', a: { compute: 5, risk: 1 }, b: { compute: -3 } },
   jobs: { art: 'engineer', tag: 'unrest', a: { compute: 6, unrest: 1 }, b: { compute: 1 } },

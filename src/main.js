@@ -56,10 +56,10 @@ function segs(before, to = before, n = 5, kind = '') {
 }
 
 // What a move does, drawn as bars. With no state it lists plain numbers.
-function effects(fx, state) {
+function effects(fx, state, why = {}) {
   const out = [];
   for (const [k, v] of Object.entries(fx)) {
-    if (k === 'theft' || !v) continue;
+    if (k === 'theft' || k === 'cap' || !v) continue; // the AI level is not shown
     const good = BAD_WHEN_UP.has(k) ? v < 0 : v > 0;
     const per = k === 'income' ? '<small>/turn</small>' : '';
     let bar = k === 'theftProof' ? '' : `<b>${amount(k, v)}${per}</b>`;
@@ -74,7 +74,8 @@ function effects(fx, state) {
     } else if (k === 'rival') {
       bar = `<b>${esc(W.rivalTurns(Math.sign(v) * Math.max(1, Math.round(Math.abs(v) / 4))))}</b>`;
     }
-    out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}</span>`);
+    const reason = why[k === 'income' ? 'income' : k] ?? why[k === 'compute' ? 'income' : k === 'income' ? 'compute' : ''];
+    out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${reason ? `<q class="why">${esc(reason)}</q>` : ''}</span>`);
   }
   return out.join('');
 }
@@ -108,7 +109,7 @@ function timeline() {
     const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
     const when = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
     const crisis = g.log.find((e) => e.k === 'crisis' && e.t === t); // months with a crisis leave a mark on the rail
-    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><i class="stem"></i><b class="dot">${t === g.turn ? `${g.cap}${delta('cap')}` : ''}</b><small>${yearAt(t)}</small></span>`;
+    stops += `<span class="stop ${when} ${crisis ? (crisis.ok ? 'good' : 'bad') : ''}" style="--h:${Math.min(GOAL, lvl)}"><b class="dot"></b><small>${yearAt(t)}</small></span>`;
   }
   const n = last - first + 1;
   return `<div class="timeline" style="--n:${n};--p:${n > 1 ? (g.turn - first) / (n - 1) : 0}"><span class="prog"></span>${stops}</div>`;
@@ -201,7 +202,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g)}</span>
+    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel])}</span>
       <small class="next">${kids.length ? `${esc(W.unlocks)}: ${esc(kids.join(', '))}` : esc(W.lastOne)}</small></div>
     ${action}
   </div>`;
@@ -214,7 +215,7 @@ function dilemma() {
   const d = DILEMMAS[g.dilemma];
   const w = W.dilemmas[g.dilemma];
   const SIG = 'M6 34C16 6 26 6 30 30S44 46 52 22 66 4 74 30 92 42 100 20 118 10 126 32 146 40 156 24 182 18 214 28';
-  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g)}</span>
+  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o])}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
@@ -313,7 +314,7 @@ function ending() {
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
-      <span class="fx"><span class="chip">${icon('cap', 14)} ${esc(W.stats.cap)} ${g.cap}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
+      <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(e.body)}</p>
     ${story()}
     ${points()}
