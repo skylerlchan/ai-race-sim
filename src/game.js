@@ -242,7 +242,8 @@ export function endTurn(state) {
     const weight = 1 + (tag === TAG_OF[s.last] ? 3 : 0) + (tag === worst ? 2 : 0);
     for (let i = 0; i < weight; i++) pool.push(d);
   }
-  const pick = pool[Math.floor(rng(s) * pool.length)];
+  const roll = pool[Math.floor(rng(s) * pool.length)];
+  const pick = s.firstDilemma && !s.seen.length ? s.firstDilemma : roll; // the tutorial's scenario
   s.dilemma = pick;
   s.seen.push(pick);
   s.phase = 'dilemma';

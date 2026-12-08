@@ -320,16 +320,18 @@ function worldEnding() {
   </div></div>`;
 }
 
-// The tutorial never covers the screen with a card. An arrow with a short tag points at the one thing to press.
+// The tutorial looks the same on every step: the screen goes dark except the one thing to press,
+// and a gold tag with an arrow points at it. Few words. The first scenario cannot be skipped.
 function tutorial() {
   if (tut == null) return '';
   const done = Object.keys(g.owned).length - 1;
   const line = tut === 1 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
   const pips = tut === 1 ? `<span class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></span>` : '';
+  const next = tut === 0 ? `<button class="tnext" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button>` : '';
+  const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
+  const extra = tut === 3 ? `<div class="pointer"><div class="bob">${arrow}</div></div>` : ''; // the scenario has two orders: one arrow each
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
-    <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}</span>${icon('arrow', 40)}</div></div>
-    ${tut === 0 || tut === 3 ? `<div class="tipcard at${tut}"><p>${esc(line)}</p>${tut === 0 ? `<p class="sub">${esc(W.tutDecide)}</p>` : ''}
-    ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div>` : ''}</div>`;
+    <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}${next}</span>${arrow}</div></div>${extra}</div>`;
 }
 
 function ending() {
@@ -356,6 +358,7 @@ function renderIntro() {
       g = newGame((Math.random() * 2 ** 31) | 0);
       sel = null; prev = null; arriving = true;
       tut = tutSeen ? null : 0; tutSeen = true; tutHelp = false; drained = 0;
+      if (tut === 0) g.firstDilemma = 'test'; // a first-time player always meets the same first scenario
       sound.setTension(0.2);
       screen = 'play';
       render();
@@ -394,21 +397,20 @@ function renderPlay() {
     // everything is blacked out except the one thing to press, and an arrow points at it
     const unlockBtn = tut === 1 && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
-    const aim = unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target);
+    const aims = tut === 3 ? [...app.querySelectorAll('.signline')] : [unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target)];
     const tutEl = app.querySelector('.tut');
     app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
-    if (tut === 3) tutEl.classList.add('bare');
     // The screen slides in when a game starts, so the spotlight follows its target every frame
     // instead of being measured once. Otherwise it sits off to the side, then jumps.
     const spot = tutEl.querySelector('.spot');
     const sh = tutEl.querySelectorAll('.shade');
-    const pointer = tutEl.querySelector('.pointer');
+    const pointers = tutEl.querySelectorAll('.pointer');
     let lastKey = '';
     const place = () => {
       if (!tutEl.isConnected) return;
       const r = target.getBoundingClientRect();
-      const a = aim.getBoundingClientRect();
-      const key = [r.left, r.top, r.width, r.height, a.left, a.top].map(Math.round).join();
+      const as = aims.map((x) => x.getBoundingClientRect());
+      const key = [r.left, r.top, r.width, r.height, ...as.flatMap((a) => [a.left, a.top])].map(Math.round).join();
       if (key !== lastKey) {
         lastKey = key;
         const box = { l: r.left - 6, t: r.top - 6, w: r.width + 12, h: r.height + 12 };
@@ -417,7 +419,13 @@ function renderPlay() {
         sh[1].style.cssText = `left:0;top:${box.t + box.h}px;right:0;bottom:0`;
         sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
         sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
-        pointer.style.cssText = `left:${Math.min(innerWidth - 110, Math.max(110, a.left + a.width / 2))}px;top:${a.top - 6}px`;
+        as.forEach((a, i) => {
+          const pt = pointers[i];
+          if (!pt) return;
+          const below = tut === 3 || a.top < 170; // under the order cards (so no text is covered), or no room above
+          pt.classList.toggle('below', below);
+          pt.style.cssText = `left:${Math.min(innerWidth - 140, Math.max(140, a.left + a.width / 2))}px;top:${below ? a.bottom + 8 : a.top - 6}px`;
+        });
       }
       tutFollow = requestAnimationFrame(place);
     };
@@ -425,6 +433,7 @@ function renderPlay() {
     place();
     document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); tut = tutHelp ? null : 1; tutHelp = false; render(); });
   }
+  document.body.dataset.tut = tut ?? '';
   flash = null; just = null; arriving = false;
   prev = snap();
 

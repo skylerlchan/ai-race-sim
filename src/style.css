@@ -819,3 +819,18 @@ body { background: var(--bg); color: var(--txt); }
 .riskbar { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 22px; }
 .riskbar > span:empty { display: none; }
 .boardwrap > .wallet { position: absolute; left: 14px; bottom: 14px; z-index: 3; padding: 8px 14px; }
+
+/* ---- tutorial: one look for every step. A gold tag and a bouncing arrow at the thing to press ---- */
+.tut .pointer, .tut.s0 .pointer, .tut.bare .pointer { display: block; }
+.tut .tipcard { display: none; }
+.pointer .bob { gap: 2px; }
+.tarrow { display: block; line-height: 0; }
+.pointer.below { transform: translate(-50%, 0); }
+.pointer.below .bob { display: flex; flex-direction: column-reverse; align-items: center; }
+.pointer.below .tarrow { transform: rotate(180deg); }
+.ptag { font-size: 19px; padding: 8px 18px; box-shadow: 0 0 0 4px rgb(255 210 63 / 0.18), 0 10px 30px rgb(0 0 0 / 0.5); }
+.tnext { pointer-events: auto; margin-left: 4px; border: 0; border-radius: 999px; padding: 5px 14px; background: #1a1400; color: var(--gold); font: 700 15px var(--disp); letter-spacing: 0.06em; cursor: pointer; }
+.tnext::after { content: " \2192"; }
+.tnext:hover { background: #000; }
+body[data-tut="1"] .btag rect { animation: tagpulse 1.3s ease-in-out infinite; }
+@keyframes tagpulse { 50% { stroke-opacity: 1; stroke-width: 2.4; filter: drop-shadow(0 0 6px var(--b)); } }
