@@ -172,17 +172,14 @@ export const WORDS = {
   storyHeading: 'What happened',
   whyBroke: 'Why it broke',
   whyHeld: 'Why it held',
-  pointsHeading: 'The philosophical points',
-  // YOUR WORDS. One string per point. The panel appears on the ending screen once a line is filled in.
-  // Shown when the pointer rests on an indicator. "what" is working text. "ethics" is yours: it stays hidden until you replace [YOUR WORDS].
+  // Shown when the pointer rests on an indicator. The ethics line under it comes from src/philosophy.js.
   meterInfo: {
-    risk: { what: 'How often your AI does something nobody intended. Past 5, you lose control of it.', ethics: '[YOUR WORDS]' },
-    unrest: { what: 'How angry the public is about jobs, power bills and trust. Past 5, people revolt.', ethics: '[YOUR WORDS]' },
-    tension: { what: 'How close nations are to fighting over AI. Past 5, there is war.', ethics: '[YOUR WORDS]' },
-    peer: { what: 'How close another lab is to beating you. Past 5, it gets there first.', ethics: '[YOUR WORDS]' },
-    income: { what: 'How close your lab is to running out of money. Past 5, it is bankrupt.', ethics: '[YOUR WORDS]' },
+    risk: { what: 'How often your AI does something nobody intended. Past 5, you lose control of it.' },
+    unrest: { what: 'How angry the public is about jobs, power bills and trust. Past 5, people revolt.' },
+    tension: { what: 'How close nations are to fighting over AI. Past 5, there is war.' },
+    peer: { what: 'How close another lab is to beating you. Past 5, it gets there first.' },
+    income: { what: 'How close your lab is to running out of money. Past 5, it is bankrupt.' },
   },
-  points: ['[YOUR WORDS]', '[YOUR WORDS]', '[YOUR WORDS]'],
   storyBuy: 'You unlocked',
   storySigned: 'You signed:',
   disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
@@ -360,7 +357,7 @@ export const WORDS = {
     revolt: { head: 'The public shut you down', tone: 'bad', body: 'They were not right. Right now we may not reach AGI, and we might actually have harm today.' },
     war: { head: 'The race turned into a war', tone: 'bad', body: 'Nations stopped talking and started fighting over AI.' },
     overtaken: { head: 'Time ran out. Someone else got there first', tone: 'warn', body: 'Being careful was a mistake. Now they have recursive self-improvement, and we have lost our technological advantage.' },
-    broke: { head: 'Your lab ran out of money', tone: 'warn', body: '[YOUR WORDS]' },
+    broke: { head: 'Your lab ran out of money', tone: 'warn', body: '' },
     aligned: { head: 'Superintelligence, under control', tone: 'good', body: 'It probably cost you giving in to nationalism, and some control that you might have lost.' },
   },
   // Working text: narrated after End turn, before each scenario.

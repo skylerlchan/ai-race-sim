@@ -157,12 +157,11 @@ function topbar() {
 
 // One risk: five segments, the level, and what that level costs.
 // The card shown when the pointer rests on an indicator: what it measures, then the ethics behind it.
-// The ethics line stays hidden until it is written in words.js.
 function meterTip(k) {
   const t = W.meterInfo?.[k];
   if (!t) return '';
   const ph = PH.meters[k];
-  const eth = t.ethics && !t.ethics.startsWith('[') ? `<p class="eth">${esc(t.ethics)}</p>` : ph ? `<p class="eth"><b>${esc(ph.lens)}.</b> ${esc(ph.line)}</p>` : '';
+  const eth = ph ? `<p class="eth"><b>${esc(ph.lens)}.</b> ${esc(ph.line)}</p>` : '';
   return `<div class="mtip" role="tooltip"><b>${icon(k === 'income' ? 'money' : k, 15)} ${esc(W.stats[k])}</b><p>${esc(t.what)}</p>${eth}</div>`;
 }
 
@@ -393,11 +392,6 @@ function story() {
   return `<section class="panel story"><h2>${esc(W.storyHeading)}</h2><div class="chapters">${out}</div></section>`;
 }
 
-// The philosophical points. They are the author's own words, so the panel stays hidden until W.points is filled in.
-function points() {
-  const list = (W.points ?? []).filter((p) => p && !isBlank(p));
-  return list.length ? `<section class="panel points"><h2>${esc(W.pointsHeading)}</h2><ol>${list.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : '';
-}
 
 function worldEnding() {
   const w = worldOf(g);
@@ -409,7 +403,6 @@ function worldEnding() {
     <p class="lead">${text(W.endings.aligned.body)}</p>
     ${whyPanel('aligned', w.grade)}
     ${story()}
-    ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
@@ -525,7 +518,6 @@ function ending() {
     ${whyPanel(g.ending)}
     ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
     ${story()}
-    ${points()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
