@@ -15,6 +15,7 @@ export const TECHS = {
   c4: { branch: 'cap', parent: 'c3b', cost: 12, pos: [315, -8], icon: 'loop', fx: { cap: 14, growth: 4, safety: -8 } },
   c5: { branch: 'cap', parent: 'c4', cost: 16, pos: [380, -8], icon: 'star', fx: { cap: 30, safety: -10 } },
   cx: { branch: 'cap', parent: 'c2b', cost: 5, pos: [245, 20], icon: 'plus', repeat: 2, fx: { cap: 6 } },
+  spy: { branch: 'cap', parent: 'c1', cost: 5, pos: [170, 54], icon: 'spy', repeat: 3, fx: { rival: -8, happy: -5 } },
   // ---- safety ----
   s1: { branch: 'safety', parent: 'root', cost: 3, pos: [95, 0], icon: 'flask', fx: { safety: 8 } },
   s2a: { branch: 'safety', parent: 's1', cost: 6, pos: [170, -18], icon: 'eye', fx: { safety: 12 } },

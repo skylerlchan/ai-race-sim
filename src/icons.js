@@ -1,0 +1,41 @@
+// Every icon in the game, drawn by hand as 24 by 24 line art.
+const P = {
+  compute: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  cap: '<rect x="7" y="7" width="10" height="10" rx="2"/><circle cx="12" cy="12" r="1.8"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  safety: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  accident: '<path d="M12 3L2 20h20z"/><path d="M12 10v5M12 17.4v.4"/>',
+  happy: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2M9 9.5v.6M15 9.5v.6"/>',
+  rival: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  learn: '<path d="M3 20h18M4 16l5-5 4 3 7-8M16 6h4v4"/>',
+  server: '<rect x="4" y="3" width="16" height="6" rx="1.5"/><rect x="4" y="10.5" width="16" height="6" rx="1.5"/><path d="M7 6h.01M7 13.5h.01M8 20.5h8M12 16.5v4"/>',
+  wave: '<path d="M2 10c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/><path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".55"/>',
+  bot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9 13v1.5M15 13v1.5M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.5" r="1"/>',
+  loop: '<path d="M7.5 8.5c-5 0-5 7 0 7 3.5 0 5.5-7 9-7 5 0 5 7 0 7-3.5 0-5.5-7-9-7z"/>',
+  star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9"/>',
+  eye: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 018 0V11"/>',
+  watch: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  heart: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  glass: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+  book: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',
+  horn: '<path d="M3 10v4h3l8 5V5L6 10z"/><path d="M17.5 9a4 4 0 010 6M20 6.5a8 8 0 010 11"/>',
+  case: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c2 2.5 10 2.5 12 0v-4.5M22 9v6"/>',
+  pillars: '<path d="M3 9l9-6 9 6z"/><path d="M5.5 9v9M10 9v9M14 9v9M18.5 9v9M3 21h18M4 18h16"/>',
+  coins: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  hands: '<circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/>',
+  spy: '<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M5 10l2-5h2M19 10l-2-5h-2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
+};
+P.acc = P.accident; P.income = P.compute; P.growth = P.cap; P.rivalStep = P.rival; P.theftProof = P.lock;
+
+const WRAP = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+
+// A standalone icon for HTML.
+export const icon = (name, size = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" ${WRAP}>${P[name] ?? ''}</svg>`;
+// The same drawing as a group, centered on 0,0, for use inside a larger SVG.
+export const iconG = (name, scale = 1) => `<g class="ic" transform="scale(${scale}) translate(-12 -12)" ${WRAP}>${P[name] ?? ''}</g>`;

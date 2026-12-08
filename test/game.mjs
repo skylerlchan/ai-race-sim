@@ -14,7 +14,7 @@ function play(strategy, seed) {
   for (let guard = 0; guard < 400 && s.phase !== 'over'; guard++) {
     for (;;) {
       const branch = want[strategy](s);
-      const open = Object.keys(TECHS).filter((id) => TECHS[id].branch === branch && ['ready', 'poor'].includes(statusOf(s, id)));
+      const open = Object.keys(TECHS).filter((id) => id !== 'spy' && TECHS[id].branch === branch && ['ready', 'poor'].includes(statusOf(s, id)));
       const ready = open.filter((id) => statusOf(s, id) === 'ready').sort((a, b) => TECHS[a].cost - TECHS[b].cost);
       if (!ready.length) break;
       s = buy(s, ready[0]);
