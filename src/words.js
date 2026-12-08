@@ -167,6 +167,14 @@ export const WORDS = {
   storyHeading: 'What happened',
   pointsHeading: 'The philosophical points',
   // YOUR WORDS. One string per point. The panel appears on the ending screen once a line is filled in.
+  // Shown when the pointer rests on an indicator. "what" is working text. "ethics" is yours: it stays hidden until you replace [YOUR WORDS].
+  meterInfo: {
+    risk: { what: 'How often your AI does something nobody intended. At level 5 you lose control of it.', ethics: '[YOUR WORDS]' },
+    unrest: { what: 'How angry the public is about jobs, power bills and trust. At level 5 people revolt.', ethics: '[YOUR WORDS]' },
+    tension: { what: 'How close nations are to fighting over AI. At level 5 there is war.', ethics: '[YOUR WORDS]' },
+    peer: { what: 'How close another lab is to beating you. At level 5 it gets there first.', ethics: '[YOUR WORDS]' },
+    income: { what: 'How close your lab is to running out of money. At level 5 it is bankrupt.', ethics: '[YOUR WORDS]' },
+  },
   points: ['[YOUR WORDS]', '[YOUR WORDS]', '[YOUR WORDS]'],
   storyBuy: 'You unlocked',
   storySigned: 'You signed:',

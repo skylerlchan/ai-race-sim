@@ -149,12 +149,21 @@ function topbar() {
 }
 
 // One risk: five segments, the level, and what that level costs.
+// The card shown when the pointer rests on an indicator: what it measures, then the ethics behind it.
+// The ethics line stays hidden until it is written in words.js.
+function meterTip(k) {
+  const t = W.meterInfo?.[k];
+  if (!t) return '';
+  const eth = t.ethics && !t.ethics.startsWith('[') ? `<p class="eth">${esc(t.ethics)}</p>` : '';
+  return `<div class="mtip" role="tooltip"><b>${icon(k === 'income' ? 'money' : k, 15)} ${esc(W.stats[k])}</b><p>${esc(t.what)}</p>${eth}</div>`;
+}
+
 function meter(m, pv) {
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
   const note = ''; // colors only
-  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
+  return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}" tabindex="0">${meterTip(m)}<div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">${icon(to < g[m] ? 'check' : 'accident', 13)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
 
@@ -166,7 +175,7 @@ function needText(n) {
 function moneyMeter(pv) {
   const lv = bankLevel(g);
   const to = pv ? bankLevel({ income: pv.income ?? g.income }) : lv;
-  return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${segs(lv, to)}</div>`;
+  return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}" tabindex="0">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${segs(lv, to)}</div>`;
 }
 
 function leftPanel() {

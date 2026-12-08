@@ -899,3 +899,13 @@ body[data-tut="1"] .riskbar .meter { animation: bd-shake 4s infinite; }
 .hline { text-align: center; font: 700 18px var(--disp); color: var(--gold); margin: 14px 0 10px; }
 .hslide .tnext { background: var(--gold); color: #1a1400; padding: 8px 22px; font-size: 16px; }
 .hslide .tnext:hover { background: #ffe27a; }
+
+/* ---- indicator hover card: what it measures, then the ethics ---- */
+.riskbar { overflow: visible; position: relative; z-index: 6; }
+.riskbar .meter { position: relative; cursor: help; outline: none; }
+.mtip { position: absolute; top: calc(100% + 12px); left: 0; width: min(320px, 80vw); background: #0b1420; border: 1px solid var(--edge); border-radius: 10px; padding: 12px 14px; box-shadow: 0 14px 40px #000a; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .14s, transform .14s; pointer-events: none; z-index: 30; }
+.riskbar .meter:last-of-type .mtip, .riskbar .meter:nth-last-of-type(2) .mtip { left: auto; right: 0; }
+.riskbar .meter:hover .mtip, .riskbar .meter:focus-visible .mtip { opacity: 1; visibility: visible; transform: none; }
+.mtip b { display: flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: .04em; color: var(--txt); }
+.mtip p { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut); }
+.mtip p.eth { color: var(--txt); border-top: 1px solid var(--edge); padding-top: 8px; margin-top: 8px; }
