@@ -77,7 +77,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.title - 0.5, () => stars.warp(0.0015));
     at(cue.title, () => phase('title'));
-    at(cue.crawl, () => { phase('crawl'); sound.say('subtitle', W.subtitle); });
+    at(cue.crawl, () => { phase('crawl'); sound.say('crawl', [W.subtitle, ...W.how].join(' ')); });
     at(cue.menu, () => menu(false));
   });
   cine.querySelector('.skip').addEventListener('click', () => { sound.unlock(); menu(true); });

@@ -1,4 +1,4 @@
-# AI Simulator
+# AI Race Dilemma
 
 A browser strategy game for the SPI 365 Tech/Ethics final creative assignment. You run an AI lab. Each turn you spend compute on a tech tree, then answer one dilemma. A rival lab advances every turn.
 

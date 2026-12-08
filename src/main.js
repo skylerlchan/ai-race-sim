@@ -238,13 +238,14 @@ function renderPlay() {
   document.getElementById('unlock')?.addEventListener('click', unlockSelected);
   document.getElementById('end').addEventListener('click', turn);
   app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+    sound.stopVoice();
     const r = answer(g, b.dataset.opt);
     g = r.state;
     sound.sfx[b.dataset.opt === 'a' ? 'fast' : 'careful']();
     if (r.events.some((e) => e.type === 'blocked')) flash = 'blocked';
     settle(r.events);
   }));
-  document.getElementById('again')?.addEventListener('click', () => { sound.sfx.click(); sound.setTension(0); g = null; sel = null; screen = 'intro'; render(); });
+  document.getElementById('again')?.addEventListener('click', () => { sound.stopVoice(); sound.sfx.click(); sound.setTension(0); g = null; sel = null; screen = 'intro'; render(); });
   document.getElementById('more')?.addEventListener('click', () => { sound.sfx.click(); g = keepGoing(g); sound.playAmbient(); render(); });
   document.getElementById('snd').addEventListener('click', () => { sound.unlock(); sound.setOn(!sound.isOn()); if (sound.isOn()) sound.playAmbient(); render(); });
 }
@@ -255,6 +256,8 @@ function settle(events) {
     sound.stopMusic(1.2);
     sound.sfx.hit();
     setTimeout(() => sound.sfx[ENDING_SFX[end.ending]](), 300);
+    const e = W.endings[end.ending];
+    setTimeout(() => { if (g?.phase === 'over') sound.say(`ending-${end.ending}`, `${e.head}. ${e.body}`); }, 2200);
     best = Math.max(best, score(g));
     try { localStorage.setItem('best', best); } catch { /* storage is optional */ }
   }
@@ -269,6 +272,7 @@ function turn() {
   g = r.state;
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
+  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmas[id].title); }, 450); }
   if (stageOf(g.cap) > before && flash !== 'accident') flash = 'evolve';
   settle(r.events);
 }

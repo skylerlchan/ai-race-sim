@@ -3,8 +3,8 @@
 // Anything in [SQUARE BRACKETS] is a blank that only you can fill. Blanks are never read aloud.
 
 export const WORDS = {
-  title: 'AI Simulator',
-  welcome: 'Welcome to the AI Simulator',
+  title: 'AI Race Dilemma',
+  welcome: 'Welcome to the AI Race Dilemma',
   begin: 'Click to begin',
   skip: 'Skip',
   subtitle: 'Should we build AI at all, and how should we manage the AI race?',
