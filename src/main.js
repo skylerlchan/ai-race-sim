@@ -10,6 +10,7 @@ import { runIntro } from './intro.js';
 import * as sound from './sound.js';
 import { STORY_TIMES } from './storytimes.js';
 import { PHILOSOPHY as PH } from './philosophy.js';
+import { loadRuns, saveRun, scoreCard } from './runs.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -165,7 +166,20 @@ function meterTip(k) {
   return `<div class="mtip" role="tooltip"><b>${icon(k === 'income' ? 'money' : k, 15)} ${esc(W.stats[k])}</b><p>${esc(t.what)}</p>${eth}</div>`;
 }
 
+// The moment a lab dies: the indicator that broke shows a sixth, red segment marked BREACHED, so the
+// player sees what went past 5 before the ending screen explains why.
+let breach = null;
+const BREACH_MS = 3400;
+function breachSegs() {
+  const full = Array.from({ length: 5 }, (_, i) => `<i class="seg l${i + 1}"><u style="width:100%"></u></i>`).join('');
+  return `<span class="segs breached" style="grid-template-columns:repeat(5,1fr) 1.6fr">${full}<i class="seg over"><em>${esc(W.breached)}</em></i></span>`;
+}
+function breachBanner() {
+  return `<div class="breachveil"><div class="breachcard"><small>${esc(W.breached)}</small><h2>${esc(meterName(breach))} <b>6 / 5</b></h2><p>${esc(W.breachWhy)}</p></div></div>`;
+}
+
 function meter(m, pv) {
+  if (breach === m) return `<div class="meter lv5 isbreach">${meterTip(m)}<div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b></b></div>${breachSegs()}</div>`;
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
@@ -180,6 +194,7 @@ function needText(n) {
 
 // The fourth risk. It rises as yearly profit falls.
 function moneyMeter(pv) {
+  if (breach === 'income') return `<div class="meter lv5 isbreach">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${breachSegs()}</div>`;
   const lv = bankLevel(g);
   const to = pv ? bankLevel({ income: pv.income ?? g.income }) : lv;
   return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}" tabindex="0">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${segs(lv, to)}</div>`;
@@ -200,22 +215,6 @@ function xy(id) {
   const t = TECHS[id];
   const a = ((ANGLE[t.branch] + t.pos[1]) * Math.PI) / 180;
   return [Math.cos(a) * t.pos[0], Math.sin(a) * t.pos[0]];
-}
-
-// What would shut the lab down, so the player is warned before it happens. The game has no dice,
-// so trying the move on a copy of the state is exact. Returns the indicator that would go past 5, or null.
-const shutBy = (r) => (r.phase !== 'over' ? null : r.blown ?? (r.doom != null && r.ending === 'loss' ? 'risk' : null));
-// Whether some abilities the lab can still afford this year would let it end the year safely (up to three, as in a real year).
-function canEscape(s, from = 0, depth = 0) {
-  const ids = Object.keys(TECHS);
-  if (!shutBy(endTurn(s).state)) return true;
-  if (depth >= 3) return false;
-  for (let i = from; i < ids.length; i++) {
-    if (statusOf(s, ids[i]) !== 'ready') continue;
-    const b = buy(s, ids[i]);
-    if (b.phase !== 'over' && canEscape(b, TECHS[ids[i]].repeat ? i : i + 1, depth + 1)) return true;
-  }
-  return false;
 }
 const meterName = (m) => (m === 'income' ? W.stats.income : W.stats[m]);
 const lensRow = (p) => (p ? `<p class="lens"><b>${esc(p.lens)}</b> ${esc(p.line)}</p>` : '');
@@ -352,12 +351,11 @@ function dilemma() {
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
   const kill = { a: shutBy(answer(g, 'a').state), b: shutBy(answer(g, 'b').state) };
-  const trapped = kill.a && kill.b && !shut; // every order shuts the lab down: the point of the game
   const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${lensRow(PH.orders[id]?.[o])}${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
-  return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} ${trapped ? 'trapped' : ''} enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption">${trapped ? `<small class="trapline">${icon('accident', 14)} ${esc(W.noWayOut)}</small>` : ''}<small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
+  return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} enter">
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -407,7 +405,7 @@ function worldEnding() {
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
-    <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
+    ${card()}
     <p class="lead">${text(W.endings.aligned.body)}</p>
     ${whyPanel('aligned', w.grade)}
     ${story()}
@@ -452,6 +450,7 @@ function pauseMenu() {
 }
 
 function newRun() {
+  breach = null;
   g = newGame((Math.random() * 2 ** 31) | 0);
   trail = []; lesson = null;
   sel = null; prev = null; arriving = true; paused = false; drained = 0;
@@ -507,13 +506,21 @@ function whyPanel(ending, grade) {
     ${m ? `<p class="lens big"><b>${esc(m.lens)}</b> ${esc(m.line)}</p>` : ''}${close ? `<p class="close">${esc(close)}</p>` : ''}</section>`;
 }
 
+// The score card: this run's score, where each indicator ended, and the earlier runs saved in this browser.
+const totalOf = (s) => score(s) + (s.ending === 'aligned' ? worldOf(s).good * 20 : 0);
+let runs = loadRuns();
+let savedRun = null; // the game state already written to the list, so one game is saved once
+function card() {
+  const levels = [...METERS.map((m) => ({ k: m, lv: level(g, m), blown: g.blown === m })), { k: 'income', lv: bankLevel(g), blown: g.blown === 'income' }];
+  return scoreCard({ total: totalOf(g), best, year: yearOf(g), levels, runs });
+}
+
 function ending() {
   if (g.ending === 'aligned') return worldEnding();
   const e = W.endings[g.ending];
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption">${g.blown ? `<small class="kicker bad">${esc(W.shutDown)} · ${esc(g.blown === 'income' ? W.stats.income : W.stats[g.blown])} ${esc(W.pastFive)}</small>` : ''}<h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
-    <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
-      <span class="fx">${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}<span class="chip lv${bankLevel(g)}">${icon('money', 14)} ${esc(W.stats.income)} ${esc(W.lv)} ${bankLevel(g)}</span></span></div>
+    ${card()}
     <p class="lead">${text(g.doom != null ? W.doomed(yearAt(g.log.find((x) => x.k === 'order')?.t ?? 2)) : e.body)}</p>
     ${whyPanel(g.ending)}
     ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
@@ -550,8 +557,13 @@ function unlockSelected() {
   if (stageOf(g.cap * 10) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
   sound.setTension(Math.min(1, g.cap / 10));
   if (tut === 2 && !tutHelp && Object.keys(g.owned).length - 1 >= 2) tut = 3;
+  if (g.phase === 'over') { sel = null; settle([{ type: 'ending', ending: g.ending }, { type: 'blowout', meter: g.blown }]); return; } // an unsafe unlock ends the game at once
   render();
 }
+
+// What would shut the lab down, so an unsafe unlock or order is marked before it is chosen. The game has no dice,
+// so trying the move on a copy of the state is exact. Returns the indicator that would go past 5, or null.
+const shutBy = (r) => (r.phase !== 'over' ? null : r.blown ?? (r.doom != null && r.ending === 'loss' ? 'risk' : null));
 
 function renderPlay() {
   const ready = Object.keys(TECHS).some((id) => statusOf(g, id) === 'ready');
@@ -559,16 +571,14 @@ function renderPlay() {
   const pressed = g.news.find((n) => n.type === 'pressure');
   g.news = [];
   if (funded) sound.sfx.evolve();
-  const endKills = g.phase === 'build' && tut == null && shutBy(endTurn(g).state); // ending the year would shut the lab down
-  const endTrapped = endKills && !canEscape(g); // no set of abilities you can afford saves the year
   app.innerHTML = `<div class="game ${flash === 'accident' ? 'shake' : ''} ${arriving ? 'arrive' : ''}">
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
       <div class="boardwrap">${board()}<div class="wallet"><b>$${g.compute}B${delta('compute')}</b><small>(${esc(W.nextYear)} +$${revenue(g)}B)</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'} ${endKills ? 'danger' : ''}" id="end">${esc(W.endTurn)}${endKills ? `<small class="endwarn">${icon('accident', 13)} ${esc(endTrapped ? W.noWayOutYear(meterName(endKills)) : W.endShut(meterName(endKills)))}</small>` : ''}</button></aside>
+      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}</button></aside>
     </div>
-    ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}${paused ? pauseMenu() : ''}
+    ${g.phase === 'dilemma' || g.phase === 'crisis' ? dilemma() : ''}${g.phase === 'over' && !breach ? ending() : ''}${breach ? breachBanner() : ''}${tutorial()}${paused ? pauseMenu() : ''}
   </div>`;
   if (tut != null && !paused && tutHelp && tut === 4) {
     app.appendChild(app.querySelector('.tut'));
@@ -747,6 +757,16 @@ function renderPlay() {
 
 function settle(events) {
   const end = events.find((e) => e.type === 'ending');
+  const blew = events.find((e) => e.type === 'blowout');
+  if (end && blew && !breach) { // show the breach first, then the ending
+    breach = blew.meter;
+    sound.sfx.alarm();
+    sound.stopMusic(0.8);
+    render();
+    const was = g;
+    setTimeout(() => { if (g === was) { breach = null; settle([end]); } }, BREACH_MS);
+    return;
+  }
   if (end) {
     sound.stopMusic(1.2);
     sound.sfx.hit();
@@ -754,7 +774,11 @@ function settle(events) {
     const e = W.endings[end.ending];
     setTimeout(() => { if (g?.phase === 'over') sound.say(`ending-${end.ending}`, `${e.head}. ${e.body}`); }, 2200);
     if (end.ending !== 'aligned' && g.doom == null && trail.length) findLesson();
-    best = Math.max(best, score(g) + (end.ending === 'aligned' ? worldOf(g).good * 20 : 0));
+    best = Math.max(best, totalOf(g));
+    if (savedRun !== g) {
+      savedRun = g;
+      runs = saveRun({ score: totalOf(g), ending: g.ending, grade: g.ending === 'aligned' ? worldOf(g).grade : null, year: yearOf(g), lv: { ...Object.fromEntries(METERS.map((m) => [m, level(g, m)])), income: bankLevel(g) } });
+    }
     try { localStorage.setItem('best', best); } catch { /* storage is optional */ }
   }
   sound.setTension(Math.min(1, g.cap / 10));

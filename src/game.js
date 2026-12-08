@@ -256,8 +256,7 @@ export function endTurn(state) {
   if (blowout(s, events)) return { state: s, events }; // the incident itself pushed something past 5
   if (doomed) {
     s.risk = Math.max(s.risk, 2 + s.doom);
-    apply(s, {});
-    if (level(s, 'risk') >= 5) { s.hist.push(s.cap); finish(s, 'loss', events); return { state: s, events }; }
+    apply(s, {}); // once the floor passes 5, AI incidents blow out like any other indicator
   }
 
   if (blowout(s, events)) return { state: s, events };

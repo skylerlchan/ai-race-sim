@@ -35,6 +35,11 @@ export const WORDS = {
   endTurn: 'End turn',
   turn: 'Turn',
   best: 'Best',
+  runs: 'Your runs',
+  runLabel: 'Run',
+  vsLast: 'vs last run',
+  newBest: 'New best',
+  firstRun: 'Your first run. Play again to see your progress here.',
   score: 'Score',
   you: 'You',
   again: 'Play again',
@@ -316,9 +321,8 @@ export const WORDS = {
   shutDown: 'Shut down',
   willShut: (m) => `This will shut you down. ${m} goes past 5.`,
   signShut: (m) => `Signing this shuts you down. ${m} goes past 5.`,
-  endShut: (m) => `Shuts you down: ${m} past 5`,
-  noWayOut: 'No safe choice left. Every order shuts you down.',
-  noWayOutYear: (m) => `No safe choice left. ${m} goes past 5 whatever you unlock.`,
+  breached: 'Breached',
+  breachWhy: 'It went past 5. That shut your lab down.',
   // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
   // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.
   stories: {
