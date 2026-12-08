@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 // The title sequence: stars, a welcome line, a news montage of real events, the title, then the menu.
 // The pictures follow the cue times of the opening theme in sound.js.
 import { WORDS as W } from './words.js';
@@ -42,7 +43,7 @@ export function runIntro(root, { direct = false, onPlay }) {
   const letters = [...W.title].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
   root.innerHTML = `<div class="cine ${direct ? 'phase-menu' : 'phase-gate'}">
     <canvas class="sky"></canvas><div class="vignette"></div>
-    <button class="gate"><i></i><span>${esc(W.begin)}</span><small class="soundnote">${esc(W.withSound)}</small></button>
+    <button class="gate"><i></i><span>${esc(W.begin)}</span><small class="soundnote">${icon('sound', 16)} ${esc(W.withSound)}</small></button>
     <div class="welcome">${esc(W.welcome)}</div>
     <p class="question" aria-label="${esc(W.subtitle)}">${W.subtitle.split(' ').map((w, i, all) => `<span class="${i >= all.length - 2 ? 'hot' : ''}" style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
     <h1 class="logo" aria-label="${esc(W.title)}">${letters}</h1>
