@@ -280,7 +280,7 @@ export const WORDS = {
   tutorial: [
     'You run an AI lab for 7 years. This timeline shows where you are. Pause any time to restart.',
     'These are your five indicators. Push one past 5 and your lab is shut down. Keep them all intact.',
-    'You decide by unlocking abilities. Pick one',
+    'You decide by unlocking abilities. Click this ability below',
     'End the year',
     'Scenarios force your hand. This time, ship it. Hold to sign',
   ],

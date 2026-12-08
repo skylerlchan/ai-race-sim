@@ -319,7 +319,7 @@ function tutorial() {
   if (tut == null || paused) return '';
   const done = Object.keys(g.owned).length - 1;
   const line = tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
-  const pips = tut === 2 ? `<span class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></span>` : '';
+  const pips = ''; // no progress dashes: they read as clutter next to the words
   const next = tut <= 1 ? `<button class="tnext" id="tutnext">${esc(tutHelp && tut === 1 ? W.start : W.next)}</button>` : '';
   // Step 1 shows what happens past 5 out of 5: a bar fills, overflows, and the lab shuts down.
   const demo = tut === 1 ? `<span class="blowdemo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="over"></i><b>${esc(W.shutDown)}</b></span>` : '';
@@ -411,10 +411,19 @@ function renderPlay() {
     const sh = tutEl.querySelectorAll('.shade');
     const pointers = tutEl.querySelectorAll('.pointer');
     let lastKey = '';
+    const sizes = new WeakMap();
     const place = () => {
       if (!tutEl.isConnected) return;
       const r = target.getBoundingClientRect();
-      const as = aims.map((x) => x.getBoundingClientRect());
+      // A pulsing ability grows and shrinks, so its edges move every frame. Its center does not.
+      // Anchor on the center and on the size it had when first measured, so the tag holds still.
+      const as = aims.map((x) => {
+        const b = x.getBoundingClientRect();
+        if (!sizes.has(x)) sizes.set(x, [b.width, b.height]);
+        const [w, h] = sizes.get(x);
+        const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        return { left: cx - w / 2, top: cy - h / 2, width: w, bottom: cy + h / 2 };
+      });
       const key = [r.left, r.top, r.width, r.height, ...as.flatMap((a) => [a.left, a.top])].map(Math.round).join();
       if (key !== lastKey) {
         lastKey = key;
