@@ -75,6 +75,6 @@ export function scoreCard({ total, best, year, levels, runs }) {
       <span class="sc-meta">${isBest ? `<em class="sc-best">${esc(W.newBest)}</em>` : `${esc(W.best)} ${best}`} · ${esc(W.year)} ${year}</span></div>
     <ul class="sc-levels">${levels.map((l) => `<li class="lv${l.lv} ${l.blown ? 'blown' : ''}"><span>${icon(l.k === 'income' ? 'money' : l.k, 15)} ${esc(W.stats[l.k])}</span>${bars(l.lv, l.blown)}</li>`).join('')}</ul>
     <div class="sc-runs"><h3>${esc(W.runs)} <small>${runs.length}</small></h3>${history(runs)}</div>
-    ${runDetail(runs.at(-1), runs)}
+    <div class="rundetail" hidden></div>
   </section>`;
 }

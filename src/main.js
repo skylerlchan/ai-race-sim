@@ -401,7 +401,7 @@ function worldOf(s) {
 }
 
 // The ending tells the player's own game back to them, month by month, from the record of what they did.
-function story() {
+function story(grade) {
   const lv = (s) => [...METERS.map((m) => (s.blown === m ? 6 : level(s, m))), s.blown === 'income' ? 6 : bankLevel(s)];
   const signs = trail.map((x, i) => ({ ...x, i })).filter((x) => x.act[0] === 'sign');
   const orders = g.log.filter((e) => e.k === 'order' || e.k === 'crisis');
@@ -419,8 +419,12 @@ function story() {
     const t = first + i, y = byTurn.get(t);
     return y ? { year: yearAt(t), ...y, buys: g.log.filter((e) => e.k === 'buy' && e.t === t).map((e) => W.techs[e.id]) } : { year: yearAt(t) };
   });
-  const turn = lesson && lesson !== 'busy' && lesson !== 'none' ? trail[lesson.index].state.turn - first : null;
-  return `<section class="panel story replay" id="replay"><h2>${esc(W.storyHeading)}</h2>${replayChart({ start: lv(trail[0]?.state ?? g), years, turn: turn != null && years[turn]?.lv ? turn : null, blown: g.blown ?? null })}</section>`;
+  const found = lesson && lesson !== 'busy' && lesson !== 'none' ? trail[lesson.index] : null;
+  const turn = found ? found.state.turn - first : null;
+  const note = found ? `${yearOf(found.state)}. ${actWords(found.act, found.state, true)} ${W.lesson.after}` : '';
+  const m = PH.meters[METER_OF[g.ending]], close = grade ? PH.world[grade] : PH.endings[g.ending]; // the ethics of this ending, under the chart
+  const why = m || close ? `<div class="why rp-why">${m ? `<p class="lens big"><b>${esc(m.lens)}</b> ${esc(m.line)}</p>` : ''}${close ? `<p class="close">${esc(close)}</p>` : ''}</div>` : '';
+  return `<section class="panel story replay" id="replay"><h2>${esc(W.storyHeading)}</h2>${replayChart({ start: lv(trail[0]?.state ?? g), years, turn: turn != null && years[turn]?.lv ? turn : null, blown: g.blown ?? null, note })}${why}</section>`;
 }
 
 
@@ -432,8 +436,7 @@ function worldEnding() {
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     ${card()}
     <p class="lead">${text(W.endings.aligned.body)}</p>
-    ${whyPanel('aligned', w.grade)}
-    ${story()}
+    ${story(w.grade)}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
 }
@@ -485,7 +488,7 @@ function newRun() {
 function findLesson() {
   lesson = 'busy';
   const moves = trail;
-  const done = (res) => { lesson = res || 'none'; const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHtml(); const rp = document.getElementById('replay'); if (rp) rp.outerHTML = story(); };
+  const done = (res) => { lesson = res || 'none'; const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHtml(); const rp = document.getElementById('replay'); if (rp) rp.outerHTML = story(g.ending === 'aligned' ? worldOf(g).grade : undefined); };
   try {
     const worker = new Worker(new URL('./solver.js', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => { done(e.data); worker.terminate(); };
@@ -546,8 +549,6 @@ function ending() {
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     ${card()}
     <p class="lead">${text(e.body)}</p>
-    ${whyPanel(g.ending)}
-    ${lesson ? `<section class="panel lesson" id="lesson">${lessonHtml()}</section>` : ''}
     ${story()}
     <div class="inline center"><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;

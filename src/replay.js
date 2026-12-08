@@ -10,7 +10,7 @@ const COLOR = { risk: '#ff5468', unrest: '#ffc24d', tension: '#5aa9ff', peer: '#
 // start: the five levels before the first year. years: one per round, in order:
 //   { year, title, choice, lens, buys: [names], lv: [five levels] } or { year } when the game ended before it.
 // turn: index of the turning-point year, or null. blown: the indicator that went past 5, or null.
-export function replayChart({ start, years, turn, blown }) {
+export function replayChart({ start, years, turn, blown, note }) {
   const n = years.length, CW = 100, WID = n * CW, X = (i) => (i + 0.5) * CW, Y = (v) => 168 - (v - 1) * 26;
   const played = years.filter((y) => y.lv).length;
   let s = `<rect x="0" y="${Y(6) - 16}" width="${WID}" height="${Y(5) - Y(6) + 6}" fill="#ff5468" opacity=".10"/><text x="8" y="${Y(6) - 3}" class="rp-shut">${esc(W.replay.shut)}</text>`;
@@ -34,5 +34,5 @@ export function replayChart({ start, years, turn, blown }) {
     ${turn + 1 < played ? `<div class="rp-lost" style="left:${pct(turn + 1)};width:${pct(played - turn - 1)}"></div>` : ''}`;
   return `<div class="rp-legend">${legend}</div>
     <div class="rp-body"><svg viewBox="0 0 ${WID} 180" preserveAspectRatio="none">${s}</svg><div class="rp-cols" style="grid-template-columns:repeat(${n},1fr)">${cols}</div>${frame}</div>
-    ${turn == null ? '' : `<p class="rp-note">${esc(W.replay.lost(years[turn].year))}</p>`}`;
+    ${turn == null ? '' : `<p class="rp-note">${esc(note || W.replay.lost(years[turn].year))}</p>`}`;
 }
