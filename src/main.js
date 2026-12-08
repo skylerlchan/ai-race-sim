@@ -209,7 +209,6 @@ function info() {
   if (!sel) return '<div class="info empty"></div>';
   const t = TECHS[sel];
   const st = statusOf(g, sel);
-  const kids = Object.keys(TECHS).filter((id) => TECHS[id].parent === sel).map((id) => W.techs[id]);
   const cost = costOf(g, sel);
   const action = st === 'ready' ? `<button class="unlock" id="unlock">${esc(W.unlock)} $${cost}B</button>`
     : st === 'poor' ? `<span class="cant">${esc(W.need(cost - g.compute))}</span>`
@@ -217,8 +216,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span>
-      <small class="next">${kids.length ? `${esc(W.unlocks)}: ${esc(kids.join(', '))}` : esc(W.lastOne)}</small></div>
+    <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel)}</span></div>
     ${action}
   </div>`;
 }
