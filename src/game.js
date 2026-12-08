@@ -102,7 +102,8 @@ function rng(state) {
 
 export function newGame(seed = 1) {
   return {
-    seed, draws: 0, turn: 1, hist: [], phase: 'build', // build | dilemma | crisis | over
+    seed, draws: 0, turn: 1, hist: [], log: [], // log: every decision and its result, for the story told at the end
+    phase: 'build', // build | dilemma | crisis | over
     cap: 2, compute: 7, income: 6, strain: 0,
     risk: 2, unrest: 2, tension: 2,
     rival: 10, rivalStep: 4, theftProof: 0,
@@ -183,6 +184,7 @@ export function buy(state, id) {
   s.owned[id] = 1;
   s.counts[id] = (s.counts[id] || 0) + 1;
   s.last = TECHS[id].branch;
+  s.log.push({ t: s.turn, k: 'buy', id });
   s.when[id] ??= yearOf(s); // remembered so a crisis can say when the player prepared
   apply(s, TECHS[id].fx);
   fund(s);
@@ -205,7 +207,7 @@ export function endTurn(state) {
   // risks at level 4 and 5 build strain. Ten strain costs one AI level.
   const drain = drainOf(s);
   s.strain = drain ? s.strain + drain : 0;
-  if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); }
+  if (s.strain >= STRAIN) { s.strain -= STRAIN; s.cap = Math.max(1, s.cap - 1); events.push({ type: 'drain', amount: 1 }); s.log.push({ t: s.turn, k: 'drain' }); }
   fund(s);
   s.rival += rivalSpeed(s);
   s.compute += s.income;
@@ -214,6 +216,7 @@ export function endTurn(state) {
     s.accidents++;
     apply(s, { unrest: 1, compute: -2 });
     events.push({ type: 'accident' });
+    s.log.push({ t: s.turn, k: 'accident' });
   }
 
   // two turns in a row at level 5 ends the game
@@ -254,6 +257,7 @@ export function answer(state, option) {
   if (state.phase !== 'dilemma') return { state, events: [] };
   const s = structuredClone(state);
   const events = [];
+  s.log.push({ t: s.turn, k: 'order', id: s.dilemma, opt: option });
   apply(s, DILEMMAS[s.dilemma][option], events);
   fund(s);
   s.dilemma = null;
@@ -267,6 +271,7 @@ export function resolveCrisis(state) {
   const s = structuredClone(state);
   const events = [];
   const c = CRISES[s.crisisIndex % CRISES.length];
+  s.log.push({ t: s.turn, k: 'crisis', id: c.id, ok: crisisPassed(s, c) });
   apply(s, crisisPassed(s, c) ? c.pass : c.fail);
   s.crisisIndex++;
   s.crisis = null;

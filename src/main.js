@@ -253,6 +253,29 @@ function worldOf(s) {
   return { t, good, grade: good >= 4 ? 'utopia' : good >= 2 ? 'fragile' : 'cage' };
 }
 
+// The ending tells the player's own game back to them, month by month, from the record of what they did.
+function story() {
+  const byMonth = new Map();
+  for (const e of g.log) { if (!byMonth.has(e.t)) byMonth.set(e.t, []); byMonth.get(e.t).push(e); }
+  let n = 0;
+  const line = (cls, ic, html) => `<li class="${cls}" style="--i:${n++}">${icon(ic, 15)}<span>${html}</span></li>`;
+  let out = '';
+  for (const [t, list] of byMonth) {
+    const d = monthOf(t);
+    const bought = list.filter((e) => e.k === 'buy').map((e) => W.techs[e.id]);
+    let rows = '';
+    if (bought.length) rows += line('did', 'check', `${esc(W.storyBuy)} <b>${esc(bought.join(', '))}</b>.`);
+    for (const e of list) {
+      if (e.k === 'order') rows += line('did', 'pen', `${esc(W.dilemmas[e.id].title)}. ${esc(W.storySigned)} <b>${esc(W.dilemmas[e.id][e.opt])}</b>.`);
+      if (e.k === 'crisis') rows += line(e.ok ? 'good' : 'bad', e.ok ? 'check' : 'accident', `${esc(W.crises[e.id])}. <b>${esc(e.ok ? W.crisisPass : W.crisisFail)}</b>`);
+      if (e.k === 'accident') rows += line('bad', 'accident', `<b>${esc(W.accident)}</b>`);
+      if (e.k === 'drain') rows += line('bad', 'risk', `<b>${esc(W.drained())}.</b>`);
+    }
+    out += `<div class="chapter"><time>${esc(W.months[d.m])} ${d.y}</time><ul>${rows}</ul></div>`;
+  }
+  return `<section class="panel story"><h2>${esc(W.storyHeading)}</h2><div class="chapters">${out}</div></section>`;
+}
+
 function worldEnding() {
   const w = worldOf(g);
   const tone = w.grade === 'utopia' ? 'good' : w.grade === 'fragile' ? 'warn' : 'bad';
@@ -261,6 +284,7 @@ function worldEnding() {
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
+    ${story()}
     <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
     <div class="inline center"><button class="btn big" id="more">${esc(W.keepGoing)}</button><button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
@@ -284,6 +308,7 @@ function ending() {
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
       <span class="fx"><span class="chip">${icon('cap', 14)} ${esc(W.stats.cap)} ${g.cap}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(e.body)}</p>
+    ${story()}
     <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
     <div class="inline center">${g.ending === 'aligned' ? `<button class="btn big" id="more">${esc(W.keepGoing)}</button>` : ''}<button class="btn big" id="again">${esc(W.again)}</button></div>
   </div></div>`;
