@@ -15,18 +15,18 @@ Or run `python3 -m http.server 8947 --bind 127.0.0.1` and open http://127.0.0.1:
 
 ## Rules
 
-- The goal: release superintelligence safely. Reach 100 AI XP before the rival lab, with AI risk at level 3 or lower.
+- The goal: reach AI level 10 before the rival lab, with AI risk at level 3 or lower.
+- AI level runs from 1 to 10. Abilities and choices move it by whole levels. Only the last ability reaches level 10.
 - The game opens at the end of 2026. The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
-- Money, in billions of dollars, buys abilities. Crossing 40, 60 and 80 AI XP brings investor money.
-- Four branches: intelligence, safety, society, geopolitics. Abilities follow the AI 2027 report and the Plan A recommendations in AI 2040 (compute tracking, export controls, verification, an international deal, datacenter kill switches).
-- Three risks, each with five levels: AI risk, unrest, geopolitics. Lower is better. Every effect moves a whole level. There are no partial bars.
-- There is no environment meter. Datacenters and power bills raise unrest.
-- Level 4 costs 2 AI XP every turn. Level 5 costs 5. Two turns in a row at level 5 ends the game.
-- Intelligence raises the risks. Crossing 50 and 75 AI XP raises them again. The test checks that nobody wins without touching level 4.
-- High geopolitical tension makes the rival faster. Spying and sabotage slow the rival and raise tension.
-- Most turns end in a scenario with two choices. The scenario leans toward what you just built and your worst risk.
-- Every third turn a crisis arrives, in the order of AI 2040: Plan A. You see it one turn ahead, or always with compute tracking.
-- At 100 the game shows the world you built. Six traits grade it as a utopia, a fragile peace, or a gilded cage.
+- Money, in billions of dollars, buys abilities. Reaching AI levels 4, 6 and 8 brings investor money.
+- Four branches: intelligence, safety, society, geopolitics. Every ability is a real product, practice or policy proposal as of 2026.
+- Three risks, each with five whole levels: AI risk, unrest, geopolitics. Lower is better. There are no partial bars.
+- Risk at level 4 or 5 builds strain, and strain costs AI levels. Two turns in a row at level 5 ends the game.
+- Intelligence raises the risks. Reaching AI levels 5 and 8 raises them again. The last ability pushes AI risk up three levels, so nobody wins without touching level 4.
+- High geopolitical tension makes the rival faster. Spying and cyberattacks set the rival back and raise tension.
+- Every turn ends in a scenario or a crisis. The player gets no warning of a crisis.
+- A crisis tests one earlier choice and shows the chain: what it tested, what you did, what you gain or pay.
+- At level 10 the game shows the world you built.
 - After a win you can keep going.
 
 All numbers are in `src/game.js`. They encode an argument. Change them if your argument is different.

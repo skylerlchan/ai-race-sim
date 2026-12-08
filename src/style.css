@@ -580,3 +580,13 @@ body { background: var(--bg); color: var(--txt); }
 .chain .fx { grid-template-columns: 1fr; }
 .chain .fxrow { grid-template-columns: 16px 84px 1fr auto; }
 @media (max-width: 700px) { .chain { grid-template-columns: 1fr; } .chain > div + div { border-left: 0; border-top: 1px solid var(--edge); } .chain > div + div::before { display: none; } }
+
+/* ---------- AI level: ten whole segments for you and for the rival ---------- */
+.segs.xp .seg { --c: var(--cap); }
+.segs.xp.riv .seg { --c: var(--riv); }
+.seg s.gain { background: repeating-linear-gradient(115deg, #6a4bd6 0 4px, #e3d6ff 4px 8px); background-size: 200% 100%; animation: stripes 0.7s linear infinite reverse, flashbar 0.7s ease-in-out infinite; }
+.duel { grid-template-columns: 170px 1fr 34px; }
+.duel .who { white-space: nowrap; }
+.segs.race { gap: 4px; } .segs.race .seg { height: 13px; }
+.segs.race .seg:last-child { border-color: var(--gold); box-shadow: 0 0 10px rgb(255 210 63 / 0.5); }
+.duel .num { font-size: 20px; }

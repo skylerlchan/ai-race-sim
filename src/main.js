@@ -1,4 +1,4 @@
-import { TECHS, DILEMMAS, CRISES, GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, incoming, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -41,16 +41,15 @@ try { best = Number(localStorage.getItem('best')) || 0; } catch { /* storage is 
 const amount = (k, v) => (MONEY.has(k) ? `${v > 0 ? '+' : '-'}$${Math.abs(v)}B` : `${v > 0 ? '+' : ''}${v}`);
 
 // Five segments, one per level. A change shows as a moving stripe: red when the risk grows, green when it falls.
-function segs(before, to = before) {
+function segs(before, to = before, n = 5, kind = '') {
   const lo = Math.min(before, to);
   const hi = Math.max(before, to);
+  const up = to > before;
   let out = '';
-  for (let i = 0; i < 5; i++) {
-    const a = i < lo ? 100 : 0;
-    const b = i < hi ? 100 : 0;
-    out += `<i class="seg l${i + 1}"><u style="width:${a}%"></u>${b > a ? `<s class="${to > before ? 'up' : 'down'}" style="left:${a}%;width:${b - a}%"></s>` : ''}</i>`;
+  for (let i = 0; i < n; i++) {
+    out += `<i class="seg l${i + 1}">${i < lo ? '<u style="width:100%"></u>' : ''}${i >= lo && i < hi ? `<s class="${kind ? (up ? 'gain' : 'down') : (up ? 'up' : 'down')}" style="left:0;width:100%"></s>` : ''}</i>`;
   }
-  return `<span class="segs">${out}</span>`;
+  return `<span class="segs ${kind}" style="grid-template-columns:repeat(${n},1fr)">${out}</span>`;
 }
 
 // What a move does, drawn as bars. With no state it lists plain numbers.
@@ -59,7 +58,7 @@ function effects(fx, state) {
   for (const [k, v] of Object.entries(fx)) {
     if (k === 'theft' || !v) continue;
     const good = BAD_WHEN_UP.has(k) ? v < 0 : v > 0;
-    const per = k === 'income' || k === 'growth' || k === 'rivalStep' ? '<small>/turn</small>' : '';
+    const per = k === 'income' ? '<small>/turn</small>' : '';
     let bar = k === 'theftProof' ? '' : `<b>${amount(k, v)}${per}</b>`;
     if (state && METERS.includes(k)) {
       const to = after(state, { [k]: v })[k];
@@ -67,15 +66,17 @@ function effects(fx, state) {
       const lb = levelOf(to);
       bar = `${segs(state[k], to)}<b>${la === lb ? esc(W.noChange) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
     } else if (state && k === 'cap') {
-      const lo = Math.min(state.cap, state.cap + v);
-      bar = `<span class="xpbar"><u style="width:${Math.min(100, lo)}%"></u><s class="${v > 0 ? 'gain' : 'down'}" style="left:${Math.min(100, lo)}%;width:${Math.min(100 - Math.min(100, lo), Math.abs(v))}%"></s></span><b>${amount(k, v)}</b>`;
+      const to = after(state, { cap: v }).cap;
+      bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
+    } else if (k === 'rival') {
+      bar = `<b>${esc(W.rivalTurns(Math.sign(v) * Math.max(1, Math.round(Math.abs(v) / 4))))}</b>`;
     }
     out.push(`<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}</span>`);
   }
   return out.join('');
 }
 
-const snap = (s = g) => ({ compute: s.compute, cap: Math.round(s.cap), rival: Math.round(s.rival), risk: s.risk, unrest: s.unrest, tension: s.tension });
+const snap = (s = g) => ({ compute: s.compute, cap: s.cap, rival: rivalLevel(s), risk: s.risk, unrest: s.unrest, tension: s.tension });
 function delta(key) {
   if (!prev) return '';
   const d = snap()[key] - prev[key];
@@ -93,15 +94,13 @@ function preview() {
 }
 
 function topbar() {
-  const you = Math.min(100, (g.cap / GOAL) * 100);
-  const riv = Math.min(100, (g.rival / GOAL) * 100);
   return `<header class="objective">
     <div class="turnbox"><small>${esc(W.year)}</small><b>${yearOf(g)}</b><small>${esc(W.turn)} ${g.turn}${g.endless ? ` · ${esc(W.endless)}` : ''}</small></div>
     <div class="goalbox">
       <div class="goaltext">${icon('star', 15)} ${esc(W.objective)}<span class="goalhint">${esc(W.objectiveHint)}</span></div>
       <div class="duel">
-        <span class="who you">${esc(W.you)}</span><div class="lane" data-goal="${esc(W.goalMark)} ${GOAL}"><i class="fill you" style="width:${you}%"></i></div><b class="num you">${Math.round(g.cap)}${delta('cap')}</b>
-        <span class="who riv">${esc(W.rival)} <small>+${rivalSpeed(g)}</small></span><div class="lane"><i class="fill riv" style="width:${riv}%"></i></div><b class="num riv">${Math.round(g.rival)}${delta('rival')}</b>
+        <span class="who you">${esc(W.you)}</span>${segs(Math.min(GOAL, g.cap), Math.min(GOAL, g.cap), GOAL, 'xp race')}<b class="num you">${g.cap}${delta('cap')}</b>
+        <span class="who riv">${esc(W.rival)} <small>${esc(W.rivalNext(rivalNext(g)))}</small></span>${segs(rivalLevel(g), rivalLevel(g), GOAL, 'xp race riv')}<b class="num riv">${rivalLevel(g)}${delta('rival')}</b>
       </div>
     </div>
     <button class="iconbtn" id="help" aria-label="${esc(W.help)}" title="${esc(W.help)}">?</button>
@@ -114,7 +113,7 @@ function meter(m, pv) {
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
-  const note = lv >= 5 ? W.lastTurn : lv >= 4 ? W.drainNote(DRAIN[lv]) : '';
+  const note = lv >= 5 ? W.lastTurn : lv >= 4 ? W.l4 : '';
   return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${esc(W.lv)} ${lv}${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">→${levelOf(to)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
@@ -126,18 +125,12 @@ function needText(n) {
 function leftPanel() {
   const pv = preview();
   const drain = drainOf(g);
-  const inc = incoming(g);
-  const ok = crisisPassed(g, inc.crisis);
   return `<aside class="side left">
     <h3>${esc(W.yourLab)}</h3>
     <div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div>
     <h4>${esc(W.risks)}</h4>
     ${METERS.map((m) => meter(m, pv)).join('')}
-    <p class="drainline ${drain ? 'bad' : ''}">${esc(drain ? W.drainNote(drain) : W.riskRule)}</p>
-    <h4>${esc(W.incoming)} · ${esc(W.inTurns(inc.turns))}</h4>
-    ${inc.known ? `<div class="incoming ${ok ? 'good' : 'bad'}"><small>${inc.crisis.year}</small><b>${esc(W.crises[inc.crisis.id])}</b>
-      <span>${esc(W.needs)}: ${esc(needText(inc.crisis.needs))}</span><em>${icon(ok ? 'check' : 'accident', 13)} ${esc(ok ? W.ready : W.notReady)}</em></div>`
-    : `<div class="incoming"><b>${esc(W.unknown)}</b></div>`}
+    <p class="drainline ${drain ? 'bad' : ''}">${esc(drain ? W.drainNote(drainTurns(g)) : W.riskRule)}</p>
   </aside>`;
 }
 
@@ -151,8 +144,7 @@ function xy(id) {
 function board() {
   const links = [];
   const nodes = [];
-  const inc = incoming(g);
-  const want = inc.known ? inc.crisis.needs.tech : null;
+  const want = null; // the player gets no warning of the next crisis
   for (const [id, t] of Object.entries(TECHS)) {
     const [x, y] = xy(id);
     let [px, py] = xy(t.parent);
@@ -179,7 +171,7 @@ function board() {
   return `<svg class="board" viewBox="-400 -418 800 772" role="group" aria-label="${esc(W.title)}">
     <circle class="halo" r="58"/>
     ${links.join('')}${labels}
-    <g class="core tint ${flash === 'evolve' ? 'evolved' : ''}" style="${tintOf(g.cap)}"><g class="pop"><g transform="translate(-70 -70)">${aiAvatar(g.cap, (5 - g.risk) * 25, 140)}</g></g></g>
+    <g class="core tint ${flash === 'evolve' ? 'evolved' : ''}" style="${tintOf(g.cap * 10)}"><g class="pop"><g transform="translate(-70 -70)">${aiAvatar(g.cap * 10, (5 - g.risk) * 25, 140)}</g></g></g>
     ${nodes.join('')}
   </svg>`;
 }
@@ -204,7 +196,7 @@ function info() {
 }
 
 // The scene art was drawn for a lab with safety and happiness scores.
-const sceneState = () => ({ ...g, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
+const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
 function dilemma() {
   const d = DILEMMAS[g.dilemma];
@@ -249,7 +241,7 @@ function worldEnding() {
   const w = worldOf(g);
   const tone = w.grade === 'utopia' ? 'good' : w.grade === 'fragile' ? 'warn' : 'bad';
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
+    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
@@ -272,7 +264,7 @@ function ending() {
   return `<div class="veil final"><div class="modal enter">
     <div class="stage">${drawScene(ENDING_ART[g.ending], sceneState())}<div class="caption"><h2 class="outcome ${e.tone}">${esc(e.head)}</h2></div></div>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g)}</span><span class="tag">${esc(W.best)} ${best}</span><span class="tag">${esc(W.year)} ${yearOf(g)}</span>
-      <span class="fx"><span class="chip">${icon('cap', 14)} ${Math.round(g.cap)}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
+      <span class="fx"><span class="chip">${icon('cap', 14)} ${esc(W.stats.cap)} ${g.cap}</span>${METERS.map((m) => `<span class="chip lv${level(g, m)}">${icon(m, 14)} ${esc(W.stats[m])} ${esc(W.lv)} ${level(g, m)}</span>`).join('')}</span></div>
     <p class="lead">${text(e.body)}</p>
     <section class="panel"><h2>${esc(W.verdictHeading)}</h2><p>${text(W.verdict)}</p></section>
     <div class="inline center">${g.ending === 'aligned' ? `<button class="btn big" id="more">${esc(W.keepGoing)}</button>` : ''}<button class="btn big" id="again">${esc(W.again)}</button></div>
@@ -298,12 +290,12 @@ function renderIntro() {
 
 function unlockSelected() {
   if (!sel || statusOf(g, sel) !== 'ready') return;
-  const before = stageOf(g.cap);
+  const before = stageOf(g.cap * 10);
   g = buy(g, sel);
   just = sel;
   sound.sfx.buy();
-  if (stageOf(g.cap) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
-  sound.setTension(Math.min(1, g.cap / 100));
+  if (stageOf(g.cap * 10) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
+  sound.setTension(Math.min(1, g.cap / 10));
   if (tut === 0 && Object.keys(g.owned).length - 1 >= 2) tut = 1;
   render();
 }
@@ -378,13 +370,13 @@ function settle(events) {
     best = Math.max(best, score(g) + (end.ending === 'aligned' ? worldOf(g).good * 20 : 0));
     try { localStorage.setItem('best', best); } catch { /* storage is optional */ }
   }
-  sound.setTension(Math.min(1, g.cap / 100));
+  sound.setTension(Math.min(1, g.cap / 10));
   render();
 }
 
 function turn() {
   if (!g || g.phase !== 'build') return;
-  const before = stageOf(g.cap);
+  const before = stageOf(g.cap * 10);
   const r = endTurn(g);
   g = r.state;
   sel = null;
@@ -401,7 +393,7 @@ function turn() {
     if (!ok) sound.sfx.alarm();
     setTimeout(() => { if (g?.crisis === c.id) sound.say(`event-${c.id}`, W.crises[c.id]); }, 500);
   }
-  if (stageOf(g.cap) > before && !flash) flash = 'evolve';
+  if (stageOf(g.cap * 10) > before && !flash) flash = 'evolve';
   settle(r.events);
 }
 

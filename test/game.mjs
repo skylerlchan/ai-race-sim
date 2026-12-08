@@ -1,6 +1,6 @@
 // Plays many seeded games with simple strategies and prints how each tends to end.
 // Usage: node test/game.mjs
-import { TECHS, CRISES, DILEMMAS, METERS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level, incoming } from '../src/game.js';
+import { TECHS, CRISES, DILEMMAS, METERS, newGame, buy, endTurn, answer, resolveCrisis, statusOf, level } from '../src/game.js';
 
 const REDUCES = (m) => Object.keys(TECHS).filter((id) => (TECHS[id].fx[m] || 0) < 0);
 const worst = (s) => METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
@@ -32,12 +32,14 @@ const pickTech = {
   racer: (s) => cheapest(s, CAP),
   // never lets any meter past level 2 before buying intelligence
   careful: (s) => { const m = worst(s); return level(s, m) >= 2 ? cheapest(s, REDUCES(m)) ?? 'wait' : cheapest(s, CAP); },
-  // lives on the edge: fixes a meter only at level 4, prepares for the known crisis, otherwise pushes intelligence
+  // lives on the edge: fixes a meter only at level 4, otherwise pushes intelligence
   smart: (s) => {
     const m = worst(s);
-    if (level(s, m) >= 4 || (m === 'risk' && s.cap >= 80 && level(s, m) > 3)) { const fix = cheapest(s, REDUCES(m)); if (fix) return fix; }
-    const inc = incoming(s);
-    if (inc.known && inc.crisis.needs.tech && !s.owned[inc.crisis.needs.tech]) { const step = toward(s, inc.crisis.needs.tech); if (step) return step; }
+    if (level(s, m) >= 4 || (m === 'risk' && s.cap >= 8 && level(s, m) > 3)) { const fix = cheapest(s, REDUCES(m)); if (fix) return fix; if (REDUCES(m).some((id) => toward(s, id) === 'wait')) return 'wait'; }
+    // it cannot see crises coming, so it keeps a broad base: one defensive ability for each AI level gained
+    const BASE = ['p1', 's1', 'g1', 's2a', 's2b', 'p2b', 's3a', 'p3b'];
+    const have = BASE.filter((id) => s.owned[id]).length;
+    if (have < s.cap - 2 && have < BASE.length) { const step = toward(s, BASE.find((id) => !s.owned[id])); if (step) return step; }
     for (const id of CAP) { const step = toward(s, id); if (step) return step; }
     return null;
   },
