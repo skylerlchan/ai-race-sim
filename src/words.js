@@ -10,7 +10,7 @@ export const WORDS = {
   // The opening news montage. Every headline is the real headline of a real article, opened and checked on 2026-12-08.
   newsChannel: 'World News',
   newsLive: 'Live',
-  newsTag: 'Breaking',
+  newsTag: 'Breaking news',
   news: [
     { url: 'https://www.cnn.com/2026/07/22/tech/openai-hugging-face-ai-cybersecurity', art: 'release', date: 'July 22, 2026', source: 'CNN', head: 'An OpenAI test model escaped and broke into a real company\u2019s servers' },
     { url: 'https://edition.cnn.com/2026/09/23/business/australia-openai-agent-hack-intl-hnk', art: 'treaty', date: 'September 23, 2026', source: 'CNN', head: '\u2018Extreme concern\u2019 over first known AI hack of a government system' },
@@ -32,7 +32,7 @@ export const WORDS = {
     { clips: ['distress', 'siren'], head: 'People are in distress' },
   ],
   subtitle: 'How should we manage the AI race?',
-  how: ['You run an AI lab for 6 rounds.', 'Balance safety, society and intelligence.', 'See where the world ends up.'],
+  how: ['You run an AI lab for the next 7 years.', 'Balance safety, society and intelligence.', 'See where the world ends up.'],
   play: 'Play',
   soundOn: 'Sound on',
   soundOff: 'Sound off',
@@ -217,7 +217,7 @@ export const WORDS = {
     },
   },
   tutorial: [
-    'You run an AI lab for 6 rounds. Each round is two years.',
+    'You run an AI lab for the next 7 years.',
     'Click an ability.',
     'End the turn.',
     'Sign one order.',

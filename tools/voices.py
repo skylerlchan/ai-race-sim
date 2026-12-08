@@ -23,7 +23,7 @@ CHAIN = ("highpass=f=85,equalizer=f=220:t=q:w=1.0:g=-2.5,equalizer=f=3200:t=q:w=
          "deesser=i=0.35,acompressor=threshold=-20dB:ratio=4:attack=4:release=90:makeup=4,"
          "aecho=0.9:0.18:14|27:0.10|0.06,loudnorm=I=-16:TP=-1.5:LRA=7,alimiter=limit=-1dB:level=disabled")
 
-# Cast on ElevenLabs (2026-12-08): narrator "Brian", pitched down 5% with ffmpeg. Ten headlines, in order: Madison Ray, Connery, Mira, Newscaster Steve, Jay, Mattstead, Madison Ray, Connery, Mira, Jay.
+# Cast on ElevenLabs (2026-12-08): narrator "Nathaniel - Deep, Meditative and Mellow" (pFQStpMdprGFILRDrWR2), no pitch change. Ten headlines, in order: Madison Ray, Connery, Mira, Newscaster Steve, Jay, Mattstead, Madison Ray, Connery, Mira, Jay.
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VOICE, RATE, PITCH = "en-US-ChristopherNeural", "-8%", "-6Hz"  # the narrator
 ANCHORS = [("en-US-AriaNeural", "+8%", "+0Hz"), ("en-US-GuyNeural", "+8%", "-2Hz")]  # two news anchors, alternating

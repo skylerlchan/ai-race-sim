@@ -738,3 +738,20 @@ body { background: var(--bg); color: var(--txt); }
 .phase-menu .logo { top: 8%; font-size: clamp(26px, 3.6vw, 52px); }
 .hero { top: 15%; transform-origin: 50% 0; }
 .phase-menu .hero { transform: translate(-50%, 0) scale(0.5); }
+
+/* ---- BREAKING NEWS: red slam on every cut, a hard lower third, a red ticker ---- */
+.card.on::before { content: "BREAKING NEWS"; position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #d10a1e; color: #fff; font: 800 clamp(48px, 11vw, 170px)/1 var(--disp); letter-spacing: 0.04em; font-style: italic; animation: slam 0.75s cubic-bezier(.7,0,.2,1) both; pointer-events: none; }
+@keyframes slam { 0% { clip-path: inset(0 100% 0 0); } 22% { clip-path: inset(0 0 0 0); } 70% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+.card.on::after { content: ""; position: absolute; inset: 0; z-index: 4; background: #ff1a33; mix-blend-mode: screen; opacity: 0; animation: redflash 0.9s 0.6s ease-out both; pointer-events: none; }
+@keyframes redflash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+.third { padding: 0; background: none; border: 0; bottom: 64px; }
+.card.on .third { animation: thirdin 0.4s 0.55s cubic-bezier(.2,.9,.2,1) both; }
+.tagb { margin-left: 5vw; padding: 7px 20px 5px; font: 800 clamp(18px, 2.3vw, 32px)/1 var(--disp); font-style: italic; letter-spacing: 0.1em; background: #d10a1e; box-shadow: 0 0 30px rgb(227 18 43 / 0.7); animation: tagpulse 0.9s steps(2) infinite; }
+@keyframes tagpulse { 50% { background: #ff2a44; } }
+.third h2 { margin: 0; padding: 12px 5vw 10px; background: #fff; color: #0a0d14; font-size: clamp(26px, 4vw, 54px); border-left: 14px solid #d10a1e; }
+.third p { padding: 8px 5vw; background: #0a1020; color: #cfdcf0; font-size: clamp(14px, 1.5vw, 20px); letter-spacing: 0.06em; text-transform: uppercase; }
+.ticker { background: #7d0612; border-top: 3px solid #ff2a44; } .ticker span { color: #fff; font-weight: 600; border-right-color: #fff; }
+.ticker::before { content: "BREAKING"; position: relative; z-index: 2; align-self: stretch; display: grid; place-items: center; padding: 0 22px; background: #fff; color: #d10a1e; font: 800 20px var(--disp); font-style: italic; letter-spacing: 0.12em; }
+.ticker div { animation-duration: 26s; }
+.bug { background: #d10a1e; color: #fff; font-size: 15px; padding: 8px 14px; } .bug i { background: #fff; }
+.win { top: 6%; }

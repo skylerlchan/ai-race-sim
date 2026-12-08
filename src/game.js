@@ -2,7 +2,7 @@
 // No player-facing text lives here. Abilities follow the AI 2027 report. Crises and the geopolitics
 // branch follow AI 2040: Plan A. "compute" is the player's money, in billions of dollars.
 
-export const ROUNDS = 6; // six rounds of two years each. Where the lab stands after the last one is the ending.
+export const ROUNDS = 7; // seven rounds, one year each: 2027 to 2033. Where the lab stands after the last one is the ending.
 export const GOAL = 10; // the AI level that counts as recursive self-improvement
 export const RIVAL_GOAL = 100; // the rival's hidden progress; it shows as a level out of 10
 export const STRAIN = 10; // strain points that cost one AI level
@@ -140,7 +140,7 @@ function fund(s) {
 // The game opens at the end of 2026. Each year after that takes two turns.
 // One turn is one month. The game opens in December 2026.
 export const monthOf = (turn) => ({ m: (11 + turn - 1) % 12, y: 2026 + Math.floor((11 + turn - 1) / 12) });
-export const yearAt = (turn) => 2026 + 2 * (turn - 1);
+export const yearAt = (turn) => 2026 + turn;
 export const yearOf = (s) => yearAt(s.turn);
 export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
 export function statusOf(s, id) {

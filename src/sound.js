@@ -108,6 +108,7 @@ export const sfx = {
   loss: () => { tone({ freq: 220, to: 41, dur: 2.4, gain: 0.25, type: 'sawtooth' }); noise({ dur: 2.2, gain: 0.12, freq: 300, q: 0.4 }); },
   overtaken: () => { tone({ freq: 330, to: 196, dur: 1.2, gain: 0.16, type: 'triangle' }); tone({ freq: 247, to: 147, dur: 1.6, gain: 0.12, delay: 0.4 }); },
   whoosh: () => { noise({ dur: 0.9, gain: 0.16, freq: 700, q: 0.5 }); tone({ freq: 90, to: 320, dur: 0.7, gain: 0.1, type: 'sawtooth' }); },
+  sting: () => { [[392, 0], [523, 0.13], [784, 0.26]].forEach(([f, d]) => tone({ freq: f, to: f, dur: d ? 0.14 : 0.14, gain: 0.13, delay: d, type: 'sawtooth' })); tone({ freq: 784, to: 784, dur: 0.5, gain: 0.1, delay: 0.4, type: 'sawtooth' }); },
   cut: () => { noise({ dur: 0.14, gain: 0.22, freq: 5200, q: 0.3 }); tone({ freq: 60, to: 40, dur: 0.18, gain: 0.3 }); },
   hit: () => { tone({ freq: 110, to: 36, dur: 0.9, gain: 0.4 }); noise({ dur: 0.35, gain: 0.18, freq: 260, q: 0.4 }); },
   buy: () => { tone({ freq: 660, to: 990, dur: 0.12, gain: 0.12, type: 'triangle' }); tone({ freq: 1320, dur: 0.25, gain: 0.07, delay: 0.08 }); },
@@ -119,7 +120,7 @@ export const sfx = {
 let layers = [];
 export function layer(key, { rate = 1, volume = 1 } = {}) {
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=4`);
+  const a = new Audio(`audio/${key}.mp3?v=6`);
   a.playbackRate = rate;
   a.volume = volume;
   layers.push(a);
@@ -141,7 +142,7 @@ const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim()
 export function say(key, text) {
   stopVoice();
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=4`);
+  const a = new Audio(`audio/${key}.mp3?v=6`);
   a.volume = 1;
   currentVoice = a;
   // lower the music while someone is speaking
@@ -248,7 +249,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.9, news: 4.6, crisis: 28.6, question: 28.8, title: 34.2, menu: 37.8 };
+export const INTRO = { welcome: 0.9, news: 4.6, crisis: 60.5, question: 60.7, title: 66.1, menu: 69.7 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;
