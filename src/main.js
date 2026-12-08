@@ -85,13 +85,13 @@ function effects(fx, state, why = {}, ev = '') {
       const lb = levelOf(to);
       stuck = la === lb;
       bar = `${segs(state[k], to)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
-      if (state[k] + v > 5) { stuck = false; bar = `${segs(state[k], 5)}<b class="past">${esc(W.past5)}</b>`; } // this row is what shuts the lab down
+      if (state[k] + v > 5) { stuck = false; bar = `${segs(5, 5, 5, 'breach')}<b class="past">${esc(W.past5)}</b>`; } // this row is what shuts the lab down
     } else if (state && k === 'income') {
       const la = bankLevel(state);
       const lb = bankLevel(after(state, { income: v }));
       stuck = la === lb;
       bar = `${segs(la, lb)}<b>${esc(W.lv)} ${stuck ? la : `${la}→${lb}`}</b>`;
-      if (v < 0 && state.income + v < 1) { stuck = false; bar = `${segs(la, 5)}<b class="past">${esc(W.past5)}</b>`; }
+      if (v < 0 && state.income + v < 1) { stuck = false; bar = `${segs(5, 5, 5, 'breach')}<b class="past">${esc(W.past5)}</b>`; }
     } else if (state && k === 'cap') {
       const to = after(state, { cap: v }).cap;
       bar = `${segs(state.cap, to, GOAL, 'xp')}<b>${to === state.cap ? esc(W.noChange) : `${esc(W.lv)} ${state.cap}→${to}`}</b>`;
@@ -125,7 +125,7 @@ function orderRows(fx, state, why = {}, ev = '') {
       past = state[k] + v > 5;
     }
     const d = lb - la;
-    const mark = past ? `<b class="d bad">${esc(W.past5)}</b>` : d ? `<b class="d ${d > 0 ? 'bad' : 'good'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</b>` : '<b class="d none">·</b>';
+    const mark = past ? `<b class="d bad breachmark">${segs(5, 5, 5, 'breach')}${esc(W.past5)}</b>` : d ? `<b class="d ${d > 0 ? 'bad' : 'good'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</b>` : '<b class="d none">·</b>';
     const e = ev && EVIDENCE[`${ev}.${k}`];
     const src = e || (ev && EVIDENCE[RELATED[`${ev}.${k}`]]);
     const text = e?.reason ?? why[k];
@@ -194,15 +194,14 @@ function meterTip(k) {
 let breach = null;
 const BREACH_MS = 3400;
 function breachSegs() {
-  const full = Array.from({ length: 5 }, (_, i) => `<i class="seg l${i + 1}"><u style="width:100%"></u></i>`).join('');
-  return `<span class="segs breached" style="grid-template-columns:repeat(5,1fr) 1.6fr">${full}<i class="seg over"><em>${esc(W.breached)}</em></i></span>`;
+  return segs(5, 5, 5, 'breach');
 }
 function breachBanner() {
-  return `<div class="breachveil"><div class="breachcard"><small>${esc(W.breached)}</small><h2>${esc(meterName(breach))} <b>6 / 5</b></h2><p>${esc(W.breachWhy)}</p></div></div>`;
+  return `<div class="breachveil"><div class="breachcard"><small>${esc(W.breached)}</small><h2>${esc(meterName(breach))}</h2><p>${esc(W.breachWhy)}</p></div></div>`;
 }
 
 function meter(m, pv) {
-  if (breach === m) return `<div class="meter lv5 isbreach">${meterTip(m)}<div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b></b></div>${breachSegs()}</div>`;
+  if (breach === m) return `<div class="meter lv5 isbreach">${meterTip(m)}<div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b class="breachtag">${esc(W.breached)}</b></div>${breachSegs()}</div>`;
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
@@ -217,7 +216,7 @@ function needText(n) {
 
 // The fourth risk. It rises as yearly profit falls.
 function moneyMeter(pv) {
-  if (breach === 'income') return `<div class="meter lv5 isbreach">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${breachSegs()}</div>`;
+  if (breach === 'income') return `<div class="meter lv5 isbreach">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b class="breachtag">${esc(W.breached)}</b></div>${breachSegs()}</div>`;
   const lv = bankLevel(g);
   const to = pv ? bankLevel({ income: pv.income ?? g.income }) : lv;
   return `<div class="meter lv${lv} ${to > lv ? 'hit' : ''}" tabindex="0">${meterTip('income')}<div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b></b></div>${segs(lv, to)}</div>`;

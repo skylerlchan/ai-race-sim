@@ -322,7 +322,7 @@ export const WORDS = {
   yearThen: 'Then the year ends:',
   yearRival: 'A rival lab breaks through. Peer risk +1.',
   yearIncident: 'Your AI causes an incident. Unrest +1, Bankruptcy +1.',
-  breachWhy: 'It went past 5. That shut your lab down.',
+  breachWhy: 'It was already full. This pushed it over, and your lab shut down.',
   // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
   // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.
   stories: {
@@ -349,7 +349,7 @@ export const WORDS = {
     sign: (n) => `Sign “${n}”`,
     end: 'End the year',
   },
-  past5: 'PAST 5',
+  past5: 'BREACH',
   pastFive: 'went past 5',
   nextYear: 'next year funding',
   start: 'Start',
