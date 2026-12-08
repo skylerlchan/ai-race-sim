@@ -27,6 +27,7 @@ let screen = 'intro'; // intro | play
 let seenIntro = false;
 let g = null;
 let sel = null; // selected ability
+let shipped = false; // the incident came from the failed model the tutorial shipped
 let flash = null; // 'accident' | 'blocked' | 'evolve' | 'drain'
 let drained = 0; // AI XP lost to high risk levels on the last turn
 let just = null; // ability unlocked a moment ago
@@ -240,7 +241,8 @@ function dilemma() {
   const w = W.dilemmas[g.dilemma];
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
   const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
-  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o], `${g.dilemma}.${o}`)}</span>
+  const shut = tut === 3 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
+  const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g, W.why[g.dilemma]?.[o], `${g.dilemma}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
@@ -329,9 +331,8 @@ function tutorial() {
   const pips = tut === 1 ? `<span class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></span>` : '';
   const next = tut === 0 ? `<button class="tnext" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button>` : '';
   const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
-  const extra = tut === 3 ? `<div class="pointer"><div class="bob">${arrow}</div></div>` : ''; // the scenario has two orders: one arrow each
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
-    <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}${next}</span>${arrow}</div></div>${extra}</div>`;
+    <div class="pointer"><div class="bob"><span class="ptag">${esc(line)}${pips}${next}</span>${arrow}</div></div></div>`;
 }
 
 function ending() {
@@ -388,7 +389,7 @@ function renderPlay() {
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
-      <div class="boardwrap">${board()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
+      <div class="boardwrap">${board()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(shipped ? W.shippedIncident : W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
       <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
@@ -397,7 +398,7 @@ function renderPlay() {
     // everything is blacked out except the one thing to press, and an arrow points at it
     const unlockBtn = tut === 1 && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
-    const aims = tut === 3 ? [...app.querySelectorAll('.signline')] : [unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target)];
+    const aims = tut === 3 ? [app.querySelector('.opt-a .signline')] : [unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target)];
     const tutEl = app.querySelector('.tut');
     app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
     // The screen slides in when a game starts, so the spotlight follows its target every frame
@@ -453,7 +454,7 @@ function renderPlay() {
   // An order is not clicked. The player signs it: press and hold, and the pen writes the signature for you.
   // Let go early and the ink pulls back. The scratch of the pen follows its speed.
   signOrder = null;
-  app.querySelectorAll('.signline').forEach((line) => {
+  app.querySelectorAll('.order:not(.locked) .signline').forEach((line) => {
     const opt = line.dataset.sign;
     const order = line.closest('.order');
     const path = line.querySelector('path');
@@ -489,7 +490,7 @@ function renderPlay() {
         sound.stopVoice();
         const r = answer(g, opt);
         g = r.state;
-        if (tut === 3) tut = null;
+        if (tut === 3) { tut = null; g.forceIncident = true; } // the model that failed its test causes an incident next year
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
         settle(r.events);
       }, 1250);
@@ -573,6 +574,7 @@ function turn() {
   sel = null;
   if (tut != null && tut < 3) tut = g.phase === 'dilemma' ? 3 : null;
   drained = r.events.find((e) => e.type === 'drain')?.amount ?? 0;
+  shipped = r.events.some((e) => e.shipped);
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();

@@ -208,10 +208,12 @@ export function endTurn(state) {
   fund(s);
   s.compute += revenue(s);
 
-  if (rng(s) < INCIDENT[level(s, 'risk')]) {
+  const forced = s.forceIncident; // set by the tutorial after the player ships the failed model
+  s.forceIncident = false;
+  if (rng(s) < INCIDENT[level(s, 'risk')] || forced) {
     s.accidents++;
     apply(s, { unrest: 1, income: -1 });
-    events.push({ type: 'accident' });
+    events.push({ type: 'accident', shipped: forced });
     s.log.push({ t: s.turn, k: 'accident' });
   }
 
@@ -233,6 +235,7 @@ export function endTurn(state) {
     s.phase = 'crisis';
     return { state: s, events };
   }
+  if (forced) return { state: s, events }; // the incident is the whole story of this year: no scenario covers it
   // the scenario depends on what the lab just built and on its worst risk
   const worst = METERS.reduce((a, m) => (s[m] > s[a] ? m : a), 'risk');
   const pool = [];

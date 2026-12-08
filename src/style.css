@@ -834,3 +834,7 @@ body { background: var(--bg); color: var(--txt); }
 .tnext:hover { background: #000; }
 body[data-tut="1"] .btag rect { animation: tagpulse 1.3s ease-in-out infinite; }
 @keyframes tagpulse { 50% { stroke-opacity: 1; stroke-width: 2.4; filter: drop-shadow(0 0 6px var(--b)); } }
+
+/* Tutorial: the safe order is shut, so the first scenario always ships the failed model. */
+.modal .choices .order.locked { opacity: 0.28; filter: grayscale(1); pointer-events: none; }
+.modal .choices .order.locked .signline small, .modal .choices .order.locked .pen { visibility: hidden; }
