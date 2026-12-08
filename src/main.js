@@ -162,7 +162,6 @@ function leftPanel() {
   const pv = preview();
   const drain = drainOf(g);
   return `<section class="riskbar">
-    <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
     ${moneyMeter(pv)}
     <span></span>
@@ -381,8 +380,8 @@ function renderPlay() {
     ${topbar()}
     ${leftPanel()}
     <div class="mid">
-      <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
-      <aside class="rightcol">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
+      <div class="boardwrap">${board()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${revenue(g)}B ${esc(W.perTurn)}</small></div>${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
+      <aside class="rightcol">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></aside>
     </div>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
   </div>`;

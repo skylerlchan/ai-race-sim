@@ -814,3 +814,8 @@ body { background: var(--bg); color: var(--txt); }
 
 /* the tutorial spotlight is placed every frame by main.js, so it needs no transition of its own */
 .tut .shade, .tut .spot { transition: none; }
+
+/* ---- indicators with no heading; cash sits in the board's bottom-left corner ---- */
+.riskbar { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 22px; }
+.riskbar > span:empty { display: none; }
+.boardwrap > .wallet { position: absolute; left: 14px; bottom: 14px; z-index: 3; padding: 8px 14px; }
