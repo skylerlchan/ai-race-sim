@@ -71,6 +71,13 @@ function segs(before, to = before, n = 5, kind = '') {
 
 // What a move does, drawn as bars. With no state it lists plain numbers.
 // why: the working reason per stat. ev: the key prefix into EVIDENCE, where a real quote replaces the working reason.
+// Reasons and sources stay folded under each row until the player clicks it. The open rows are remembered across redraws.
+const openRows = new Set();
+const rowAttrs = (key, has) => (has ? ` more ${openRows.has(key) ? 'open' : ''}" data-row="${esc(key)}" tabindex="0" role="button` : '');
+const toggleRow = (r) => { const k = r.dataset.row; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); r.classList.toggle('open', openRows.has(k)); };
+document.addEventListener('click', (e) => { const r = e.target.closest?.('.more[data-row]'); if (r && !e.target.closest('a')) { toggleRow(r); sound.sfx.click(); } });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.more[data-row]')) { e.preventDefault(); toggleRow(e.target); } });
+
 function effects(fx, state, why = {}, ev = '', split = false) {
   const out = [];
   const flat = []; // rows whose bar is already at its end. Shown only when nothing else would be.
@@ -106,7 +113,7 @@ function effects(fx, state, why = {}, ev = '', split = false) {
     const src = e || r;
     const link = src ? ` <a href="${esc(src.url)}" target="_blank" rel="noopener">${icon('link', 11)} ${esc(src.source)}</a>` : '';
     const said = reason || src ? `<span class="why">${esc(e?.reason ?? reason ?? '')}${link}</span>` : '';
-    (stuck ? flat : out).push((good ? '\u0001' : '\u0002') + `<span class="fxrow ${good ? 'good' : 'bad'}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
+    (stuck ? flat : out).push((good ? '\u0001' : '\u0002') + `<span class="fxrow ${good ? 'good' : 'bad'}${rowAttrs(`${ev}.${k}`, !!said)}">${icon(k, 15)}<em>${esc(W.stats[k])}</em>${bar}${said}</span>`);
   }
   const rows = out.length ? out : flat; // each row starts with a marker: \u0001 a gain, \u0002 a cost
   const of = (mark) => rows.filter((r) => r[0] === mark).map((r) => r.slice(1)).join('');
@@ -139,7 +146,7 @@ function orderRows(fx, state, why = {}, ev = '', res = null, blown = null) {
     const src = e || (ev && fx[k] && EVIDENCE[RELATED[`${ev}.${k}`]]);
     const text = [fx[k] ? (e?.reason ?? why[k]) : null, ywhy[k]].filter(Boolean).join(' ');
     const link = [src, ysrc[k]].filter(Boolean).filter((x, i, all) => all.indexOf(x) === i).map((x) => ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)} ↗</a>`).join('');
-    return `<span class="orow">${icon(k, 15)}<em>${esc(W.stats[k])}</em><span class="obar">${bar}</span>${text || link ? `<small class="oreason">${esc(text)}${link}</small>` : ''}</span>`;
+    return `<span class="orow${rowAttrs(`${ev}.${k}`, !!(text || link))}">${icon(k, 15)}<em>${esc(W.stats[k])}</em><span class="obar">${bar}</span>${text || link ? `<small class="oreason">${esc(text)}${link}</small>` : ''}</span>`;
   }).join('');
 }
 
@@ -288,13 +295,17 @@ function board() {
   </svg>`;
 }
 
+// The pen stroke drawn when the player holds to sign: an order, or an ability.
+const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
+let signAbility = null; // signs the selected ability from the keyboard
+
 function info() {
   if (!sel) return '<div class="info empty"></div>';
   const t = TECHS[sel];
   const st = statusOf(g, sel);
   const cost = costOf(g, sel);
   const kills = st === 'ready' && shutBy(buy(g, sel));
-  const action = st === 'ready' ? `<button class="unlock ${kills ? 'danger' : ''}" id="unlock">${esc(W.unlock)} $${cost}B</button>`
+  const action = st === 'ready' ? `<div class="signline unlocksign ${kills ? 'danger' : ''}" id="unlock" data-sign=""><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)} · <b>$${cost}B</b></small></div>`
     : st === 'poor' ? `<span class="cant">${esc(W.need(cost - g.compute))}</span>`
     : st === 'gated' ? `<span class="cant gatedmsg">${icon('lock', 14)} ${esc(W.gated)}. ${unmet(g, sel).map((u) => `${esc(W.needs)} ${esc(W.stats[u.stat])} ${esc(W.levelMax(u.max))}`).join('. ')}</span>`
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
@@ -381,7 +392,6 @@ function dilemma() {
   const why = W.why[id] ?? W.whyCrisis[id];
   const intro = W.dilemmaIntro?.[id] ?? W.crisisIntro?.[id];
   // A made-up signature in fast cursive: a tall looped capital, a run of loops and ascenders, then an underline swept back under it all.
-  const SIG = 'M14 42C4 36 8 2 30 4C46 6 36 24 22 31C14 35 12 40 20 38C28 36 34 22 40 26C44 30 40 36 46 34C52 32 54 22 50 22C46 22 48 34 56 34C64 34 66 6 72 8C76 10 70 34 76 34C82 34 84 24 88 26C92 28 88 36 94 34C100 32 102 24 98 24C94 24 96 36 104 34C112 32 116 4 122 6C128 8 118 36 126 34C132 32 136 26 140 28C144 30 142 36 148 34C156 32 160 14 166 16C170 18 164 36 172 36C180 36 186 26 190 30C196 36 200 44 180 44C150 44 80 42 40 46C30 47 24 44 30 42';
   const shut = tut === 4 ? 'b' : null; // the tutorial forces the risky order, so the player sees what risk costs
   const res = { a: answer(g, 'a'), b: answer(g, 'b') };
   const kill = { a: shutBy(res.a.state), b: shutBy(res.b.state) };
@@ -448,7 +458,7 @@ function worldEnding() {
 // The ? replay ends on a slide: an example scenario, shown flat, so nothing has to be signed.
 function helpSlide() {
   const d = DILEMMAS.test, w = W.dilemmas.test;
-  const opt = (o, n) => `<div class="hopt"><kbd>${n}</kbd><b>${esc(w[o])}</b><small>${esc(W.signHere)}</small></div>`;
+  const opt = (o, n) => `<div class="hopt"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="orows">${orderRows(d[o], g, W.why.test?.[o], `test.${o}`)}</span>${PH.orders.test?.[o] ? `<p class="olens"><b>${esc(PH.orders.test[o].lens)}:</b> ${esc(PH.orders.test[o].line)}</p>` : ''}<small>${esc(W.signHere)}</small></div>`;
   return `<div class="tut slidemode"><div class="hslide enter">
     <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.example)}</small><h2>${esc(w.title)}</h2></div></div>
     <div class="hopts">${opt('a', 1)}${opt('b', 2)}</div>
@@ -471,7 +481,7 @@ function tutorial() {
   const demo = tut === 1 ? `<span class="breachkick" aria-hidden="true">${segs(5, 5, 5, 'breach')}<b class="breachtag">${esc(W.pastFive)}</b></span>` : '';
   const arrow = `<span class="tarrow">${icon('arrow', 40)}</span>`;
   return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div>
-    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 || tutHelp || tut === 5 ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp || tut === 5 ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
+    <div class="pointer"><div class="bob"><span class="ptag ${tut <= 1 || tut === 4 || tutHelp || tut === 5 || line === W.tutUnlock ? 'wide' : ''}">${demo}<span class="pline">${esc(line)}</span>${pips}${next}</span>${arrow}</div></div>${tutHelp || tut === 5 ? '' : `<button class="tskip" id="tutskip">${esc(W.skipTutorial)}</button>`}</div>`;
 }
 
 // Pause: resume, or wipe the game and start over from year one.
@@ -675,22 +685,22 @@ function renderPlay() {
   app.querySelectorAll('.node').forEach((n) => {
     const id = n.dataset.tech;
     const pick = () => {
-      if (sel === id) { unlockSelected(); return; } // a second click on the same ability unlocks it
+      if (sel === id) return; // an ability is unlocked by signing for it, never by a second click
       sel = id;
       sound.sfx.hover();
       render();
     };
     n.addEventListener('click', pick);
-    n.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); pick(); } });
+    n.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); if (sel === id) signAbility?.(); else pick(); } }); // keyboard: Enter selects, Enter again signs
   });
-  document.getElementById('unlock')?.addEventListener('click', unlockSelected);
   document.getElementById('end').addEventListener('click', turn);
   // An order is not clicked. The player signs it: press and hold, and the pen writes the signature for you.
   // Let go early and the ink pulls back. The scratch of the pen follows its speed.
-  signOrder = null;
-  app.querySelectorAll('.order:not(.locked) .signline').forEach((line) => {
+  signOrder = null; signAbility = null;
+  app.querySelectorAll('.order:not(.locked) .signline, .info .signline').forEach((line) => {
     const opt = line.dataset.sign;
-    const order = line.closest('.order');
+    const order = line.closest('.order, .info');
+    const ability = order.classList.contains('info'); // an ability card: the same pen, and signing unlocks it
     const path = line.querySelector('path');
     const pen = line.querySelector('.pen');
     const len = path.getTotalLength();
@@ -717,6 +727,7 @@ function renderPlay() {
       order.classList.remove('holding');
       order.classList.add('signed');
       if (navigator.vibrate) navigator.vibrate([12, 40, 28]);
+      if (ability) { sound.sfx.flourish(); setTimeout(unlockSelected, 380); return; }
       app.querySelectorAll('.order').forEach((o) => { if (o !== order) o.classList.add('discard'); });
       sound.sfx.flourish();
       setTimeout(() => sound.sfx.stamp(), 180);
@@ -751,7 +762,7 @@ function renderPlay() {
       else { lastAt = null; order.classList.remove('holding'); }
     };
     const press = (e) => {
-      if (busy || e.target.closest('a')) return;
+      if (busy || e.target.closest('a, .more')) return; // a row opens its reason, it does not sign
       e.preventDefault();
       order.setPointerCapture?.(e.pointerId);
       held = true; heldFor = 0;
@@ -767,13 +778,13 @@ function renderPlay() {
       sound.scribble(0);
       order.classList.remove('holding');
     };
-    order.addEventListener('pointerdown', press);
+    (ability ? line : order).addEventListener('pointerdown', press);
     order.addEventListener('pointerup', release);
     order.addEventListener('pointercancel', release);
     order.addEventListener('lostpointercapture', release);
     // Keys 1 and 2 hold the pen until the signature is done.
     const auto = () => { if (busy) return; held = true; heldFor = 0; order.classList.add('holding'); sound.sfx.penDown(); last = performance.now(); raf = requestAnimationFrame(frame); };
-    (signOrder ??= {})[opt] = auto;
+    if (ability) signAbility = auto; else (signOrder ??= {})[opt] = auto;
     draw(0);
   });
   bindRuns(app);
