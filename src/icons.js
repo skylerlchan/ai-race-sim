@@ -35,6 +35,14 @@ const P = {
 };
 P.money = '<path d="M12 2.5v19M16.5 7.5c-1-1.6-2.5-2.2-4.5-2.2-2.6 0-4.6 1.2-4.6 3.2 0 4.7 9.6 2.1 9.6 6.8 0 2-2 3.3-5 3.3-2.3 0-4.1-.8-5.1-2.3"/>';
 P.compute = P.money; P.env = P.leaf;
+P.risk = P.accident;
+P.unrest = '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M2.5 20c0-4 2.5-6 5.5-6s5.5 2 5.5 6M14.5 14.4c.6-.2 1.3-.4 2-.4 2.8 0 5 1.9 5 5.5"/>';
+P.tension = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18"/>';
+P.radar = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.3-6.3"/>';
+P.wall = '<rect x="3" y="6" width="18" height="12"/><path d="M3 12h18M9 6v6M15 6v6M6 12v6M12 12v6M18 12v6"/>';
+P.scan = '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/>';
+P.bolt = '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>';
+P.switch = '<path d="M12 3v9M6.5 6.5a8 8 0 1011 0"/>';
 P.acc = P.accident; P.income = P.compute; P.growth = P.cap; P.rivalStep = P.rival; P.theftProof = P.lock;
 
 const WRAP = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';

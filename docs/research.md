@@ -76,3 +76,14 @@ Two items predate the list above. Both are widely reported public documents.
 - May 30, 2023. Center for AI Safety, "Statement on AI Risk": mitigating the risk of extinction from AI should be a global priority. https://www.safe.ai/work/statement-on-ai-risk
 
 The other four headlines come from items 5, 3, 7 and 11 in the list above.
+
+## AI 2040: Plan A, read Dec 8, 2026
+
+Source: https://ai-2040.com/ and https://ai-2040.com/summary (AI Futures Project). I could read the summary, the 2027 and 2028 chapters, and the "Incremental AI Policy Wishlist". Later chapters did not load as text, so crises after 2028 use the chapter headings only.
+
+Used in the game:
+- Compute tracking, export control enforcement, verification R&D: the geopolitics branch. The source says new export controls "exacerbate the US/China race", so that ability raises tension.
+- Public model specifications and whistleblowers: the society branch.
+- Self-destruct switches on datacenters ("mutually assured compute destruction"): the kill switch ability.
+- 2027: "datacenters using too much water" is the first crisis. 2028: "AI on the Ballot" is the second.
+- Covert AI projects: the crisis that compute tracking answers.

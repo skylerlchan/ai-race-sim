@@ -1,6 +1,6 @@
 # AI Race Dilemma
 
-A browser strategy game for the SPI 365 Tech/Ethics final creative assignment. You run an AI lab. Each turn you spend compute on a tech tree, then answer one dilemma. A rival lab advances every turn.
+A browser strategy game for the SPI 365 Tech/Ethics final creative assignment. You run an AI lab. Each turn you spend money on a tech tree, then answer one scenario. A rival lab advances every turn.
 
 ## Play
 
@@ -15,15 +15,18 @@ Or run `python3 -m http.server 8947 --bind 127.0.0.1` and open http://127.0.0.1:
 
 ## Rules
 
-- The goal: release superintelligence safely. Reach 100 AI XP before the rival lab, with an incident rate of 15% or lower.
+- The goal: release superintelligence safely. Reach 100 AI XP before the rival lab, with AI risk at level 3 or lower.
+- The game opens at the end of 2026. The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
 - Money, in billions of dollars, buys abilities. Crossing 40, 60 and 80 AI XP brings investor money.
-- Three branches: intelligence, safety, society. Abilities follow the AI 2027 report.
-- Three things can end the game: incident rate, stability, and the rival. Environmental damage drains stability every turn.
-- The riskiest intelligence abilities stay locked until safety and stability are high enough.
-- Most turns end in a dilemma with two choices. Every third turn a crisis arrives. Crises follow the year-by-year outline of AI 2040: Plan A, and each one tests something you did or did not build.
-- The right panel shows the next crisis and whether you are ready.
-- At 100 the game shows the world you built. Six traits depend on how you got there, and they grade it as a utopia, a fragile peace, or a gilded cage.
-- After a win you can keep going. The game then runs until you lose.
+- Four branches: intelligence, safety, society, geopolitics. Abilities follow the AI 2027 report and the Plan A recommendations in AI 2040 (compute tracking, export controls, verification, an international deal, datacenter kill switches).
+- Four risks, each with five levels: AI risk, unrest, environment, geopolitics. Lower is better for all four.
+- Level 4 costs 2 AI XP every turn. Level 5 costs 5. Two turns in a row at level 5 ends the game for AI risk, unrest and geopolitics.
+- Intelligence raises the risks, and a stronger AI raises them every turn by itself. The test checks that nobody wins without touching level 4.
+- High geopolitical tension makes the rival faster. Spying and sabotage slow the rival and raise tension.
+- Most turns end in a scenario with two choices. The scenario leans toward what you just built and your worst risk.
+- Every third turn a crisis arrives, in the order of AI 2040: Plan A. You see it one turn ahead, or always with compute tracking.
+- At 100 the game shows the world you built. Six traits grade it as a utopia, a fragile peace, or a gilded cage.
+- After a win you can keep going.
 
 All numbers are in `src/game.js`. They encode an argument. Change them if your argument is different.
 
