@@ -228,6 +228,40 @@ function held(cap, safety) {
     <rect x="0" y="300" width="${W}" height="40" fill="#0b0e17"/>`);
 }
 
+// The world the player built, drawn from how they got to 100.
+// clean: little environmental damage. calm: a stable society. shared: wealth is shared. safe: the AI is under control.
+export function drawWorld({ clean, calm, shared, safe, cap = 100, safety = 60 }) {
+  const sky = clean ? ['#2c6fb8', '#9fd4f5', '#ffe9b8'] : ['#3a3028', '#8a6a48', '#c98a4a'];
+  const hill = clean ? '#1f6b46' : '#3b3326';
+  const hill2 = clean ? '#2c8a58' : '#4a4030';
+  const r = rnd(41);
+  let trees = '';
+  for (let i = 0; i < 22; i++) {
+    const x = 20 + r() * 760; const y = 262 + r() * 40; const s = 0.7 + r() * 0.8;
+    trees += clean
+      ? `<g class="sway" style="animation-delay:${(r() * 3).toFixed(1)}s;transform-origin:${x.toFixed(0)}px ${y.toFixed(0)}px"><path d="M${x} ${y}v${-14 * s}" stroke="#3a2a1a" stroke-width="2.5"/><circle cx="${x}" cy="${y - 20 * s}" r="${9 * s}" fill="#3fbf78"/></g>`
+      : (i % 3 === 0 ? `<path d="M${x} ${y}v${-16 * s}M${x} ${y - 9 * s}l${5 * s} ${-5 * s}M${x} ${y - 12 * s}l${-4 * s} ${-4 * s}" stroke="#241c14" stroke-width="2" fill="none"/>` : '');
+  }
+  let city = '';
+  [[250, 44, 120], [300, 56, 170], [362, 40, 140], [408, 62, 200], [476, 46, 150], [528, 50, 110]].forEach(([x, w, h], i) => {
+    city += tower(x, w, h, 60 + i, { lit: calm ? 0.7 : 0.18, color: calm ? '#fff0b8' : '#ff7a5c', base: 268, cls: calm ? 'steady' : 'flicker' });
+  });
+  const smog = clean ? '' : `<g filter="url(#softer)" opacity=".75"><ellipse class="drift" cx="300" cy="120" rx="220" ry="34" fill="#5a4630"/><ellipse class="drift" style="animation-delay:-6s" cx="560" cy="150" rx="200" ry="30" fill="#4a3a28"/></g>
+    ${[120, 660, 710].map((x, i) => `<rect x="${x}" y="196" width="16" height="74" fill="#1c1712"/><ellipse class="pulse" style="animation-delay:${i * 0.6}s" cx="${x + 8}" cy="186" rx="20" ry="12" fill="#6a5640" filter="url(#soft)"/>`).join('')}`;
+  const walls = shared ? '' : `<path d="M230 268V236h350v32" fill="none" stroke="#11131a" stroke-width="7"/>${[250, 300, 350, 400, 450, 500, 550].map((x) => `<path d="M${x} 236v-9" stroke="#11131a" stroke-width="3"/>`).join('')}`;
+  const homes = [60, 110, 160, 620, 680, 740].map((x, i) => `<path d="M${x} 300v-16l12-10 12 10v16z" fill="#12161f"/><rect x="${x + 8}" y="${288}" width="7" height="8" fill="${shared ? '#ffe9a8' : '#2a2620'}" class="${shared ? 'steady' : ''}" style="animation-delay:${i * 0.4}s"/>`).join('');
+  const birds = clean ? [[150, 70], [182, 58], [214, 74]].map(([x, y], i) => `<path class="bird" style="animation-delay:${i * 0.4}s" d="M${x} ${y}q8-8 14 0q6-8 14 0" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round"/>`).join('') : '';
+  return wrap('world', `<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".65" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#wsky)"/>
+    <g class="sunrise"><circle cx="400" cy="250" r="${clean ? 170 : 120}" fill="url(#sun)" opacity="${clean ? 1 : 0.6}"/><circle cx="400" cy="250" r="30" fill="${clean ? '#fff7dc' : '#e8a060'}"/></g>
+    ${smog}${birds}
+    <path d="M0 262q200-40 400-8t400-14V${H}H0z" fill="${hill2}"/>
+    ${city}${walls}
+    <path d="M0 286q220-26 420-6t380-10V${H}H0z" fill="${hill}"/>
+    ${trees}${homes}
+    ${ai(350, 14, 100, cap, safe ? 90 : 5, safe ? '#ffffff' : '#ff6b78')}`);
+}
+
 export function drawScene(id, { cap = 40, safety = 20 } = {}) {
   return ({ test, loop: () => loop(cap, safety), contract, engineer, treaty, release, loss, overtaken: () => overtaken(cap, safety), held: () => held(cap, safety) })[id]();
 }

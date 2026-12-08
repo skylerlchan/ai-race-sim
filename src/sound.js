@@ -233,7 +233,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.9, news: 5.0, question: 26.6, title: 32.2, menu: 36 };
+export const INTRO = { welcome: 0.9, news: 5.0, crisis: 26.6, question: 35.0, title: 40.6, menu: 44.4 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;
@@ -260,12 +260,16 @@ export function playIntro() {
   }
   for (let i = 0; i < 6; i++) drum(t + 25.4 + i * 0.17, 0.12 + i * 0.05);
   // the last chord, held
-  drum(t + 26.6, 0.7);
-  [26, 38, 45, 50, 53, 57, 62, 65].forEach((m) => voice({ m, t0: t + 26.6, dur: 4.6, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
+  // the crisis section: a pounding pulse under a rising, sour cluster
+  for (let i = 0; i < 12; i++) drum(t + 26.6 + i * 0.7, 0.35 + i * 0.03);
+  [38, 39, 44, 45, 51].forEach((m) => voice({ m, t0: t + 26.6, dur: 8.2, gain: 0.03, attack: 6, release: 0.15, cutoff: 300, sweep: 3800 }));
+  [62, 63, 68].forEach((m) => voice({ m, t0: t + 30.5, dur: 4.3, gain: 0.022, attack: 3.5, release: 0.15, cutoff: 900, sweep: 4200 }));
+  drum(t + 35.0, 0.8);
+  [26, 38, 45, 50, 53, 57, 62, 65].forEach((m) => voice({ m, t0: t + 35.0, dur: 4.6, gain: m < 40 ? 0.1 : 0.036, attack: 0.04, release: 4.5, cutoff: 700, sweep: 3200 }));
   // the title lands on a brighter chord
-  drum(t + 32.2, 0.75);
-  [26, 38, 45, 50, 54, 57, 62, 66, 69, 74, 78].forEach((m) => voice({ m, t0: t + 32.2, dur: 3, gain: m < 40 ? 0.1 : 0.034, attack: 0.04, release: 4.5, cutoff: 800, sweep: 3600 }));
-  introTimers.push(setTimeout(() => playAmbient(), 38500));
+  drum(t + 40.6, 0.75);
+  [26, 38, 45, 50, 54, 57, 62, 66, 69, 74, 78].forEach((m) => voice({ m, t0: t + 40.6, dur: 3, gain: m < 40 ? 0.1 : 0.034, attack: 0.04, release: 4.5, cutoff: 800, sweep: 3600 }));
+  introTimers.push(setTimeout(() => playAmbient(), 47000));
 }
 
 const CHORDS = [[38, 45, 53, 57, 64], [34, 41, 50, 53, 57], [31, 43, 50, 58, 62], [33, 45, 52, 55, 60]];

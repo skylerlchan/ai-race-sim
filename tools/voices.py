@@ -7,12 +7,14 @@ import edge_tts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VOICE, RATE, PITCH = "en-US-ChristopherNeural", "-8%", "-6Hz"  # the narrator
-ANCHOR = ("en-US-GuyNeural", "+12%", "+0Hz")  # the news anchor in the opening montage
+ANCHORS = [("en-US-AriaNeural", "+8%", "+0Hz"), ("en-US-GuyNeural", "+8%", "-2Hz")]  # two news anchors, alternating
 
 DUMP = """
 import { WORDS as W } from './src/words.js';
 const out = { welcome: W.welcome, question: W.subtitle };
 W.news.forEach((n, i) => { out['news-' + i] = n.head + '.'; });
+W.crisis.forEach((c, i) => { out['crisis-' + i] = c.head + '.'; });
+for (const [k, t] of Object.entries(W.crises)) out['event-' + k] = t + '.';
 for (const [k, d] of Object.entries(W.dilemmas)) out['dilemma-' + k] = d.title + '.';
 for (const [k, e] of Object.entries(W.endings)) out['ending-' + k] = e.head + '. ' + e.body;
 console.log(JSON.stringify(out));
@@ -24,7 +26,8 @@ async def main():
     for key, text in lines.items():
         if "[" in text:  # a blank the author has not filled yet
             continue
-        v, r, pt = ANCHOR if key.startswith("news-") else (VOICE, RATE, PITCH)
+        anchor = key.startswith("news-") or key.startswith("crisis-")
+        v, r, pt = ANCHORS[int(key.split("-")[1]) % 2] if anchor else (VOICE, RATE, PITCH)
         await edge_tts.Communicate(text, v, rate=r, pitch=pt).save(str(ROOT / "audio" / f"{key}.mp3"))
         print("ok", key)
 

@@ -52,7 +52,12 @@ export function runIntro(root, { direct = false, onPlay }) {
         <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
       </article>`).join('')}
-      <div class="bug"><i></i>${esc(W.newsLive)} · ${esc(W.newsChannel)}</div>
+      ${W.crisis.map((c, i) => `<article class="card crisis" data-card="${W.news.length + i}">
+        ${c.clips.map((v, j) => `<video class="clip c${j}" src="video/${v}.mp4" muted loop playsinline preload="auto"></video>`).join('')}
+        <div class="redwash"></div>
+        <div class="third"><span class="tagb amber">${esc(W.scenarioTag)}</span><h2>${esc(c.head)}</h2></div>
+      </article>`).join('')}
+      <div class="bug"><i></i><span class="live">${esc(W.newsLive)} · ${esc(W.newsChannel)}</span><span class="sim">${esc(W.scenarioBug)}</span></div>
       <div class="ticker"><div>${[...W.news, ...W.news].map((n) => `<span>${esc(n.date)}: ${esc(n.head)}</span>`).join('')}</div></div>
       <div class="scan"></div>
     </div>
@@ -61,7 +66,6 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="menu">
       <p class="tagline">${esc(W.subtitle)}</p>
       <button class="playbtn" id="go">${esc(W.play)}</button>
-      <p class="foot">${esc(W.disclaimer)}</p>
     </div>
     <button class="skip">${esc(W.skip)}</button>
     <div class="flash"></div>
@@ -86,14 +90,25 @@ export function runIntro(root, { direct = false, onPlay }) {
     const cue = sound.INTRO;
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
-    const each = (cue.question - cue.news) / W.news.length;
+    const each = (cue.crisis - cue.news) / W.news.length;
     W.news.forEach((n, i) => at(cue.news + i * each, () => {
       phase('news');
       cine.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', Number(c.dataset.card) === i));
       sound.sfx.cut();
       sound.say(`news-${i}`, n.head);
     }));
-    at(cue.question, () => { phase('question'); sound.sfx.hit(); sound.say('question', W.subtitle); });
+    const fast = (cue.question - cue.crisis) / W.crisis.length;
+    W.crisis.forEach((c, i) => at(cue.crisis + i * fast, () => {
+      cine.className = 'cine phase-news alarm';
+      cine.querySelectorAll('.card').forEach((el) => {
+        const on = Number(el.dataset.card) === W.news.length + i;
+        el.classList.toggle('on', on);
+        if (on) el.querySelectorAll('video').forEach((v) => { v.currentTime = 0; v.play().catch(() => {}); });
+      });
+      sound.sfx.cut(); sound.sfx.alarm();
+      sound.say(`crisis-${i}`, c.head);
+    }));
+    at(cue.question, () => { cine.querySelectorAll('video').forEach((v) => v.pause()); phase('question'); sound.sfx.hit(); sound.say('question', W.subtitle); });
     at(cue.title, () => { phase('title'); sound.stopVoice(); });
     at(cue.menu, () => menu(false));
   });

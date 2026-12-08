@@ -33,6 +33,8 @@ const P = {
   sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6"/>',
   mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
 };
+P.money = '<path d="M12 2.5v19M16.5 7.5c-1-1.6-2.5-2.2-4.5-2.2-2.6 0-4.6 1.2-4.6 3.2 0 4.7 9.6 2.1 9.6 6.8 0 2-2 3.3-5 3.3-2.3 0-4.1-.8-5.1-2.3"/>';
+P.compute = P.money; P.env = P.leaf;
 P.acc = P.accident; P.income = P.compute; P.growth = P.cap; P.rivalStep = P.rival; P.theftProof = P.lock;
 
 const WRAP = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';

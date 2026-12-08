@@ -8,20 +8,22 @@ Double-click `play.command`. It serves this folder on your own machine and opens
 
 Or run `python3 -m http.server 8947 --bind 127.0.0.1` and open http://127.0.0.1:8947/index.html.
 
-- A title sequence plays first: a news montage of six real, dated AI events with screenshots and links to each source, then the main question, with music and a recorded voice. "Skip" jumps to the menu.
+- A title sequence plays first: a news montage of six real, dated AI events with screenshots and links to each source, then three cards marked "Scenario" with stock footage, then the main question, with music and recorded voices. "Skip" jumps to the menu.
 - To re-record the voice after changing words: `~/.local/py/bin/python tools/voices.py` (free Microsoft Edge neural voices).
 - Glowing hexagons are the abilities you can unlock. Click one, then press "Unlock".
 - Press Space or "End turn". Press 1 or 2 to answer a dilemma.
 
 ## Rules
 
-- The goal: reach 100 AI XP safely before the rival lab does.
-- Five stats: compute, AI XP, safety, accident rate, happiness.
-- Three branches: capability, safety, society. The abilities follow the milestones in the AI 2027 report.
-- Accident rate rises with capability and falls with safety. An accident costs happiness. At capability 70 or more, an accident can end the game.
-- Twelve dilemmas come in random order and repeat.
-- Four endings: lost control, public shutdown, rival first, superintelligence under control.
-- After a win you can keep going. The game then runs until you lose. Score and best score are kept.
+- The goal: release superintelligence safely. Reach 100 AI XP before the rival lab, with an incident rate of 15% or lower.
+- Money, in billions of dollars, buys abilities. Crossing 40, 60 and 80 AI XP brings investor money.
+- Three branches: intelligence, safety, society. Abilities follow the AI 2027 report.
+- Three things can end the game: incident rate, stability, and the rival. Environmental damage drains stability every turn.
+- The riskiest intelligence abilities stay locked until safety and stability are high enough.
+- Most turns end in a dilemma with two choices. Every third turn a crisis arrives. Crises follow the year-by-year outline of AI 2040: Plan A, and each one tests something you did or did not build.
+- The right panel shows the next crisis and whether you are ready.
+- At 100 the game shows the world you built. Six traits depend on how you got there, and they grade it as a utopia, a fragile peace, or a gilded cage.
+- After a win you can keep going. The game then runs until you lose.
 
 All numbers are in `src/game.js`. They encode an argument. Change them if your argument is different.
 
@@ -47,6 +49,7 @@ All numbers are in `src/game.js`. They encode an argument. Change them if your a
 | `docs/research.md` | Sources |
 | `img/` | Screenshots of the six source pages, taken Dec 8, 2026 |
 | `audio/` | Recorded narration |
+| `video/` | Four-second stock clips from Pexels (free license) for the scenario cards |
 | `test/game.mjs` | Plays 900 seeded games: `node test/game.mjs` |
 
 ## Who wrote what
