@@ -77,7 +77,6 @@ export const WORDS = {
   crisisFail: 'You were not ready.',
   continue: 'Continue',
   milestone: (n) => `Milestone reached. Investors send $${n}B.`,
-  envDrag: (n) => `Costs ${n} stability every turn.`,
   risks: 'Risk levels',
   lv: 'Level',
   levelMax: (n) => `level ${n} or lower`,
@@ -86,12 +85,14 @@ export const WORDS = {
   drained: (n) => `High risk cost you ${n} AI XP`,
   lastTurn: 'Level 5. Lower it this turn or the game ends.',
   unknown: 'Unknown',
+  noChange: 'No change',
+  pressure: 'A stronger AI raises the stakes.',
   step: (n) => `Step ${n} of 3`,
   verdictHeading: 'What this shows',
   verdict: 'A lab cannot slow down alone. Once you lose the race, the rival lab has much more control. It is a race that you cannot lose. It is game theory. If the rival builds it first, that is worse. A person you do not know being in control is a problem. Some people do not have the same values. They do not care about humans or survival.',
   disclaimer: 'A simulation. Both labs are invented. Abilities follow the AI 2027 report.',
 
-  stats: { compute: 'Money', cap: 'AI XP', risk: 'AI risk', unrest: 'Unrest', env: 'Environment', tension: 'Geopolitics', income: 'Money', growth: 'AI XP', rival: 'Rival', rivalStep: 'Rival speed', theftProof: 'Theft-proof' },
+  stats: { compute: 'Money', cap: 'AI XP', risk: 'AI risk', unrest: 'Unrest', tension: 'Geopolitics', income: 'Money', growth: 'AI XP', rival: 'Rival', rivalStep: 'Rival speed', theftProof: 'Theft-proof' },
   branches: { cap: 'Intelligence', safety: 'Safety', people: 'Society', geo: 'Geopolitics' },
 
   techs: {
@@ -100,7 +101,7 @@ export const WORDS = {
     s1: 'Red-team tests', s2a: 'Mechanistic interpretability', s2b: 'Weight security', s3a: 'AI monitors', s3b: 'Alignment team',
     s4: 'Readable reasoning', sx: 'Safety staff',
     p1: 'Publish the Spec', p2a: 'Whistleblower protection', p2b: 'Job training', p3a: 'Oversight committee', p3b: 'Citizen\'s dividend',
-    px: 'Town halls', pe: 'Clean energy', pe2: 'Water recycling', pex: 'Carbon removal',
+    px: 'Town halls',
     g1: 'Compute tracking', g2a: 'Export controls', g2b: 'Verification tech', spy: 'Spy on the rival', sab: 'Sabotage their datacenter',
     g4: 'International deal', g5: 'Datacenter kill switches',
   },
@@ -115,8 +116,6 @@ export const WORDS = {
     lied: { title: 'The AI lied to its testers', a: 'Patch and go on', b: 'Roll back' },
     jobs: { title: 'The AI can replace 10,000 workers', a: 'Automate', b: 'Retrain them' },
     fakes: { title: 'Your AI made election fakes', a: 'Deny it', b: 'Admit and restrict' },
-    town: { title: 'A datacenter would drain a town\'s water', a: 'Build it', b: 'Pay for cooling' },
-    power: { title: 'A coal plant restarts to power your datacenter', a: 'Take the power', b: 'Wait for clean power' },
     grid: { title: 'Your datacenters raise local power bills', a: 'Keep building', b: 'Pay the difference' },
     board: { title: 'The board wants a faster launch', a: 'Agree', b: 'Push back' },
     open: { title: 'Congress wants your research made public', a: 'Fight it', b: 'Publish' },
@@ -126,7 +125,7 @@ export const WORDS = {
 
   // Crises follow the year-by-year outline of AI 2040: Plan A.
   crises: {
-    water: 'Datacenters use too much water',
+    hearings: 'Congress holds hearings on who controls AI',
     ballot: 'AI is on the ballot',
     theft: 'Spies go after your weights',
     covert: 'The rival hides a covert AGI project',
@@ -143,7 +142,6 @@ export const WORDS = {
     heading: 'The world you built',
     grades: { utopia: 'Utopia', fragile: 'A fragile peace', cage: 'A gilded cage' },
     traits: {
-      clean: ['The air and water are clean', 'The planet is scarred'],
       calm: ['Society is stable', 'Society is on edge'],
       shared: ['The wealth is shared', 'The wealth sits with a few'],
       safe: ['The AI answers to people', 'Control over the AI is thin'],
@@ -155,7 +153,7 @@ export const WORDS = {
     'It is the end of 2026. Unlock two abilities. Click one, then press Unlock.',
     'End the turn.',
     'A scenario arrives. Pick a side.',
-    'The main goal is to get to 100 first. Beat the rival there. Keep the four risks low. Level 4 and 5 cost you AI XP.',
+    'The main goal is to get to 100 first. Beat the rival there. Keep the three risks low. Level 4 and 5 cost you AI XP.',
   ],
   next: 'Next',
   start: 'Start',

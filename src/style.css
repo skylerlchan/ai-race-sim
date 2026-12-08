@@ -561,3 +561,6 @@ body { background: var(--bg); color: var(--txt); }
 @keyframes qglow { 0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.2); } 35% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); } 100% { opacity: 0.7; transform: translate(-50%, -50%) scaleX(1.08); } }
 @keyframes qdrift { from { transform: translateY(-50%) scale(0.97); } to { transform: translateY(-50%) scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .phase-question .question span { animation-duration: 0.01s; } }
+/* full bars only: a level is on or off */
+.seg u { transition: none; }
+.toast.low { top: 64px; white-space: nowrap; } .toast.low .fx { display: inline-flex; gap: 12px; width: auto; } .toast.low .fxrow { display: inline-flex; gap: 5px; color: #ffe3e6; }

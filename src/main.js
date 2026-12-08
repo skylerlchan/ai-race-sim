@@ -46,8 +46,8 @@ function segs(before, to = before) {
   const hi = Math.max(before, to);
   let out = '';
   for (let i = 0; i < 5; i++) {
-    const a = Math.max(0, Math.min(1, (lo - i * 20) / 20)) * 100;
-    const b = Math.max(0, Math.min(1, (hi - i * 20) / 20)) * 100;
+    const a = i < lo ? 100 : 0;
+    const b = i < hi ? 100 : 0;
     out += `<i class="seg l${i + 1}"><u style="width:${a}%"></u>${b > a ? `<s class="${to > before ? 'up' : 'down'}" style="left:${a}%;width:${b - a}%"></s>` : ''}</i>`;
   }
   return `<span class="segs">${out}</span>`;
@@ -65,7 +65,7 @@ function effects(fx, state) {
       const to = after(state, { [k]: v })[k];
       const la = levelOf(state[k]);
       const lb = levelOf(to);
-      bar = `${segs(state[k], to)}<b>${la === lb ? amount(k, v) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
+      bar = `${segs(state[k], to)}<b>${la === lb ? esc(W.noChange) : `${esc(W.lv)} ${la}→${lb}`}</b>`;
     } else if (state && k === 'cap') {
       const lo = Math.min(state.cap, state.cap + v);
       bar = `<span class="xpbar"><u style="width:${Math.min(100, lo)}%"></u><s class="${v > 0 ? 'gain' : 'down'}" style="left:${Math.min(100, lo)}%;width:${Math.min(100 - Math.min(100, lo), Math.abs(v))}%"></s></span><b>${amount(k, v)}</b>`;
@@ -75,7 +75,7 @@ function effects(fx, state) {
   return out.join('');
 }
 
-const snap = (s = g) => ({ compute: s.compute, cap: Math.round(s.cap), rival: Math.round(s.rival), risk: s.risk, unrest: s.unrest, env: s.env, tension: s.tension });
+const snap = (s = g) => ({ compute: s.compute, cap: Math.round(s.cap), rival: Math.round(s.rival), risk: s.risk, unrest: s.unrest, tension: s.tension });
 function delta(key) {
   if (!prev) return '';
   const d = snap()[key] - prev[key];
@@ -114,7 +114,7 @@ function meter(m, pv) {
   const lv = level(g, m);
   const to = pv ? pv[m] : g[m];
   const moved = to !== g[m];
-  const note = lv >= 5 && m !== 'env' ? W.lastTurn : lv >= 4 ? W.drainNote(DRAIN[lv]) : '';
+  const note = lv >= 5 ? W.lastTurn : lv >= 4 ? W.drainNote(DRAIN[lv]) : '';
   return `<div class="meter lv${lv} ${moved && to > g[m] ? 'hit' : ''}"><div class="grow"><span>${icon(m, 16)} ${esc(W.stats[m])}</span><b>${esc(W.lv)} ${lv}${moved && levelOf(to) !== lv ? `<span class="to ${to < g[m] ? 'good' : 'bad'}">→${levelOf(to)}</span>` : ''}</b></div>
     ${segs(g[m], to)}${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 }
@@ -179,7 +179,7 @@ function board() {
   return `<svg class="board" viewBox="-400 -418 800 772" role="group" aria-label="${esc(W.title)}">
     <circle class="halo" r="58"/>
     ${links.join('')}${labels}
-    <g class="core tint ${flash === 'evolve' ? 'evolved' : ''}" style="${tintOf(g.cap)}"><g class="pop"><g transform="translate(-70 -70)">${aiAvatar(g.cap, 100 - g.risk, 140)}</g></g></g>
+    <g class="core tint ${flash === 'evolve' ? 'evolved' : ''}" style="${tintOf(g.cap)}"><g class="pop"><g transform="translate(-70 -70)">${aiAvatar(g.cap, (5 - g.risk) * 25, 140)}</g></g></g>
     ${nodes.join('')}
   </svg>`;
 }
@@ -204,7 +204,7 @@ function info() {
 }
 
 // The scene art was drawn for a lab with safety and happiness scores.
-const sceneState = () => ({ ...g, safety: 100 - g.risk, happy: 100 - g.unrest });
+const sceneState = () => ({ ...g, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
 function dilemma() {
   const d = DILEMMAS[g.dilemma];
@@ -230,18 +230,18 @@ function crisis() {
 // The kind of world the player arrives in, read from how they played.
 function worldOf(s) {
   const t = {
-    clean: level(s, 'env') <= 2, calm: level(s, 'unrest') <= 2, shared: !!s.owned.p3b,
+    calm: level(s, 'unrest') <= 2, shared: !!s.owned.p3b,
     safe: level(s, 'risk') <= 2, coop: !!s.owned.g4, watched: !!s.owned.p3a,
   };
   const good = Object.values(t).filter(Boolean).length;
-  return { t, good, grade: good >= 5 ? 'utopia' : good >= 3 ? 'fragile' : 'cage' };
+  return { t, good, grade: good >= 4 ? 'utopia' : good >= 2 ? 'fragile' : 'cage' };
 }
 
 function worldEnding() {
   const w = worldOf(g);
   const tone = w.grade === 'utopia' ? 'good' : w.grade === 'fragile' ? 'warn' : 'bad';
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawWorld({ ...w.t, cap: g.cap, safety: 100 - g.risk })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
+    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
@@ -303,13 +303,14 @@ function unlockSelected() {
 function renderPlay() {
   const ready = Object.keys(TECHS).some((id) => statusOf(g, id) === 'ready');
   const funded = g.news.find((n) => n.type === 'funding');
+  const pressed = g.news.find((n) => n.type === 'pressure');
   g.news = [];
   if (funded) sound.sfx.evolve();
   app.innerHTML = `<div class="game ${flash === 'accident' ? 'shake' : ''} ${arriving ? 'arrive' : ''}">
     ${topbar()}
     <div class="mid">
       ${leftPanel()}
-      <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
+      <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
     </div>
     <footer class="dock">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></footer>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
