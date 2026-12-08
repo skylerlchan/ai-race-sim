@@ -801,3 +801,10 @@ body { background: var(--bg); color: var(--txt); }
 @keyframes nowglow { 50% { box-shadow: 0 0 0 7px rgb(176 140 255 / 0.08), 0 0 20px var(--cap); } }
 .stop small { top: 30px; bottom: auto; font-size: 11px; letter-spacing: 0.1em; line-height: 1; }
 .stop.now small { color: #fff; padding: 3px 7px; margin-top: -3px; border-radius: 9px; background: rgb(176 140 255 / 0.22); }
+
+/* ---- hold to sign: the card leans in while you hold, the ink thickens as the pen goes ---- */
+.order { touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.order.holding { transform: scale(0.985); box-shadow: 0 0 0 1px var(--ink), 0 0 calc(30px * var(--sp, 0)) var(--ink); transition: transform 0.15s, box-shadow 0.1s; }
+.order.holding .sig path { stroke-width: calc(2.4px + 1.4px * var(--sp, 0)); }
+.order.holding .pen svg { animation: none; }
+.order .signline small { transition: opacity 0.2s; }

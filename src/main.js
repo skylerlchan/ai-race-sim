@@ -416,27 +416,41 @@ function renderPlay() {
   });
   document.getElementById('unlock')?.addEventListener('click', unlockSelected);
   document.getElementById('end').addEventListener('click', turn);
-  // An order is not clicked. The player signs it: drag the pen along the line.
+  // An order is not clicked. The player signs it: press and hold, and the pen writes the signature for you.
+  // Let go early and the ink pulls back. The scratch of the pen follows its speed.
   signOrder = null;
   app.querySelectorAll('.signline').forEach((line) => {
     const opt = line.dataset.sign;
     const order = line.closest('.order');
     const path = line.querySelector('path');
     const pen = line.querySelector('.pen');
+    const len = path.getTotalLength();
+    const SIGN_MS = 1500; // a full signature, held
     let p = 0;
     let busy = false;
+    let held = false;
+    let raf = 0;
+    let last = 0;
+    let lastAt = null;
     const draw = (v) => {
       p = Math.max(0, Math.min(1, v));
       path.style.strokeDashoffset = 100 * (1 - p);
-      const at = path.getPointAtLength(path.getTotalLength() * p);
-      pen.style.transform = `translate(${(at.x / 220) * line.clientWidth}px, ${(at.y / 50) * line.clientHeight - 22}px)`;
+      const at = path.getPointAtLength(len * p);
+      pen.style.transform = `translate(${(at.x / 220) * line.clientWidth}px, ${(at.y / 50) * line.clientHeight - 22}px) rotate(${held ? -8 + 16 * Math.sin(p * 40) : 0}deg)`;
+      order.style.setProperty('--sp', p.toFixed(3));
       order.classList.toggle('signing', p > 0);
+      return at;
     };
     const commit = () => {
-      busy = true;
+      busy = true; held = false;
+      cancelAnimationFrame(raf);
+      sound.scribble(0);
+      order.classList.remove('holding');
       order.classList.add('signed');
+      if (navigator.vibrate) navigator.vibrate([12, 40, 28]);
       app.querySelectorAll('.order').forEach((o) => { if (o !== order) o.classList.add('discard'); });
-      sound.sfx.stamp();
+      sound.sfx.flourish();
+      setTimeout(() => sound.sfx.stamp(), 180);
       setTimeout(() => {
         sound.stopVoice();
         const r = answer(g, opt);
@@ -444,26 +458,47 @@ function renderPlay() {
         if (tut === 3) tut = null;
         sound.sfx[opt === 'a' ? 'fast' : 'careful']();
         settle(r.events);
-      }, 1150);
+      }, 1250);
     };
-    const auto = () => {
-      if (busy) return;
-      busy = true;
-      const t0 = performance.now();
-      const step = (now) => { draw((now - t0) / 650); if (p < 1) requestAnimationFrame(step); else commit(); };
-      requestAnimationFrame(step);
+    // One frame: the pen moves forward while held, and slides back when released.
+    const frame = (now) => {
+      const dt = Math.min(50, now - last); last = now;
+      const ease = 0.55 + 0.9 * Math.sin(Math.PI * Math.min(1, p + 0.08)); // slow start, quick middle, careful finish
+      const next = held ? p + (dt / SIGN_MS) * ease : p - dt / 260;
+      const at = draw(next);
+      if (held && lastAt) {
+        const speed = Math.hypot(at.x - lastAt.x, at.y - lastAt.y) / Math.max(1, dt); // path units per ms
+        sound.scribble(Math.min(1, speed * 2.2), at.y / 50);
+        if (navigator.vibrate && Math.random() < 0.08) navigator.vibrate(4);
+      } else sound.scribble(0);
+      lastAt = at;
+      if (held && p >= 1) return commit();
+      if (held || p > 0) raf = requestAnimationFrame(frame);
+      else { lastAt = null; order.classList.remove('holding'); }
     };
-    line.addEventListener('pointerdown', (e) => {
-      if (busy) return;
-      line.setPointerCapture(e.pointerId);
-      const box = line.getBoundingClientRect();
-      const move = (ev) => { draw((ev.clientX - box.left - 16) / (box.width * 0.8)); if (p >= 1) { end(); commit(); } };
-      const end = () => { line.removeEventListener('pointermove', move); line.removeEventListener('pointerup', up); };
-      const up = () => { end(); if (!busy) { order.classList.add('back'); draw(0); setTimeout(() => order.classList.remove('back'), 300); } };
-      line.addEventListener('pointermove', move);
-      line.addEventListener('pointerup', up);
-      draw(0.04);
-    });
+    const press = (e) => {
+      if (busy || e.target.closest('a')) return;
+      e.preventDefault();
+      order.setPointerCapture?.(e.pointerId);
+      held = true;
+      order.classList.add('holding');
+      sound.sfx.penDown();
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    const release = () => {
+      if (!held || busy) return;
+      held = false;
+      sound.scribble(0);
+      order.classList.remove('holding');
+    };
+    order.addEventListener('pointerdown', press);
+    order.addEventListener('pointerup', release);
+    order.addEventListener('pointercancel', release);
+    order.addEventListener('lostpointercapture', release);
+    // Keys 1 and 2 hold the pen until the signature is done.
+    const auto = () => { if (busy) return; held = true; order.classList.add('holding'); sound.sfx.penDown(); last = performance.now(); raf = requestAnimationFrame(frame); };
     (signOrder ??= {})[opt] = auto;
     draw(0);
   });

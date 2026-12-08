@@ -70,7 +70,7 @@ export const CRISES = [
   { id: 'safetycase', year: 2031, art: 'test', needs: { tech: 's2a' }, pass: { risk: -1 }, fail: { risk: 1, unrest: 1 } },
   { id: 'dividend', year: 2033, art: 'held', needs: { tech: 'p3b' }, pass: { compute: 3 }, fail: { unrest: 2 } },
   { id: 'dissolve', year: 2034, art: 'treaty', needs: { tech: 'g4' }, pass: { tension: -1 }, fail: { tension: 2 } },
-  { id: 'pause', year: 2035, art: 'contract', needs: { stat: 'risk', max: 3 }, pass: { unrest: -1 }, fail: { risk: 1, tension: 1 } },
+  { id: 'pause', year: 2035, art: 'contract', needs: { stat: 'risk', max: 3 }, pass: { unrest: -1 }, fail: { compute: -4, tension: 1 } },
   { id: 'work', year: 2036, art: 'engineer', needs: { tech: 'p2b' }, pass: { compute: 3 }, fail: { unrest: 1 } },
   { id: 'trust', year: 2039, art: 'loop', needs: { tech: 's3a' }, pass: { risk: -1 }, fail: { risk: 2 } },
 ];

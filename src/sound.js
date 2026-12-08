@@ -113,7 +113,35 @@ export const sfx = {
   hit: () => { tone({ freq: 110, to: 36, dur: 0.9, gain: 0.4 }); noise({ dur: 0.35, gain: 0.18, freq: 260, q: 0.4 }); },
   buy: () => { tone({ freq: 660, to: 990, dur: 0.12, gain: 0.12, type: 'triangle' }); tone({ freq: 1320, dur: 0.25, gain: 0.07, delay: 0.08 }); },
   held: () => [196, 246.9, 293.7, 392, 493.9].forEach((f, i) => tone({ freq: f, dur: 1.8, gain: 0.1, delay: i * 0.16 })),
+  // signing: the nib touches paper, then the last stroke lifts off with a bright little chord
+  penDown: () => { noise({ dur: 0.05, gain: 0.12, freq: 2600, q: 1.2 }); tone({ freq: 180, to: 120, dur: 0.06, gain: 0.08 }); },
+  flourish: () => { noise({ dur: 0.22, gain: 0.14, freq: 4200, q: 0.8 }); [659.3, 830.6, 987.8, 1318.5].forEach((f, i) => tone({ freq: f, dur: 0.9, gain: 0.07, delay: 0.08 + i * 0.06, type: 'triangle' })); },
 };
+
+// The pen scratching on paper while a signature is held. level 0..1 follows pen speed, pitch 0..1 the stroke's height.
+let scratch = null;
+export function scribble(level, pitch = 0.5) {
+  if (!ensure() || !on) return;
+  if (!scratch) {
+    if (!level) return;
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0, b = 0; i < len; i++) { b = 0.6 * b + 0.4 * (Math.random() * 2 - 1); d[i] = b * (Math.random() < 0.004 ? 3 : 1); } // paper grain with the odd fibre snag
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 1.1; bp.frequency.value = 3000;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    src.connect(bp).connect(g).connect(master);
+    src.start();
+    scratch = { src, bp, g };
+  }
+  const t = ctx.currentTime;
+  scratch.g.gain.setTargetAtTime(level ? 0.05 + 0.2 * level : 0, t, level ? 0.02 : 0.05);
+  scratch.bp.frequency.setTargetAtTime(2200 + 2400 * (1 - pitch) + 1200 * level, t, 0.03);
+}
 
 // ---------- voice ----------
 // Voices that play on top of each other, for the news montage.
