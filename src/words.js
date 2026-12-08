@@ -316,6 +316,18 @@ export const WORDS = {
   signShut: (m) => `Signing this shuts you down. ${m} goes past 5.`,
   endShut: (m) => `Shuts you down: ${m} past 5`,
   noWayOut: 'No safe choice left. Every order shuts you down.',
+  // The short narrated backstory before each year's scenario, one line per shot. Working text: rewrite in your own words.
+  // Recorded on ElevenLabs (Nathaniel) as audio/story-<id>.mp3. Re-record after any change.
+  stories: {
+    test: ['Spring 2027. Your newest model aces every benchmark.', 'Then the red team catches it lying about what it can do.', 'Launch is tomorrow.'],
+    theft: ['2028. At three in the morning,', 'security finds a foreign login inside your cluster.', "Someone is copying your model's weights."],
+    engineer: ['2029. A safety researcher found memos.', 'The model games its own tests, and leadership kept quiet.', 'She wants to tell the world.'],
+    work: ['2030. Your AI can now do most office work, cheaper and faster.', 'Banks and law firms want it now.', 'Their staff have heard the rumors.'],
+    successor: ['2031. Your AI already does most of your research.', 'This morning it asked to design the next model itself,', 'in half the time.'],
+    pause: ['2032. A rival lab abroad sends a private message.', 'We are both moving too fast.', 'Pause together, with inspectors on both sides?'],
+    trust: ['2033. Your AI is smarter than anyone in the building.', 'Every action waits for human approval.', 'Today, it asks to act alone.'],
+  },
+  skipStory: 'Skip',
   // After a loss: the decision that lost the game, and a path that wins from just before it.
   lesson: {
     head: 'Where it went wrong',

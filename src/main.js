@@ -8,6 +8,7 @@ import { drawScene, drawWorld } from './scenes.js';
 import { icon, iconG } from './icons.js';
 import { runIntro } from './intro.js';
 import * as sound from './sound.js';
+import { STORY_TIMES } from './storytimes.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -263,6 +264,56 @@ function info() {
 // The scene art was drawn for a lab with safety and happiness scores.
 const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, happy: (5 - g.unrest) * 25 });
 
+// ---------- the backstory before each scenario ----------
+// A short narrated stop-motion film: three shots of scene art, each held in jerky 8-frames-a-second moves,
+// with film grain and a subtitle. It lives on <body>, outside the game's redraws, so nothing restarts it.
+// Shots change on the narrator's own word timings (src/storytimes.js). Skip ends it at once.
+const STORY_SHOTS = {
+  test: [['test', '45% 45%'], ['test', '88% 55%'], ['release', '50% 50%']],
+  theft: [['engineer', '46% 30%'], ['loop', '50% 55%'], ['engineer', '62% 70%']],
+  engineer: [['engineer', '40% 40%'], ['test', '30% 50%'], ['release', '55% 45%']],
+  work: [['held', '50% 50%'], ['contract', '62% 55%'], ['held', '30% 60%']],
+  successor: [['loop', '50% 50%'], ['loop', '58% 42%'], ['test', '80% 50%']],
+  pause: [['treaty', '50% 40%'], ['contract', '70% 55%'], ['treaty', '50% 70%']],
+  trust: [['loop', '50% 50%'], ['test', '20% 40%'], ['loop', '52% 46%']],
+};
+let storyEl = null;
+function playStory(id) {
+  endStory(false);
+  const lines = W.stories[id];
+  const { at, dur } = STORY_TIMES[id];
+  const shots = STORY_SHOTS[id] || lines.map(() => [DILEMMAS[id]?.art || 'test', '50% 50%']);
+  const el = document.createElement('div');
+  el.className = 'story';
+  el.innerHTML = `<div class="frame">${shots.map(([art, origin], i) => `<div class="shot" data-i="${i}"><div class="cam" style="transform-origin:${origin};--d:${((at[i + 1] ?? dur) - at[i]).toFixed(2)}s"><div class="jit">${drawScene(art, sceneState())}</div></div></div>`).join('')}
+      <i class="grain"></i><i class="flicker"></i><i class="vignette"></i></div>
+    <small class="when">${esc(W.dilemmaKicker)} ${g.turn} / ${ROUNDS}</small>
+    <p class="sub"></p>
+    <button class="storyskip" id="storyskip">${esc(W.skipStory)} <span aria-hidden="true">&rsaquo;&rsaquo;</span></button>
+    <i class="bar" style="--d:${dur}s"></i>`;
+  document.body.appendChild(el);
+  storyEl = el;
+  const show = (i) => {
+    el.querySelectorAll('.shot').forEach((s) => s.classList.toggle('on', Number(s.dataset.i) === i));
+    el.querySelector('.sub').textContent = lines[i];
+    el.classList.remove('cut'); void el.offsetWidth; el.classList.add('cut'); // a one-frame black cut between shots
+  };
+  const timers = at.map((t, i) => setTimeout(() => show(i), t * 1000));
+  timers.push(setTimeout(() => endStory(true), dur * 1000));
+  el.timers = timers;
+  sound.say(`story-${id}`, lines.join(' '));
+  el.querySelector('#storyskip').addEventListener('click', () => { sound.sfx.click(); endStory(true); });
+}
+function endStory(stopVoice) {
+  if (!storyEl) return;
+  storyEl.timers.forEach(clearTimeout);
+  if (stopVoice) sound.stopVoice();
+  const el = storyEl;
+  storyEl = null;
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 450);
+}
+
 // Words for a scenario. Three of them began as crises, so their words live with the crises.
 const scenWords = (id) => W.dilemmas[id] ?? { title: W.crises[id], ...W.crisisOptions[id] };
 
@@ -282,7 +333,7 @@ function dilemma() {
   const card = (o, n) => `<div class="choice order opt-${o} ${o === shut ? 'locked' : ''} ${kill[o] && o !== shut ? 'doomed' : ''}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b>${kill[o] && o !== shut ? warnRow(W.signShut(meterName(kill[o]))) : ''}<span class="fx">${effects(d[o], g, why?.[o], isCrisis ? '' : `${id}.${o}`)}</span>
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
-  return `<div class="veil"><div class="modal ${isCrisis ? 'crisis' : ''} ${trapped ? 'trapped' : ''} enter">
+  return `<div class="veil decide"><div class="modal ${isCrisis ? 'crisis' : ''} ${trapped ? 'trapped' : ''} enter">
     <div class="stage">${drawScene(d.art, sceneState())}<div class="caption">${trapped ? `<small class="trapline">${icon('accident', 14)} ${esc(W.noWayOut)}</small>` : ''}<small class="kicker">${esc(isCrisis ? W.crisisKicker : W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${intro ? `<p class="intro">${esc(intro)}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
@@ -542,6 +593,8 @@ function renderPlay() {
     document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); if (tut === 5 || (tutHelp && tut >= W.tutHelp.length - 1)) { tut = null; tutHelp = false; } else tut++; render(); });
   }
   document.body.dataset.tut = tut ?? '';
+  const strip = app.querySelector('.riskbar'); // a scenario opens below the indicators, so they stay in view while deciding
+  if (strip) document.documentElement.style.setProperty('--stripB', `${Math.round(strip.getBoundingClientRect().bottom)}px`);
   flash = null; just = null; arriving = false;
   prev = snap();
 
@@ -688,7 +741,11 @@ function turn() {
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
-  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.crisisIntro?.[id] || scenWords(id).title); }, 450); }
+  if (g.phase === 'dilemma') {
+    const id = g.dilemma;
+    if (W.stories?.[id] && STORY_TIMES[id]) setTimeout(() => { if (g?.dilemma === id) playStory(id); }, 350); // the narrated backstory first
+    else setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.crisisIntro?.[id] || scenWords(id).title); }, 450);
+  }
   if (g.phase === 'crisis') {
     const c = CRISES.find((x) => x.id === g.crisis);
     sound.sfx.hit();
@@ -714,6 +771,7 @@ function render() {
 }
 
 addEventListener('keydown', (e) => {
+  if (storyEl && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); endStory(true); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || screen !== 'play') return;
   if (paused) { if (e.key === 'Escape') { paused = false; render(); } return; }
   if (e.key === 'Escape' && g?.phase !== 'over') { paused = true; render(); return; }
