@@ -1,4 +1,5 @@
-import { TECHS, DILEMMAS, CRISES, GOAL, RIVAL_GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { SOURCES } from './sources.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, RIVAL_GOAL, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, monthOf, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -30,10 +31,12 @@ let just = null; // ability unlocked a moment ago
 let prev = null; // stats at the last draw, for the floating changes
 let arriving = false; // true for the first draw after the title sequence
 let tut = null; // tutorial step, or null when it is closed
+let signOrder = null; // { a, b }: signs a scenario order from the keyboard
 let tutSeen = false;
 // The tutorial makes the player do the three steps once: unlock two abilities, end the turn, answer a scenario.
-const TUT_TARGETS = ['.boardwrap', '#end', '.modal', '.side.left'];
-const TUT_LAST = 3;
+// Steps: 0 the goal, 1 unlock two abilities, 2 end the turn, 3 sign an order.
+const TUT_TARGETS = ['.goalbox', '.boardwrap', '#end', '.modal'];
+let tutHelp = false; // opened from the ? button: show the goal card only
 let best = 0;
 try { best = Number(localStorage.getItem('best')) || 0; } catch { /* storage is optional */ }
 
@@ -96,15 +99,25 @@ function preview() {
 // The race is a clock: turns left before someone else gets there first.
 const turnsLeft = () => Math.max(1, Math.ceil((RIVAL_GOAL - g.rival) / rivalSpeed(g)));
 
+// The top bar is one thing: a month-by-month timeline of AI progress.
+function timeline() {
+  const last = g.endless ? g.turn : g.turn + turnsLeft() - 1; // the month the clock runs out
+  const first = Math.max(1, last - 47);
+  let cols = '';
+  for (let t = first; t <= last; t++) {
+    const lvl = t < g.turn ? g.hist[t - 1] ?? 0 : t === g.turn ? g.cap : 0;
+    const d = monthOf(t);
+    const cls = t < g.turn ? 'past' : t === g.turn ? 'now' : 'future';
+    cols += `<span class="col ${cls}${t === last && !g.endless ? ' end' : ''}" style="--h:${Math.min(GOAL, lvl) * 10}%"><i></i>${t === g.turn ? `<em>${g.cap}${delta('cap')}</em>` : ''}${d.m === 0 ? `<small>${d.y}</small>` : ''}</span>`;
+  }
+  return `<div class="timeline"><span class="asi">${esc(W.asi)}</span>${cols}</div>`;
+}
+
 function topbar() {
+  const d = monthOf(g.turn);
   return `<header class="objective">
-    <div class="turnbox"><small>${esc(W.year)}</small><b>${yearOf(g)}</b><small class="left ${turnsLeft() <= 5 ? 'low' : ''}">${esc(g.endless ? W.endless : W.turnsLeft(turnsLeft()))}</small></div>
-    <div class="goalbox">
-      <div class="goaltext">${icon('star', 15)} ${esc(W.objective)}</div>
-      <div class="duel">
-        <span class="who you">${esc(W.you)}</span>${segs(Math.min(GOAL, g.cap), Math.min(GOAL, g.cap), GOAL, 'xp race')}<b class="num you">${g.cap}${delta('cap')}</b>
-      </div>
-    </div>
+    <div class="turnbox"><b>${esc(W.months[d.m])}</b><small>${d.y}</small><small class="left ${turnsLeft() <= 5 ? 'low' : ''}">${esc(g.endless ? W.endless : W.turnsLeft(turnsLeft()))}</small></div>
+    <div class="goalbox">${timeline()}</div>
     <button class="iconbtn" id="help" aria-label="${esc(W.help)}" title="${esc(W.help)}">?</button>
     <button class="iconbtn" id="snd" aria-label="${esc(sound.isOn() ? W.soundOn : W.soundOff)}">${icon(sound.isOn() ? 'sound' : 'mute', 20)}</button>
   </header>`;
@@ -128,9 +141,7 @@ function leftPanel() {
   const pv = preview();
   const drain = drainOf(g);
   return `<aside class="side left">
-    <h3>${esc(W.yourLab)}</h3>
-    <div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div>
-    <h4>${esc(W.risks)}</h4>
+    <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
     <p class="drainline ${drain ? 'bad' : ''}">${esc(drain ? W.drainNote(drainTurns(g)) : W.riskRule)}</p>
   </aside>`;
@@ -179,8 +190,7 @@ function board() {
 }
 
 function info() {
-  const ready = Object.keys(TECHS).filter((id) => statusOf(g, id) === 'ready').length;
-  if (!sel) return `<div class="info empty"><b>${esc(W.canBuy(ready))}</b><span class="muted">${esc(W.hint)}</span></div>`;
+  if (!sel) return '<div class="info empty"></div>';
   const t = TECHS[sel];
   const st = statusOf(g, sel);
   const kids = Object.keys(TECHS).filter((id) => TECHS[id].parent === sel).map((id) => W.techs[id]);
@@ -191,7 +201,7 @@ function info() {
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch}">
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small></div></div>
-    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q><span class="fx">${effects(t.fx, st === 'owned' ? null : g)}</span>
+    <div class="ibody"><q class="quote">${esc(W.techInfo[sel] ?? '')}</q>${SOURCES[sel] ? `<a class="src" href="${esc(SOURCES[sel][2])}" target="_blank" rel="noopener">${icon('link', 13)} ${esc(W.readMore)}: ${esc(SOURCES[sel][0])} · ${esc(SOURCES[sel][1])}</a>` : ''}<span class="fx">${effects(t.fx, st === 'owned' ? null : g)}</span>
       <small class="next">${kids.length ? `${esc(W.unlocks)}: ${esc(kids.join(', '))}` : esc(W.lastOne)}</small></div>
     ${action}
   </div>`;
@@ -203,9 +213,12 @@ const sceneState = () => ({ ...g, cap: g.cap * 10, safety: (5 - g.risk) * 25, ha
 function dilemma() {
   const d = DILEMMAS[g.dilemma];
   const w = W.dilemmas[g.dilemma];
-  const card = (o, n) => `<button class="choice opt-${o}" data-opt="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g)}</span></button>`;
+  const SIG = 'M6 34C16 6 26 6 30 30S44 46 52 22 66 4 74 30 92 42 100 20 118 10 126 32 146 40 156 24 182 18 214 28';
+  const card = (o, n) => `<div class="choice order opt-${o}" data-order="${o}"><kbd>${n}</kbd><b>${esc(w[o])}</b><span class="fx">${effects(d[o], g)}</span>
+    <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
+    <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2></div></div>
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${esc(W.months[monthOf(g.turn).m])} ${yearOf(g)}</small><h2>${esc(w.title)}</h2></div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -244,7 +257,7 @@ function worldEnding() {
   const w = worldOf(g);
   const tone = w.grade === 'utopia' ? 'good' : w.grade === 'fragile' ? 'warn' : 'bad';
   return `<div class="veil final"><div class="modal enter">
-    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
+    <div class="stage">${drawWorld({ ...w.t, clean: true, cap: g.cap * 10, safety: (5 - g.risk) * 25 })}<div class="caption"><small class="kicker">${esc(W.world.heading)} · ${esc(W.months[monthOf(g.turn).m])} ${yearOf(g)}</small><h2 class="outcome ${tone}">${esc(W.world.grades[w.grade])}</h2></div></div>
     <ul class="traits">${Object.entries(w.t).map(([k, ok]) => `<li class="${ok ? 'good' : 'bad'}">${icon(ok ? 'check' : 'accident', 15)} ${esc(W.world.traits[k][ok ? 0 : 1])}</li>`).join('')}</ul>
     <div class="endrow"><span class="big">${esc(W.score)} ${score(g) + w.good * 20}</span><span class="tag">${esc(W.best)} ${best}</span></div>
     <p class="lead">${text(W.endings.aligned.body)}</p>
@@ -256,9 +269,11 @@ function worldEnding() {
 function tutorial() {
   if (tut == null) return '';
   const done = Object.keys(g.owned).length - 1;
-  return `<div class="tut s${tut}"><div class="spot"></div><div class="tipcard at${tut}"><small>${esc(tut < TUT_LAST ? W.step(tut + 1) : W.help)}</small><p>${esc(W.tutorial[tut])}</p>
-    ${tut === 0 ? `<div class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></div>` : ''}
-    ${tut === TUT_LAST ? `<div class="inline"><button class="btn" id="tutnext">${esc(W.start)}</button></div>` : ''}</div></div>`;
+  const line = tut === 1 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
+  return `<div class="tut s${tut}"><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><div class="spot"></div><div class="pointer">${icon('arrow', 44)}</div>
+    <div class="tipcard at${tut}"><p>${esc(line)}</p>
+    ${tut === 1 ? `<div class="pips"><i class="${done >= 1 ? 'on' : ''}"></i><i class="${done >= 2 ? 'on' : ''}"></i></div>` : ''}
+    ${tut === 0 ? `<div class="inline"><button class="btn" id="tutnext">${esc(tutHelp ? W.start : W.next)}</button></div>` : ''}</div></div>`;
 }
 
 function ending() {
@@ -283,7 +298,7 @@ function renderIntro() {
       seenIntro = true;
       g = newGame((Math.random() * 2 ** 31) | 0);
       sel = null; prev = null; arriving = true;
-      tut = tutSeen ? null : 0; tutSeen = true; drained = 0;
+      tut = tutSeen ? null : 0; tutSeen = true; tutHelp = false; drained = 0;
       sound.setTension(0.2);
       screen = 'play';
       render();
@@ -299,7 +314,7 @@ function unlockSelected() {
   sound.sfx.buy();
   if (stageOf(g.cap * 10) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
   sound.setTension(Math.min(1, g.cap / 10));
-  if (tut === 0 && Object.keys(g.owned).length - 1 >= 2) tut = 1;
+  if (tut === 1 && Object.keys(g.owned).length - 1 >= 2) tut = 2;
   render();
 }
 
@@ -315,15 +330,27 @@ function renderPlay() {
       ${leftPanel()}
       <div class="boardwrap">${board()}${flash === 'accident' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.accident)}</div>` : ''}${flash === 'blocked' ? `<div class="toast good">${icon('lock', 20)} ${esc(W.blocked)}</div>` : ''}${flash === 'drain' ? `<div class="toast bad">${icon('accident', 20)} ${esc(W.drained(drained))}</div>` : ''}${pressed ? `<div class="toast bad low">${icon('accident', 20)} ${esc(W.pressure)} <span class="fx">${effects(pressed.fx, null)}</span></div>` : ''}${funded && flash !== 'accident' && flash !== 'drain' ? `<div class="toast gold">${icon('money', 20)} ${esc(W.milestone(funded.amount))}</div>` : ''}</div>
     </div>
-    <footer class="dock">${info()}<button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></footer>
+    <footer class="dock">${info()}<div class="wallet"><span>${icon('money', 24)}</span><b>$${g.compute}B${delta('compute')}</b><small>${esc(W.stats.compute)}<br>+$${g.income}B ${esc(W.perTurn)}</small></div><button class="endbtn ${ready ? '' : 'urge'}" id="end">${esc(W.endTurn)}<kbd>Space</kbd></button></footer>
     ${g.phase === 'dilemma' ? dilemma() : ''}${g.phase === 'crisis' ? crisis() : ''}${g.phase === 'over' ? ending() : ''}${tutorial()}
   </div>`;
   if (tut != null) {
-    // in step 1 the light follows the player: the board first, then the Unlock button
-    const target = (tut === 0 && document.getElementById('unlock')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
+    // everything is blacked out except the one thing to press, and an arrow points at it
+    const unlockBtn = tut === 1 && document.getElementById('unlock');
+    const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
+    const aim = unlockBtn || (tut === 1 ? app.querySelector('.node.ready') : target);
     const r = target.getBoundingClientRect();
-    app.querySelector('.spot').style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px`;
-    document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); tut = null; render(); });
+    const box = { l: r.left - 6, t: r.top - 6, w: r.width + 12, h: r.height + 12 };
+    const tutEl = app.querySelector('.tut');
+    if (tut === 3) tutEl.classList.add('bare');
+    tutEl.querySelector('.spot').style.cssText = `left:${box.l}px;top:${box.t}px;width:${box.w}px;height:${box.h}px`;
+    const sh = tutEl.querySelectorAll('.shade');
+    sh[0].style.cssText = `left:0;top:0;right:0;height:${box.t}px`;
+    sh[1].style.cssText = `left:0;top:${box.t + box.h}px;right:0;bottom:0`;
+    sh[2].style.cssText = `left:0;top:${box.t}px;width:${box.l}px;height:${box.h}px`;
+    sh[3].style.cssText = `left:${box.l + box.w}px;top:${box.t}px;right:0;height:${box.h}px`;
+    const a = aim.getBoundingClientRect();
+    tutEl.querySelector('.pointer').style.cssText = `left:${a.left + a.width / 2 - 22}px;top:${a.top - 54}px`;
+    document.getElementById('tutnext')?.addEventListener('click', () => { sound.sfx.click(); tut = tutHelp ? null : 1; tutHelp = false; render(); });
   }
   flash = null; just = null; arriving = false;
   prev = snap();
@@ -341,14 +368,57 @@ function renderPlay() {
   });
   document.getElementById('unlock')?.addEventListener('click', unlockSelected);
   document.getElementById('end').addEventListener('click', turn);
-  app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
-    sound.stopVoice();
-    const r = answer(g, b.dataset.opt);
-    g = r.state;
-    if (tut === 2) tut = TUT_LAST;
-    sound.sfx[b.dataset.opt === 'a' ? 'fast' : 'careful']();
-    settle(r.events);
-  }));
+  // An order is not clicked. The player signs it: drag the pen along the line.
+  signOrder = null;
+  app.querySelectorAll('.signline').forEach((line) => {
+    const opt = line.dataset.sign;
+    const order = line.closest('.order');
+    const path = line.querySelector('path');
+    const pen = line.querySelector('.pen');
+    let p = 0;
+    let busy = false;
+    const draw = (v) => {
+      p = Math.max(0, Math.min(1, v));
+      path.style.strokeDashoffset = 100 * (1 - p);
+      const at = path.getPointAtLength(path.getTotalLength() * p);
+      pen.style.transform = `translate(${(at.x / 220) * line.clientWidth}px, ${(at.y / 50) * line.clientHeight - 22}px)`;
+      order.classList.toggle('signing', p > 0);
+    };
+    const commit = () => {
+      busy = true;
+      order.classList.add('signed');
+      app.querySelectorAll('.order').forEach((o) => { if (o !== order) o.classList.add('discard'); });
+      sound.sfx.stamp();
+      setTimeout(() => {
+        sound.stopVoice();
+        const r = answer(g, opt);
+        g = r.state;
+        if (tut === 3) tut = null;
+        sound.sfx[opt === 'a' ? 'fast' : 'careful']();
+        settle(r.events);
+      }, 1150);
+    };
+    const auto = () => {
+      if (busy) return;
+      busy = true;
+      const t0 = performance.now();
+      const step = (now) => { draw((now - t0) / 650); if (p < 1) requestAnimationFrame(step); else commit(); };
+      requestAnimationFrame(step);
+    };
+    line.addEventListener('pointerdown', (e) => {
+      if (busy) return;
+      line.setPointerCapture(e.pointerId);
+      const box = line.getBoundingClientRect();
+      const move = (ev) => { draw((ev.clientX - box.left - 16) / (box.width * 0.8)); if (p >= 1) { end(); commit(); } };
+      const end = () => { line.removeEventListener('pointermove', move); line.removeEventListener('pointerup', up); };
+      const up = () => { end(); if (!busy) { order.classList.add('back'); draw(0); setTimeout(() => order.classList.remove('back'), 300); } };
+      line.addEventListener('pointermove', move);
+      line.addEventListener('pointerup', up);
+      draw(0.04);
+    });
+    (signOrder ??= {})[opt] = auto;
+    draw(0);
+  });
   document.getElementById('resolve')?.addEventListener('click', () => {
     sound.stopVoice();
     const r = resolveCrisis(g);
@@ -358,7 +428,7 @@ function renderPlay() {
   });
   document.getElementById('again')?.addEventListener('click', () => { sound.stopVoice(); sound.sfx.click(); sound.setTension(0); g = null; sel = null; screen = 'intro'; render(); });
   document.getElementById('more')?.addEventListener('click', () => { sound.sfx.click(); g = keepGoing(g); sound.playAmbient(); render(); });
-  document.getElementById('help').addEventListener('click', () => { tut = TUT_LAST; render(); });
+  document.getElementById('help').addEventListener('click', () => { tut = 0; tutHelp = true; render(); });
   document.getElementById('snd').addEventListener('click', () => { sound.unlock(); sound.setOn(!sound.isOn()); if (sound.isOn()) sound.playAmbient(); render(); });
 }
 
@@ -383,7 +453,7 @@ function turn() {
   const r = endTurn(g);
   g = r.state;
   sel = null;
-  if (tut != null && tut < 2) tut = g.phase === 'dilemma' ? 2 : null;
+  if (tut != null && tut < 3) tut = g.phase === 'dilemma' ? 3 : null;
   drained = r.events.find((e) => e.type === 'drain')?.amount ?? 0;
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
@@ -406,8 +476,8 @@ function render() {
 
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || screen !== 'play') return;
-  if (tut === TUT_LAST) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutnext')?.click(); } return; }
-  if (g.phase === 'dilemma' && (e.key === '1' || e.key === '2')) app.querySelector(`[data-opt="${e.key === '1' ? 'a' : 'b'}"]`)?.click();
+  if (tut === 0) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); document.getElementById('tutnext')?.click(); } return; }
+  if (g.phase === 'dilemma' && (e.key === '1' || e.key === '2')) signOrder?.[e.key === '1' ? 'a' : 'b']?.();
   else if (g.phase === 'crisis' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); document.getElementById('resolve')?.click(); }
   else if (g.phase === 'build' && e.key === ' ') { e.preventDefault(); turn(); }
 });

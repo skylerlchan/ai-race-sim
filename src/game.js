@@ -102,7 +102,7 @@ function rng(state) {
 
 export function newGame(seed = 1) {
   return {
-    seed, draws: 0, turn: 1, phase: 'build', // build | dilemma | crisis | over
+    seed, draws: 0, turn: 1, hist: [], phase: 'build', // build | dilemma | crisis | over
     cap: 2, compute: 7, income: 6, strain: 0,
     risk: 2, unrest: 2, tension: 2,
     rival: 10, rivalStep: 4, theftProof: 0,
@@ -146,7 +146,9 @@ function fund(s) {
 }
 
 // The game opens at the end of 2026. Each year after that takes two turns.
-export const yearOf = (s) => 2026 + Math.ceil((s.turn - 1) / 2);
+// One turn is one month. The game opens in December 2026.
+export const monthOf = (turn) => ({ m: (11 + turn - 1) % 12, y: 2026 + Math.floor((11 + turn - 1) / 12) });
+export const yearOf = (s) => monthOf(s.turn).y;
 export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
 export function statusOf(s, id) {
   const t = TECHS[id];
@@ -222,6 +224,7 @@ export function endTurn(state) {
   if (s.rival >= RIVAL_GOAL && s.cap < GOAL && !s.endless) { finish(s, 'overtaken', events); return { state: s, events }; }
   if (s.cap >= GOAL && !s.won && level(s, 'risk') <= SAFE_LEVEL) { s.won = true; finish(s, 'aligned', events); return { state: s, events }; }
 
+  s.hist.push(s.cap); // the AI level at the end of each month, for the timeline
   s.turn++;
   // a crisis can land on any turn after the first two: never twice in a row, never more than three turns apart
   s.calm++;
