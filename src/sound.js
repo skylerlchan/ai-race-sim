@@ -148,7 +148,7 @@ export function scribble(level, pitch = 0.5) {
 let layers = [];
 export function layer(key, { rate = 1, volume = 1 } = {}) {
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=10`);
+  const a = new Audio(`audio/${key}.mp3?v=11`);
   a.playbackRate = rate;
   a.volume = volume;
   layers.push(a);
@@ -171,7 +171,7 @@ const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim()
 export function say(key, text) {
   stopVoice();
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=10`);
+  const a = new Audio(`audio/${key}.mp3?v=11`);
   a.volume = 1;
   currentVoice = a;
   // lower the music while someone is speaking

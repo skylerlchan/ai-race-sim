@@ -234,7 +234,7 @@ function dilemma() {
     <div class="signline" data-sign="${o}"><span class="x">✕</span><svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg><i class="pen">${icon('pen', 22)}</i><small>${esc(W.signHere)}</small></div>
     <div class="stampmark">${esc(W.signed)}</div></div>`;
   return `<div class="veil"><div class="modal enter">
-    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2></div></div>
+    <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.dilemmaKicker)} · ${yearOf(g)}</small><h2>${esc(w.title)}</h2>${W.dilemmaIntro?.[g.dilemma] ? `<p class="intro">${esc(W.dilemmaIntro[g.dilemma])}</p>` : ''}</div></div>
     <div class="choices">${card('a', 1)}${card('b', 2)}</div>
   </div></div>`;
 }
@@ -540,7 +540,7 @@ function turn() {
   if (r.events.some((e) => e.type === 'accident')) { flash = 'accident'; sound.sfx.alarm(); }
   else if (drained) { flash = 'drain'; sound.sfx.alarm(); }
   else if (g.phase === 'dilemma') sound.sfx.whoosh();
-  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmas[id].title); }, 450); }
+  if (g.phase === 'dilemma') { const id = g.dilemma; setTimeout(() => { if (g?.dilemma === id) sound.say(`dilemma-${id}`, W.dilemmaIntro[id] || W.dilemmas[id].title); }, 450); }
   if (g.phase === 'crisis') {
     const c = CRISES.find((x) => x.id === g.crisis);
     const ok = crisisPassed(g, c);

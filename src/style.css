@@ -808,3 +808,6 @@ body { background: var(--bg); color: var(--txt); }
 .order.holding .sig path { stroke-width: calc(2.4px + 1.4px * var(--sp, 0)); }
 .order.holding .pen svg { animation: none; }
 .order .signline small { transition: opacity 0.2s; }
+
+/* Scenario narration line under the title */
+.caption p.intro { margin: 6px 0 0; font-size: 15px; color: rgba(255,255,255,.82); max-width: 60ch; }
