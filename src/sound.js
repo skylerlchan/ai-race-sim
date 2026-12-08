@@ -115,6 +115,19 @@ export const sfx = {
   held: () => [196, 246.9, 293.7, 392, 493.9].forEach((f, i) => tone({ freq: f, dur: 1.8, gain: 0.1, delay: i * 0.16 })),
   // signing: the nib touches paper, then the last stroke lifts off with a bright little chord
   penDown: () => { noise({ dur: 0.05, gain: 0.12, freq: 2600, q: 1.2 }); tone({ freq: 180, to: 120, dur: 0.06, gain: 0.08 }); },
+  // ---- cutscene effects ----
+  boom: () => { tone({ freq: 90, to: 22, dur: 1.8, gain: 0.55 }); noise({ dur: 1.4, gain: 0.4, freq: 160, q: 0.3 }); noise({ dur: 0.6, gain: 0.18, freq: 2600, q: 0.4 }); },
+  glitch: () => { for (let i = 0; i < 6; i++) tone({ freq: 200 + Math.random() * 1800, dur: 0.04, gain: 0.07, delay: i * 0.035, type: 'square' }); noise({ dur: 0.22, gain: 0.12, freq: 3500, q: 0.4 }); },
+  beep: () => tone({ freq: 1320, dur: 0.07, gain: 0.07, type: 'square' }),
+  type: () => noise({ dur: 0.025, gain: 0.06, freq: 4200, q: 1.5 }),
+  riser: () => { tone({ freq: 110, to: 880, dur: 1.6, gain: 0.08, type: 'sawtooth', attack: 1.2 }); noise({ dur: 1.6, gain: 0.08, freq: 2400, q: 0.5 }); },
+  shatter: () => { for (let i = 0; i < 9; i++) tone({ freq: 2200 + Math.random() * 3200, dur: 0.18 + Math.random() * 0.3, gain: 0.05, delay: Math.random() * 0.18, type: 'triangle' }); noise({ dur: 0.5, gain: 0.22, freq: 6000, q: 0.5 }); },
+  siren: () => { for (let i = 0; i < 4; i++) tone({ freq: 760, to: 520, dur: 0.38, gain: 0.08, delay: i * 0.4, type: 'square' }); },
+  thump: () => { tone({ freq: 62, to: 38, dur: 0.22, gain: 0.4 }); },
+  spark: () => noise({ dur: 0.12, gain: 0.12, freq: 6500, q: 0.8 }),
+  rumble: () => { tone({ freq: 42, to: 30, dur: 2.6, gain: 0.3, attack: 0.4 }); noise({ dur: 2.6, gain: 0.16, freq: 90, q: 0.3 }); },
+  camera: () => { noise({ dur: 0.05, gain: 0.14, freq: 5000, q: 0.6 }); tone({ freq: 2400, to: 1800, dur: 0.08, gain: 0.04, delay: 0.03 }); },
+  slam: () => { tone({ freq: 70, to: 30, dur: 1.1, gain: 0.5 }); noise({ dur: 0.5, gain: 0.25, freq: 300, q: 0.4 }); tone({ freq: 196, to: 196, dur: 1.4, gain: 0.06, type: 'sawtooth', delay: 0.02 }); },
   flourish: () => { noise({ dur: 0.22, gain: 0.14, freq: 4200, q: 0.8 }); [659.3, 830.6, 987.8, 1318.5].forEach((f, i) => tone({ freq: f, dur: 0.9, gain: 0.07, delay: 0.08 + i * 0.06, type: 'triangle' })); },
 };
 
@@ -162,11 +175,7 @@ export function stopVoice() {
   layers.forEach((a) => a.pause()); layers = [];
   if (musicBus && ctx) musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4);
   if (currentVoice) { currentVoice.pause(); currentVoice = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
-
-// Blanks in [SQUARE BRACKETS] are never read aloud.
-const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim();
 
 export function say(key, text) {
   stopVoice();
@@ -179,18 +188,10 @@ export function say(key, text) {
     musicBus.gain.setTargetAtTime(0.4, ctx.currentTime, 0.1);
     a.addEventListener('ended', () => { if (currentVoice === a || !currentVoice) musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 0.5); });
   }
-  a.play().catch(() => {
+  a.play().catch(() => { // no recording, no voice: never the browser's built-in one
     if (currentVoice !== a) return;
     currentVoice = null;
-    const t = speakable(text);
-    if (!t || !('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(t);
-    u.rate = 0.98;
-    u.pitch = 0.9;
-    const voices = speechSynthesis.getVoices();
-    const pick = voices.find((v) => /Daniel|Samantha|Google UK English Male|Alex/.test(v.name)) || voices.find((v) => v.lang?.startsWith('en'));
-    if (pick) u.voice = pick;
-    speechSynthesis.speak(u);
+    if (musicBus) musicBus.gain.setTargetAtTime(0.9, ctx.currentTime, 0.5);
   });
 }
 

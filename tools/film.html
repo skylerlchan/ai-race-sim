@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Film preview</title>
+<link rel="stylesheet" href="../src/style.css">
+<body style="background:#000">
+<button id="go" style="position:fixed;left:10px;bottom:10px;z-index:99">Play</button>
+<script type="module">
+// Dev only: plays one cutscene. tools/film.html?id=test
+import { playCutscene } from '../src/cutscene.js';
+import { STORY_TIMES } from '../src/storytimes.js';
+import { WORDS as W } from '../src/words.js';
+import * as sound from '../src/sound.js';
+const id = new URLSearchParams(location.search).get('id') || 'test';
+const film = (await import(`../src/films/${id}.js?${Date.now()}`)).default;
+const title = W.dilemmas[id]?.title ?? W.crises[id];
+const play = () => playCutscene(film, { ...STORY_TIMES[id], lines: W.stories[id], voiceKey: `story-${id}`, kicker: 'Scenario', title, skippable: true, onEnd: () => {} });
+document.getElementById('go').onclick = () => { sound.unlock(); play(); };
+if (location.hash === '#auto') play();
+</script>

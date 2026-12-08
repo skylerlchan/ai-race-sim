@@ -1,0 +1,6 @@
+tools/
+test/
+docs/
+play.command
+README.md
+.DS_Store

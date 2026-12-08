@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Timeline mock</title>
+<link rel="stylesheet" href="../src/style.css">
+<style>body{background:#070a0f;margin:0;padding:32px max(16px,calc(50vw - 390px));color:#e9eef7;font-family:var(--disp)} .panel h2{margin:0 0 14px;color:#9fd2ff}</style>
+<section class="panel story replay" id="replay"><h2>What happened</h2><div id="out"></div></section>
+<div class="inline center endacts" style="display:flex;justify-content:center;margin:24px 0 60vh"><button class="btn big share" id="share">Share your run</button><button class="btn big">Play again</button></div>
+<script type="module">
+// A mock ending, built from the game's real words, so the timeline can be designed without playing a full game.
+import { replayChart, bindTimeline } from '../src/replay.js';
+import { openShare, shareFiles } from '../src/share.js';
+import { TECHS } from '../src/game.js';
+import { WORDS as W } from '../src/words.js';
+import { PHILOSOPHY as PH } from '../src/philosophy.js';
+const scen = (id) => W.dilemmas[id] ?? { title: W.crises[id], ...W.crisisOptions[id] };
+const ab = (id) => ({ name: W.techs[id], icon: TECHS[id].icon, branch: TECHS[id].branch, info: W.techInfo[id], lens: PH.techs[id]?.lens, line: PH.techs[id]?.line });
+const plan = [
+  ['test', 'b', ['s1', 'c1'], [2, 3, 3, 3, 3]],
+  ['theft', 'a', ['s2a'], [2, 3, 4, 4, 3]],
+  ['engineer', 'a', [], [2, 4, 4, 5, 2]],
+  ['work', 'b', ['p1', 'g1', 'c3b'], [3, 4, 4, 4, 2]],
+  ['successor', 'b', ['p3a'], [3, 4, 5, 5, 2]],
+  ['pause', 'b', ['g2b', 's3a'], [2, 6, 3, 5, 2]],
+];
+const years = [2027, 2028, 2029, 2030, 2031, 2032, 2033].map((year, i) => {
+  if (!plan[i]) return { year };
+  const [id, o, buys, lv] = plan[i], w = scen(id), no = o === 'a' ? 'b' : 'a';
+  return { year, title: w.title, choice: w[o], other: w[no], lens: PH.orders[id]?.[o]?.lens, line: PH.orders[id]?.[o]?.line, buys: buys.map(ab), lv };
+});
+const data = { years, start: [3, 3, 3, 3, 2], blown: 'unrest', head: W.endings.revolt.head, tone: 'bad', reached: 2032, url: location.origin + '/index.html' };
+document.getElementById('out').innerHTML = replayChart(data);
+bindTimeline(document);
+document.getElementById('share').addEventListener('click', () => openShare(data));
+window.mock = { data, openShare, shareFiles };
+if (location.hash === '#share') openShare(data);
+const at = new URLSearchParams(location.search).get('scroll'); if (at) setTimeout(() => scrollTo(0, +at), 50);
+</script>

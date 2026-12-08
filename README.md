@@ -11,6 +11,7 @@ Or run `python3 -m http.server 8947 --bind 127.0.0.1` and open http://127.0.0.1:
 - A title sequence plays first: a news montage of five real, dated AI events with screenshots and links to each source, then three cards marked "Scenario" with stock footage, then the main question, with music and recorded voices. "Skip" jumps to the menu.
 - Voice: ElevenLabs (model Eleven v4, free plan, elevenlabs.io). A calm, deep narrator, "Christopher - Midnight Radio Host", reads the game. Each news headline has its own anchor voice, and the anchors overlap and speed up in the opening. The cast is listed at the top of `tools/voices.py`. The free plan is for non-commercial use.
 - `tools/voices.py` is the old recorder (Microsoft Edge voices). Running it overwrites the ElevenLabs audio.
+- Each yearly scenario opens with a cutscene: a short animated film, drawn live on a canvas and cut to the narrator. A film plays the first time its scenario comes up. Skip always works. Seen films are skipped after that, because "Skip cutscenes I have seen" in the pause menu is on by default. Turn it off to replay them with a Skip button. The the pause menu's Cutscenes gallery replays any film already seen.
 - Glowing hexagons are the abilities you can unlock. Click one, then press "Unlock".
 - Press Space or "End turn". Press 1 or 2 to answer a dilemma.
 
@@ -47,6 +48,8 @@ All numbers are in `src/game.js`. They encode an argument. Change them if your a
 | `src/main.js` | The board, the side panels, input |
 | `src/intro.js` | The title sequence and menu |
 | `src/icons.js` | Hand-drawn line icons |
+| `src/cutscene.js` | The cutscene player: canvas, particles, shake, flashes, glitches, subtitles, title card |
+| `src/films/` | One film per scenario, plus `kit.js` drawing helpers. Preview one at `tools/film.html?id=test` |
 | `src/scenes.js` | Drawn scenes for dilemmas and endings |
 | `src/avatar.js` | The AI character and its six forms |
 | `src/sound.js` | Synthesized sound effects and the original score |

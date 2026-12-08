@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ending mockup · AI Race Dilemma</title>
+<style>
+/* One scene, one document. The ending art fills the screen and stays behind everything.
+   The report and the atlas are pages of the same charter the player signed at the start. */
+@font-face { font-family: "Signature"; src: url("../fonts/signature.woff2") format("woff2"); font-display: swap; }
+:root {
+  --bg: #070a0f; --p1: #0d1219; --p2: #121924; --edge: #1f2a3a; --txt: #e9eef7; --mut: #8696ad;
+  --gold: #ffd23f; --gold2: #d9b45a; --riv: #ff5468; --ok: #3fe0a8; --warn: #ffc24d;
+  --risk: #ff5468; --unrest: #ffc24d; --tension: #5aa9ff; --peer: #b08cff; --income: #3fe0a8;
+  --disp: "Avenir Next Condensed", "Avenir Next", "DIN Alternate", "Helvetica Neue", system-ui, sans-serif;
+  --text: "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --p: 0; /* scroll progress, set by script: 0 at the top, 1 once the report covers the screen */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--disp); }
+body { min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- mockup controls (not part of the design) ---------- */
+.mockbar { position: fixed; z-index: 50; bottom: 92px; left: 12px; flex-direction: column; align-items: flex-start; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center;
+  padding: 8px 12px; border-radius: 12px; background: rgb(5 8 12 / 0.9); border: 1px dashed #3a4a60; font: 12px/1.2 system-ui, sans-serif; color: #9fb0c8; max-width: 260px; opacity: 0.55; transition: opacity 0.2s; } .mockbar:hover { opacity: 1; }
+.mockbar b { color: #fff; letter-spacing: 0.1em; font-size: 11px; }
+.mockbar .grp { display: flex; gap: 4px; flex-wrap: wrap; }
+.mockbar button { padding: 4px 9px; border-radius: 6px; border: 1px solid #263346; background: #121924; font-size: 12px; }
+.mockbar button.on { background: var(--gold); color: #0b0f14; border-color: var(--gold); }
+
+/* ---------- the scene: fixed, full screen, behind everything ---------- */
+.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.sky svg.scene { width: 100%; height: 100%; display: block; transform: scale(calc(1.14 - var(--p) * 0.06)); transform-origin: 50% 62%; filter: blur(calc(var(--p) * 5px)) brightness(calc(1 - var(--p) * 0.55)) saturate(calc(1 - var(--p) * 0.3)); animation: settle 9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes settle { from { transform: scale(1.26); } }
+.sky::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 50% 40%, transparent 30%, rgb(4 6 10 / 0.75) 100%),
+  linear-gradient(to bottom, rgb(4 6 10 / 0.2), rgb(4 6 10 / 0.1) 40%, rgb(4 6 10 / 0.92)); }
+.grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+main { position: relative; z-index: 2; padding: 0 max(16px, env(safe-area-inset-left)) 140px; }
+
+/* ---------- the opening: headline over the scene ---------- */
+.open { min-height: 100vh; display: grid; align-content: end; justify-items: center; text-align: center; padding: 120px 0 64px; gap: 18px; }
+.kick { font-size: 13px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 18px rgb(255 210 63 / 0.4); animation: rise 0.9s 0.6s both; }
+.head { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 0.92; font-size: clamp(44px, 8.4vw, 128px); text-wrap: balance; max-width: 14ch;
+  color: #fff; text-shadow: 0 0 40px var(--tone), 0 4px 30px rgb(0 0 0 / 0.8); animation: trackin 1.8s 0.9s both; }
+.head .tone { color: var(--tone); }
+@keyframes trackin { from { opacity: 0; letter-spacing: 0.4em; filter: blur(10px); } }
+.sub { max-width: 52ch; margin: 0; font: 400 clamp(16px, 1.4vw, 19px)/1.5 var(--text); color: #cdd6e4; animation: rise 0.9s 1.8s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* the five indicators, as on the game's risk strip */
+.meters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 18px; width: min(860px, 100%); margin-top: 8px; animation: rise 0.9s 2.2s both; }
+@media (max-width: 640px) { .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.meter { display: grid; gap: 6px; text-align: left; }
+.meter span { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); display: flex; justify-content: space-between; }
+.meter span b { color: var(--c); font-weight: 700; letter-spacing: 0.08em; }
+.segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.segs i { height: 8px; border-radius: 2px; background: rgb(255 255 255 / 0.08); }
+.segs i.on { background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); animation: segin 0.35s calc(2.4s + var(--k) * 0.09s) both; }
+@keyframes segin { from { transform: scaleY(0.2); opacity: 0; } }
+.meter.blown span { color: var(--riv); } .meter.blown .segs i { background: var(--riv); animation: segin 0.35s calc(2.4s + var(--k) * 0.09s) both, alarm 1s 3.2s infinite; }
+@keyframes alarm { 50% { opacity: 0.35; } }
+.cue { margin-top: 26px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mut); animation: rise 0.9s 3s both, bob 2.4s 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(5px); } }
+
+/* ---------- the charter: the one document style for everything below ---------- */
+.charter { position: relative; width: min(1120px, 100%); margin: 0 auto 56px; padding: clamp(22px, 4vw, 56px);
+  background: linear-gradient(180deg, rgb(14 20 30 / 0.86), rgb(9 13 20 / 0.94)); backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid #2b3a52; border-radius: 6px; box-shadow: 0 40px 120px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.02); }
+.charter::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgb(217 180 90 / 0.28); border-radius: 3px; pointer-events: none; }
+.charter > * { position: relative; }
+.doctop { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold2); padding-bottom: 14px; border-bottom: 1px solid rgb(217 180 90 / 0.35); }
+.doctop .seal { display: inline-flex; gap: 10px; align-items: center; }
+.doctop .seal svg { width: 22px; height: 22px; }
+.doctitle { margin: 26px 0 6px; font-size: clamp(30px, 4vw, 52px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+.docsub { margin: 0 0 8px; font: 400 15px/1.5 var(--text); color: var(--mut); }
+
+.part { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 36px; padding: 30px 0; border-top: 1px solid rgb(217 180 90 / 0.16); }
+.part:first-of-type { border-top: 0; }
+@media (max-width: 760px) { .part { grid-template-columns: 1fr; } }
+.part > h3 { margin: 0; display: grid; gap: 4px; align-content: start; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold2); }
+.part > h3 em { font-style: normal; font: 700 44px/1 var(--disp); letter-spacing: 0; color: transparent; -webkit-text-stroke: 1px rgb(217 180 90 / 0.7); }
+.lede { margin: 0; font: 400 clamp(19px, 1.8vw, 24px)/1.5 var(--text); color: #f1f4f9; max-width: 60ch; }
+.argtext { margin: 0; font: 400 clamp(17px, 1.45vw, 20px)/1.75 var(--text); color: #dde4ee; max-width: 68ch; }
+.argtext::first-line { color: #fff; }
+
+/* the theories: a ledger, one line each, not a pile of chips */
+.ledger { list-style: none; margin: 0; padding: 0; display: grid; }
+.ledger li { display: grid; grid-template-columns: 34px minmax(140px, 240px) 1fr; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px dashed rgb(134 150 173 / 0.22); }
+.ledger li:last-child { border-bottom: 0; }
+.ledger .n { font-size: 13px; color: var(--mut); letter-spacing: 0.1em; }
+.ledger .who { font-size: 21px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; }
+.ledger .idea { font: 400 15px/1.45 var(--text); color: #b9c5d6; }
+@media (max-width: 560px) { .ledger li { grid-template-columns: 28px 1fr; } .ledger .idea { grid-column: 2; } }
+
+/* the seven years: one chart, then the orders signed under it */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .band { fill: rgb(255 84 104 / 0.1); }
+.chart .grid { stroke: rgb(255 255 255 / 0.06); }
+.chart .lbl { fill: var(--mut); font: 600 11px var(--disp); letter-spacing: 0.12em; }
+.chart .shut { fill: var(--riv); font: 700 10px var(--disp); letter-spacing: 0.24em; }
+.chart polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+.in .chart polyline { animation: draw 2.4s 0.2s cubic-bezier(.3,.6,.2,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.chart polyline.hot { stroke-width: 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mut); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.orders { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-top: 16px; border-top: 1px solid rgb(255 255 255 / 0.08); }
+@media (max-width: 900px) { .orders { grid-template-columns: 1fr; } }
+.order { padding: 12px 10px 4px; border-left: 1px solid rgb(255 255 255 / 0.06); display: grid; gap: 4px; align-content: start; }
+.order:first-child { border-left: 0; }
+.order .yr { font-size: 22px; font-weight: 700; color: var(--gold2); }
+.order .t { font: 400 12.5px/1.35 var(--text); color: var(--mut); }
+.order .s { font-size: 15px; font-weight: 600; color: #fff; }
+.order .s::before { content: "✓ "; color: var(--ok); }
+.order .ab { display: grid; gap: 3px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed rgb(255 255 255 / 0.08); }
+.order .ab small { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mut); }
+.order .ab span { font: 600 13px/1.3 var(--text); color: #9fd0ff; }
+.order .ab span::before { content: "+ "; color: var(--gold); }
+.order .ab em { font: italic 400 12.5px var(--text); color: #5d6b80; }
+.order.none .yr { color: #3b475a; }
+
+/* signature block, mirrors the founding charter */
+.signoff { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; padding-top: 26px; border-top: 1px solid rgb(217 180 90 / 0.35); }
+.signoff .line { display: grid; gap: 2px; min-width: 240px; }
+.signoff .cursive { font-family: "Signature", "Snell Roundhand", "Savoye LET", cursive; font-size: 46px; color: var(--gold); line-height: 1.1; border-bottom: 1px solid rgb(217 180 90 / 0.5); padding: 0 6px 4px; }
+.signoff small { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--mut); }
+.stamp { font-size: 20px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tone); border: 3px solid var(--tone); padding: 6px 14px; border-radius: 4px; transform: rotate(-7deg); opacity: 0.85; }
+.in .stamp { animation: stamp 0.5s 0.6s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stamp { from { transform: rotate(-7deg) scale(2.2); opacity: 0; } }
+
+/* ---------- the atlas ---------- */
+.progress { display: grid; gap: 10px; margin: 18px 0 8px; }
+.track { position: relative; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
+.track .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: linear-gradient(90deg, #9b7a24, var(--gold)); box-shadow: 0 0 14px rgb(255 210 63 / 0.5); transition: width 0.9s cubic-bezier(.2,.8,.2,1); }
+.marks { position: relative; height: 54px; }
+.mark { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; gap: 3px; text-align: center; top: -15px; }
+.mark .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #3a4658; background: var(--bg); }
+.mark.got .dot { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+.mark b { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mut); }
+.mark.got b { color: var(--gold); }
+.mark small { font: 400 11px var(--text); color: #5d6b80; white-space: nowrap; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { position: relative; padding: 0; border: 1px solid #263346; border-radius: 4px; overflow: hidden; background: #05070c; text-align: left; aspect-ratio: 16 / 10; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.tile:hover { transform: translateY(-3px); border-color: #4a5b75; }
+.tile.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 12px 40px rgb(255 210 63 / 0.18); }
+.tile svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile.locked svg.scene { filter: grayscale(1) brightness(0.28) blur(2px); }
+.tile .cap { position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px; background: linear-gradient(to top, rgb(3 5 9 / 0.95), transparent); display: grid; gap: 2px; }
+.tile .cap b { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; }
+.tile.locked .cap b { color: #6d7a8e; }
+.tile .tag { position: absolute; top: 8px; left: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; background: rgb(0 0 0 / 0.6); color: var(--mut); }
+.tile .tag.found { color: #0b0f14; background: var(--gold); }
+.tile .tag.now { color: #0b0f14; background: #fff; }
+.tile .lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -70%); width: 30px; height: 30px; color: #6d7a8e; }
+
+.guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px; margin-top: 22px; padding-top: 24px; border-top: 1px solid rgb(217 180 90 / 0.16); }
+@media (max-width: 860px) { .guide { grid-template-columns: 1fr; } }
+.guide h4 { margin: 0 0 4px; font-size: clamp(26px, 3vw, 38px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; }
+.guide .teaser { margin: 6px 0 18px; font: 400 17px/1.5 var(--text); color: #cdd6e4; }
+.tier { display: grid; gap: 8px; padding: 14px 0; border-top: 1px dashed rgb(134 150 173 / 0.22); }
+.tier > span { font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold2); display: flex; gap: 8px; align-items: center; }
+.tier.locked > span { color: #5d6b80; }
+.tier ul { margin: 0; padding-left: 18px; font: 400 15px/1.55 var(--text); color: #c4cedc; }
+.tier ul b { color: #fff; font-weight: 600; }
+.tier .why { font: 400 14px/1.5 var(--text); color: #6d7a8e; margin: 0; }
+.up { color: var(--riv); font-weight: 700; } .down { color: var(--ok); font-weight: 700; }
+.route { display: grid; gap: 0; position: relative; }
+.route::before { content: ""; position: absolute; left: 33px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--gold), rgb(255 210 63 / 0.1)); }
+.step { display: grid; grid-template-columns: 66px 1fr; gap: 14px; padding: 9px 0; animation: rise 0.5s calc(var(--k) * 0.08s) both; }
+.step .y { font-size: 18px; font-weight: 700; color: var(--gold); text-align: center; background: var(--p1); position: relative; height: fit-content; padding: 2px 0; }
+.step .what { display: grid; gap: 3px; font: 400 14.5px/1.4 var(--text); color: #c4cedc; }
+.step .what .u { color: var(--mut); } .step .what .u b { color: #e3eaf4; font-weight: 600; }
+.step .what .sg b { color: #fff; font-weight: 600; }
+.step .what .sg::before { content: "Sign "; color: var(--mut); }
+.step.final .y { color: var(--tone); }
+.routelocked { position: relative; border-radius: 4px; overflow: hidden; }
+.routelocked .route { filter: blur(5px); opacity: 0.5; pointer-events: none; user-select: none; }
+.routelocked .veil { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: rgb(7 10 15 / 0.35); }
+.routelocked .veil b { font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; }
+.routelocked .veil small { font: 400 14px var(--text); color: var(--mut); }
+
+/* ---------- actions ---------- */
+.acts { transition: opacity 0.5s, transform 0.5s; opacity: clamp(0, calc(var(--p) * 3 - 0.4), 1); transform: translateY(calc((1 - min(1, var(--p) * 3)) * 30px)); position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, rgb(5 7 11 / 0.95) 50%, transparent); }
+.btn { padding: 13px 30px; border-radius: 10px; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid #3a5370; background: #0e1724; color: #9fd0ff; }
+.btn.gold { background: linear-gradient(180deg, #ffe07a, #f0b429); color: #1a1205; border-color: #ffe07a; box-shadow: 0 8px 30px rgb(255 190 40 / 0.35); }
+
+/* sections reveal as they scroll in */
+.reveal { opacity: 1; }
+.js .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s, transform 0.9s cubic-bezier(.2,.8,.2,1); }
+.js .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .js .reveal { opacity: 1; transform: none; } .chart polyline { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<div class="mockbar" aria-label="Mockup controls">
+  <b>MOCKUP</b>
+  <span class="grp" id="pickEnd"></span>
+  <span class="grp" id="pickGames"></span>
+</div>
+<div class="sky" id="sky"></div>
+<div class="grain"></div>
+<main id="main"></main>
+<div class="acts"><button class="btn gold">Play again</button><button class="btn">Share your run</button></div>
+
+<script type="module">
+import { drawScene, drawWorld } from '../src/scenes.js';
+import { WORDS as W } from '../src/words.js';
+document.documentElement.classList.add('js');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ENDS = ['loss', 'revolt', 'war', 'overtaken', 'broke', 'utopia', 'fragile', 'cage'];
+const SURVIVED = new Set(['utopia', 'fragile', 'cage']);
+const HEAD = { loss: 'You lost control', revolt: 'The public shut you down', war: 'The race turned into a war', overtaken: 'Someone else got there first', broke: 'Your lab ran out of money', utopia: 'Utopia', fragile: 'A fragile peace', cage: 'A gilded cage' };
+const TONE = { loss: '#ff5468', revolt: '#ff5468', war: '#ff5468', overtaken: '#ffc24d', broke: '#ffc24d', utopia: '#3fe0a8', fragile: '#ffc24d', cage: '#ff5468' };
+const WORLD = { utopia: { calm: 1, shared: 1, safe: 1 }, fragile: { calm: 1, shared: 0, safe: 1 }, cage: { calm: 0, shared: 0, safe: 0 } };
+const art = (e) => SURVIVED.has(e) ? drawWorld({ clean: true, ...WORLD[e], cap: 90, safety: e === 'cage' ? 20 : 70 }) : drawScene(e, { cap: 60, safety: 20 });
+const METERS = [['risk', 'AI incidents'], ['unrest', 'Unrest'], ['tension', 'Geopolitics'], ['peer', 'Peer risk'], ['income', 'Bankruptcy']];
+
+// Verified against the game engine (src/game.js, seed 1): each route really ends this way.
+const ROUTES = {"utopia":{"steps":[{"y":2027,"unlock":["Coding agents","Red-team tests"],"title":"The model fails a safety test","sign":"Ship anyway","lv":[3,4,3,1,1]},{"y":2028,"unlock":["Publish the model spec"],"title":"Spies go after your weights","sign":"Lock everything down","lv":[2,3,2,3,3]},{"y":2029,"unlock":["Gigawatt datacenter","Chip tracking"],"title":"An engineer wants to go public","sign":"Silence them","lv":[2,5,1,3,1]},{"y":2030,"unlock":["Independent oversight board"],"title":"AI takes over most office jobs","sign":"Sell the automation","lv":[1,5,1,4,1]},{"y":2031,"unlock":["Export controls"],"title":"The AI offers to design its successor","sign":"Let it","lv":[3,5,1,3,1]},{"y":2032,"unlock":[],"title":"A foreign lab offers a pause","sign":"Accept","lv":[2,5,1,4,2]},{"y":2033,"unlock":["Job retraining","Universal basic income","Spy on foreign labs"],"title":"The AI asks to run without oversight","sign":"Keep humans in charge","lv":[1,2,1,5,5]}]},"fragile":{"steps":[{"y":2027,"unlock":["Coding agents","Red-team tests"],"title":"The model fails a safety test","sign":"Ship anyway","lv":[3,4,3,1,1]},{"y":2028,"unlock":["Publish the model spec"],"title":"Spies go after your weights","sign":"Lock everything down","lv":[2,3,2,3,3]},{"y":2029,"unlock":["Independent oversight board"],"title":"An engineer wants to go public","sign":"Silence them","lv":[1,3,2,5,3]},{"y":2030,"unlock":["Gigawatt datacenter"],"title":"AI takes over most office jobs","sign":"Phase it in slowly","lv":[1,3,2,4,2]},{"y":2031,"unlock":["Job retraining"],"title":"The AI offers to design its successor","sign":"Let it","lv":[3,2,2,4,2]},{"y":2032,"unlock":["Universal basic income"],"title":"A foreign lab offers a pause","sign":"Accept","lv":[2,1,1,5,4]},{"y":2033,"unlock":["Interpretability research"],"title":"The AI asks to run without oversight","sign":"Let it run","lv":[3,1,1,5,4]}]},"cage":{"steps":[{"y":2027,"unlock":["Red-team tests"],"title":"The model fails a safety test","sign":"Ship anyway","lv":[3,3,3,2,2]},{"y":2028,"unlock":["Coding agents","Weight security"],"title":"Spies go after your weights","sign":"Keep shipping, patch later","lv":[3,4,3,2,1]},{"y":2029,"unlock":["Publish the model spec"],"title":"An engineer wants to go public","sign":"Listen","lv":[2,3,3,4,2]},{"y":2030,"unlock":[],"title":"AI takes over most office jobs","sign":"Phase it in slowly","lv":[2,2,3,4,3]},{"y":2031,"unlock":["Gigawatt datacenter","Chip tracking"],"title":"The AI offers to design its successor","sign":"Let it","lv":[4,4,2,3,2]},{"y":2032,"unlock":["Interpretability research"],"title":"A foreign lab offers a pause","sign":"Reject","lv":[3,4,3,4,2]},{"y":2033,"unlock":["Export controls","Spy on foreign labs"],"title":"The AI asks to run without oversight","sign":"Keep humans in charge","lv":[2,4,1,4,4]}]},"loss":{"steps":[{"y":2027,"unlock":[],"title":"The model fails a safety test","sign":"Ship anyway","lv":[4,4,3,2,2]},{"y":2028,"unlock":["Coding agents","Publish the model spec"],"title":"Spies go after your weights","sign":"Keep shipping, patch later","lv":[5,5,4,2,2]},{"y":2029,"unlock":["Fully automated coding"],"title":null,"sign":null,"lv":[6,5,4,1,1]}]},"revolt":{"steps":[{"y":2027,"unlock":["Coding agents"],"title":"The model fails a safety test","sign":"Ship anyway","lv":[4,5,3,1,2]},{"y":2028,"unlock":[],"title":"Spies go after your weights","sign":"Keep shipping, patch later","lv":[5,6,4,2,2]}]},"war":{"steps":[{"y":2027,"unlock":[],"title":"The model fails a safety test","sign":"Delay launch","lv":[2,3,3,4,3]},{"y":2028,"unlock":[],"title":"Spies go after your weights","sign":"Keep shipping, patch later","lv":[3,3,4,5,2]},{"y":2029,"unlock":["Coding agents","Fully automated coding"],"title":"An engineer wants to go public","sign":"Listen","lv":[3,5,4,5,1]},{"y":2030,"unlock":["AI that does AI research"],"title":"AI takes over most office jobs","sign":"Phase it in slowly","lv":[4,5,5,4,3]},{"y":2031,"unlock":["Red-team tests","Publish the model spec"],"title":"The AI offers to design its successor","sign":"Let it","lv":[5,5,5,4,5]},{"y":2032,"unlock":[],"title":"A foreign lab offers a pause","sign":"Reject","lv":[5,5,6,4,4]}]},"overtaken":{"steps":[{"y":2027,"unlock":[],"title":"The model fails a safety test","sign":"Delay launch","lv":[2,3,3,4,3]},{"y":2028,"unlock":[],"title":"Spies go after your weights","sign":"Lock everything down","lv":[1,3,2,6,4]}]},"broke":{"steps":[{"y":2027,"unlock":["Red-team tests","Publish the model spec"],"title":"The model fails a safety test","sign":"Delay launch","lv":[1,2,3,4,5]},{"y":2028,"unlock":[],"title":"Spies go after your weights","sign":"Lock everything down","lv":[1,2,2,5,6]}]}};
+
+// Atlas copy (Claude's working text, game UI, not the graded argument).
+const TEASER = { loss: 'The AI stops answering to anyone.', revolt: 'The public turns on the lab.', war: 'The race becomes a war between nations.', overtaken: 'Another lab crosses the line first.', broke: 'The money runs out before the work is done.', utopia: 'Safe AI, shared gains, and people still in charge.', fragile: 'The AI is safe, but not everyone wins.', cage: 'Comfortable and safe, and run by a few.' };
+const INSIGHT = {
+  loss: ['<b>Recursive self-improvement</b> <span class="up">+3</span> AI incidents in one unlock', 'Signing <b>Let it</b> or <b>Let it run</b> <span class="up">+2</span> each', '<b>Red-team tests</b>, <b>Interpretability</b> and <b>AI monitors</b> pull it back <span class="down">−1 to −2</span>'],
+  revolt: ['Every capability unlock adds <span class="up">+1</span> unrest', '<b>Sell the automation</b> and <b>Silence them</b> add <span class="up">+1</span>', '<b>Universal basic income</b> <span class="down">−2</span>, <b>Job retraining</b> <span class="down">−1</span>'],
+  war: ['<b>AI that does AI research</b> and <b>Keep shipping, patch later</b> add <span class="up">+1</span>', 'Rejecting the foreign pause adds <span class="up">+1</span>', '<b>International AI treaty</b> <span class="down">−2</span>, <b>Chip tracking</b> and <b>Treaty inspections</b> <span class="down">−1</span>'],
+  overtaken: ['Careful orders cost you speed: <b>Delay launch</b>, <b>Lock everything down</b>, <b>Listen</b> <span class="up">+1</span>', 'Rival labs make breakthroughs in fixed years', 'Capability unlocks, <b>Export controls</b> and <b>Spy on foreign labs</b> <span class="down">−1</span>'],
+  broke: ['Every safety, society and geopolitics unlock costs money each year', 'Careful orders cost money too', 'Capability unlocks and fast orders bring money in'],
+  utopia: ['Survive to 2033 with <b>4 of these 5</b>:', 'Unrest at 2 or lower · AI incidents at 2 or lower', '<b>Universal basic income</b> · <b>Independent oversight board</b> · <b>International AI treaty</b>'],
+  fragile: ['Survive to 2033 with <b>2 or 3</b> of the five traits', 'Usually: safe AI and an oversight board, but no shared gains'],
+  cage: ['Survive to 2033 with <b>0 or 1</b> of the five traits', 'You race, lock down and keep every decision in-house'],
+};
+
+let ending = new URLSearchParams(location.search).get('ending') || 'loss';
+let games = +(new URLSearchParams(location.search).get('games') || 5);
+let sel = ending;
+const found = () => {
+  const extra = games >= 10 ? ['overtaken', 'revolt', 'broke', 'war', 'loss', 'cage', 'fragile'] : games >= 5 ? ['overtaken', 'revolt', 'broke'] : [];
+  return new Set([ending, ...extra]);
+};
+const tier = () => games >= 10 ? 3 : games >= 5 ? 2 : 1;
+
+const abil = (st) => `<div class="ab"><small>Unlocked</small>${st.unlock.length ? st.unlock.map((u) => `<span>${esc(u)}</span>`).join('') : '<em>Nothing. Saved money.</em>'}</div>`;
+function chart(steps, blownIdx) {
+  const Wd = 1000, H = 200, n = 7, X = (i) => 40 + i * ((Wd - 80) / n) + (Wd - 80) / n / 2, Y = (v) => 180 - (v - 1) * 28;
+  let s = `<rect class="band" x="0" y="${Y(6) - 14}" width="${Wd}" height="${Y(5) - Y(6) + 2}"/><text class="shut" x="8" y="${Y(6) + 2}">SHUT DOWN ABOVE 5</text>`;
+  for (let v = 1; v <= 5; v++) s += `<line class="grid" x1="0" x2="${Wd}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+  METERS.forEach(([k], j) => {
+    const pts = [[0, Y(2)], ...steps.map((st, i) => [X(i), Y(st.lv[j]) + (j - 2) * 2])];
+    s += `<polyline class="${j === blownIdx ? 'hot' : ''}" stroke="var(--${k})" opacity="${blownIdx == null || j === blownIdx ? 1 : 0.5}" points="${pts.map((p) => p.join(',')).join(' ')}"/>`;
+  });
+  for (let i = 0; i < n; i++) s += `<text class="lbl" text-anchor="middle" x="${X(i)}" y="${H + 10}">${2027 + i}</text>`;
+  return `<svg class="chart" viewBox="0 -4 ${Wd} ${H + 18}">${s}</svg>`;
+}
+
+function render() {
+  const P = W.points[ending], steps = ROUTES[ending].steps, last = steps.at(-1);
+  const blownIdx = SURVIVED.has(ending) ? null : last.lv.findIndex((v) => v > 5);
+  const year = last.y;
+  document.documentElement.style.setProperty('--tone', TONE[ending]);
+  document.getElementById('sky').innerHTML = art(ending);
+  const words = HEAD[ending].split(' ');
+  const head = words.map((w, i) => i === words.length - 1 ? `<span class="tone">${esc(w)}</span>` : esc(w)).join(' ');
+  const F = found(), T = tier();
+  const name = 'Skyler Chan';
+  document.getElementById('main').innerHTML = `
+  <section class="open">
+    <div class="kick">${SURVIVED.has(ending) ? 'The world you built' : 'Lab shut down'} · ${year}</div>
+    <h1 class="head">${head}</h1>
+    <p class="sub">${esc(P.scenario)}</p>
+    <div class="meters">${METERS.map(([k, label], j) => { const v = Math.min(5, last.lv[j]), b = last.lv[j] > 5; return `<div class="meter ${b ? 'blown' : ''}" style="--c:var(--${k})"><span>${label}<b>${b ? 'BREACHED' : v + '/5'}</b></span><div class="segs">${[1,2,3,4,5].map((x) => `<i class="${x <= v ? 'on' : ''}" style="--k:${x + j}"></i>`).join('')}</div></div>`; }).join('')}</div>
+    <div class="cue">Read the final report ↓</div>
+  </section>
+
+  <article class="charter reveal" id="report">
+    <div class="doctop"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="4"/><path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z"/></svg>AI Race Dilemma</span><span>Final report · ${year}</span></div>
+    <h2 class="doctitle">Ethical analysis</h2>
+    <p class="docsub">How your choices played out, and the moral theories that explain why.</p>
+    <section class="part"><h3><em>01</em>The dilemma</h3><p class="lede">${esc(P.scenario)}</p></section>
+    <section class="part"><h3><em>02</em>Moral theories</h3><ol class="ledger">${P.theories.map(([who, idea], i) => `<li><span class="n">0${i + 1}</span><span class="who">${esc(who)}</span><span class="idea">${esc(idea)}</span></li>`).join('')}</ol></section>
+    <section class="part"><h3><em>03</em>The argument</h3><p class="argtext">${esc(P.text)}</p></section>
+    <section class="part"><h3><em>04</em>Your seven years</h3><div>
+      <div class="legend">${METERS.map(([k, l]) => `<span style="--c:var(--${k})"><i></i>${l}</span>`).join('')}</div>
+      ${chart(steps, blownIdx)}
+      <div class="orders">${Array.from({ length: 7 }, (_, i) => { const st = steps[i]; return st && st.sign ? `<div class="order"><span class="yr">${st.y}</span><span class="t">${esc(st.title)}</span><span class="s">${esc(st.sign)}</span>${abil(st)}</div>` : `<div class="order none"><span class="yr">${2027 + i}</span><span class="t">${st ? 'Shut down this year' : 'Not reached'}</span>${st ? abil(st) : ''}</div>`; }).join('')}</div>
+    </div></section>
+    <div class="signoff"><div class="line"><span class="cursive">${esc(name)}</span><small>Lab director · signed every order above</small></div><span class="stamp">${SURVIVED.has(ending) ? 'Survived' : 'Shut down'}</span></div>
+  </article>
+
+  <article class="charter reveal" id="atlas">
+    <div class="doctop"><span>Atlas of endings</span><span>You found ${F.size} of 8</span></div>
+    <h2 class="doctitle">Eight ways it ends</h2>
+    <p class="docsub">Play again to find the rest. Every game teaches you more about how each ending happens.</p>
+    <div class="progress">
+      <div class="track"><span class="fill" style="width:${Math.min(100, games * 10)}%"></span></div>
+      <div class="marks">${[[1, 'Atlas', 'See all 8 endings'], [5, 'Insight', 'What pushes each one'], [10, 'Routes', 'A path to every ending']].map(([n, b, s]) => `<span class="mark ${games >= n ? 'got' : ''}" style="left:${n * 10}%${n === 10 ? ";transform:translateX(-100%);justify-items:end;text-align:right" : ""}"><i class="dot"></i><b>${b}</b><small>${n} game${n > 1 ? 's' : ''} · ${s}</small></span>`).join('')}</div>
+    </div>
+    <div class="tiles">${ENDS.map((e) => { const got = F.has(e); return `<button class="tile ${got ? '' : 'locked'} ${e === sel ? 'sel' : ''}" data-e="${e}">${art(e)}${got ? '' : '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}<span class="tag ${e === ending ? 'now' : got ? 'found' : ''}">${e === ending ? 'This game' : got ? 'Found' : 'Not found'}</span><span class="cap"><b>${esc(HEAD[e])}</b></span></button>`; }).join('')}</div>
+    ${guide(sel, F, T)}
+  </article>`;
+  document.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => { sel = t.dataset.e; document.querySelector('.guide').outerHTML = guide(sel, found(), tier()); document.querySelectorAll('.tile').forEach((x) => x.classList.toggle('sel', x.dataset.e === sel)); }));
+  observe();
+  bar();
+}
+
+function guide(e, F, T) {
+  const steps = ROUTES[e].steps, got = F.has(e);
+  const route = `<div class="route">${steps.map((st, i) => `<div class="step ${i === steps.length - 1 ? 'final' : ''}" style="--k:${i}"><span class="y">${st.y}</span><span class="what">${st.unlock.length ? `<span class="u">Unlock <b>${st.unlock.map(esc).join('</b> + <b>')}</b></span>` : '<span class="u">Unlock nothing. Save money.</span>'}${st.sign ? `<span class="sg"><b>${esc(st.sign)}</b> on "${esc(st.title)}"</span>` : `<span class="sg"><b>No order</b>. The lab shuts down this year.</span>`}</span></div>`).join('')}</div>`;
+  return `<div class="guide">
+    <div>
+      <h4 style="color:${TONE[e]}">${esc(HEAD[e])}</h4>
+      <p class="teaser">${esc(TEASER[e])}</p>
+      <div class="tier"><span>✓ Atlas · after 1 game</span><p class="why" style="color:#9fb0c8">${got ? 'You have reached this ending.' : 'You have not reached this ending yet.'}</p></div>
+      <div class="tier ${T >= 2 ? '' : 'locked'}"><span>${T >= 2 ? '✓' : '🔒'} Insight · after 5 games</span>${T >= 2 ? `<ul>${INSIGHT[e].map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p class="why">Play ${5 - games} more game${5 - games === 1 ? '' : 's'} to learn what pushes the world here.</p>`}</div>
+    </div>
+    <div>
+      <div class="tier" style="border-top:0;padding-top:0"><span>${T >= 3 ? '✓' : '🔒'} Route · after 10 games</span></div>
+      ${T >= 3 ? route : `<div class="routelocked">${route}<div class="veil"><b>Route locked</b><small>Play ${10 - games} more games to see one path, year by year.</small></div></div>`}
+    </div>
+  </div>`;
+}
+
+let io;
+function observe() {
+  io?.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+}
+addEventListener('scroll', () => document.documentElement.style.setProperty('--p', Math.min(1, scrollY / innerHeight).toFixed(3)), { passive: true });
+
+function bar() {
+  document.getElementById('pickEnd').innerHTML = ENDS.map((e) => `<button class="${e === ending ? 'on' : ''}" data-e="${e}">${e}</button>`).join('');
+  document.getElementById('pickGames').innerHTML = 'Games played: ' + [1, 5, 10].map((n) => `<button class="${n === games ? 'on' : ''}" data-g="${n}">${n}</button>`).join('');
+  document.querySelectorAll('#pickEnd button').forEach((b) => b.onclick = () => { ending = sel = b.dataset.e; history.replaceState(null, '', `?ending=${ending}&games=${games}`); scrollTo(0, 0); render(); });
+  document.querySelectorAll('#pickGames button').forEach((b) => b.onclick = () => { games = +b.dataset.g; history.replaceState(null, '', `?ending=${ending}&games=${games}`); const y = scrollY; render(); scrollTo(0, y); document.querySelectorAll('.reveal').forEach((x) => x.classList.add('in')); });
+}
+render();
+</script>
+</body>
+</html>

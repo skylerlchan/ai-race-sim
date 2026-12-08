@@ -320,8 +320,6 @@ export function keepGoing(state) {
   return s;
 }
 
-export const score = (s) => Math.round(s.turn * 5 + Math.min(s.cap, 20) * 10 + (15 - METERS.reduce((sum, m) => sum + s[m], 0)) * 5 - s.accidents * 10);
-
 // What the stats would be after an effect. Used to preview a move before the player commits.
 export function after(state, fx) {
   const s = structuredClone(state);

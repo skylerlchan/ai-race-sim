@@ -112,5 +112,21 @@ if ((results.random?.aligned || 0) > 6) { console.log('random play should almost
   }
   for (const v of Object.values(YEAR_SOURCES)) if (!EVIDENCE[v]) { console.log('no year source', v); bad = true; }
 }
+// Each route in the atlas must reach its world with any seed. Grades match worldOf in src/main.js.
+{
+  const { ROUTES } = await import('../src/routes.js');
+  const want = { utopia: [4, 5], fragile: [2, 3], cage: [0, 1] };
+  for (const [k, R] of Object.entries(ROUTES)) for (const seed of [1, 777, 123456]) {
+    let s = newGame(seed);
+    for (const [buys, opt] of R) {
+      for (const id of buys) if (s.phase !== 'over') s = buy(s, id);
+      if (s.phase !== 'over') s = endTurn(s).state;
+      if (s.phase !== 'over' && opt) s = answer(s, opt).state;
+    }
+    if (!want[k]) { if (s.ending !== k) { console.log('route no longer reaches', k, s.ending); bad = true; } continue; }
+    const n = [level(s, 'unrest') <= 2, !!s.owned.p3b, level(s, 'risk') <= 2, !!s.owned.g4, !!s.owned.p3a].filter(Boolean).length;
+    if (s.ending !== 'aligned' || n < want[k][0] || n > want[k][1]) { console.log('route no longer reaches', k, s.ending, n); bad = true; }
+  }
+}
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

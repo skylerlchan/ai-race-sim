@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Glyph check</title>
+<body style="background:#0d1219;color:#fff;font:14px system-ui">
+<div id="out"></div>
+<script type="module">
+import { layoutName } from '../src/signature.js';
+const names = new URLSearchParams(location.search).get('n')?.split('|') ?? ['Skyler Chan', 'Maria Lopez', 'Jo', 'Zoë Ångström', 'ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', 'abcdefghijklm', 'nopqrstuvwxyz'];
+document.getElementById('out').innerHTML = names.map((n) => {
+  const L = layoutName(n);
+  return `<svg viewBox="-20 ${-L.asc} ${L.width + 40} ${L.asc - L.desc}" width="${(L.width + 40) / (names.length < 3 ? 1.5 : 4)}" style="display:block;margin:6px"><g transform="scale(1,-1)"><path d="${L.fill}" fill="#ffd23f" opacity=".45"/><path d="${L.pen}" fill="none" stroke="#ff3b6b" stroke-width="7" stroke-linejoin="round"/></g></svg>`;
+}).join('');
+</script>

@@ -5,6 +5,7 @@ import { WORDS as W } from './words.js';
 import { aiAvatar } from './avatar.js';
 import { drawScene } from './scenes.js';
 import * as sound from './sound.js';
+import { getName, setName, layoutName } from './signature.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
@@ -62,7 +63,19 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="menu">
       <p class="tagline">${esc(W.subtitle)}</p>
       <button class="playbtn" id="go">${esc(W.play)}</button>
+      <button class="signedas" id="signedas" type="button" ${getName() ? '' : 'hidden'}>${esc(W.nameAs)} <span class="cursive">${esc(getName())}</span> · <u>${esc(W.nameChange)}</u></button>
     </div>
+    <form class="charter" id="namebox" hidden>
+      <div class="ch-paper">
+        <i class="ch-scan"></i>
+        <small class="ch-kick">${esc(W.charterKick)}</small>
+        <h2>${esc(W.nameAsk)}</h2>
+        <p class="ch-terms">${esc(W.nameWhy)}</p>
+        <label class="ch-field"><span>${esc(W.namePrint)}</span><input id="signname" maxlength="24" autocomplete="name" spellcheck="false" placeholder="${esc(W.namePh)}" value="${esc(getName())}"></label>
+        <div class="signline ch-sign off" id="namego" tabindex="0" role="button"><span class="sring"><svg class="ringsvg" viewBox="0 0 64 64"><circle class="rtrack" cx="32" cy="32" r="29"/><circle class="rfill" cx="32" cy="32" r="29" pathLength="100"/></svg><i class="pen">${icon('pen', 26)}</i></span><span class="sfield"><span class="sflag">${esc(W.signFlag)}</span><span class="x">✕</span><span class="ch-ink"></span><small>${esc(W.signHere)}</small></span></div>
+        <div class="ch-stamp">${esc(W.charterSigned)}</div>
+      </div>
+    </form>
     <button class="skip">${esc(W.skip)}</button>
     <div class="flash"></div>
   </div>`;
@@ -78,6 +91,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     stars.warp(0.0006);
     phase('menu');
     if (fromSkip) { sound.stopVoice(); sound.playAmbient(); }
+    if (!getName()) askName(); // first time: the charter comes right after the opening
   };
 
   cine.querySelector('.gate').addEventListener('click', () => {
@@ -121,14 +135,108 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.news, () => playCard(0));
   });
   cine.querySelector('.skip').addEventListener('click', () => { sound.unlock(); menu(true); });
+  // The charter: after the opening, a first-time player prints a name, then holds to sign it.
+  // The sign line is the same control as every order in the game (see signBox in main.js): a ring with the pen,
+  // and the name written stroke by stroke from src/glyphs.js, with the pen riding the line. Then a SIGNED stamp, and the game starts.
+  const box = cine.querySelector('#namebox');
+  const paper = box.querySelector('.ch-paper');
+  const field = box.querySelector('#signname');
+  const goBtn = box.querySelector('#namego');
+  const slot = box.querySelector('.ch-ink');
+  const sfield = box.querySelector('.sfield');
+  let inks = [], inkSum = 0, penLine = null, penLen = 0, nibPen = null;
+  let p = 0, held = false, heldFor = 0, raf = 0, last = 0, lastAt = null, sealed = false, named = '';
+  const build = () => {
+    const L = layoutName(named);
+    slot.innerHTML = L ? `<svg class="sig named" viewBox="-30 -830 ${L.width + 60} 1180" preserveAspectRatio="xMinYMid meet"><g transform="scale(1,-1)"><defs><mask id="chink" maskUnits="userSpaceOnUse" x="-600" y="-1200" width="${L.width + 1200}" height="2600"><g class="inkpath" style="stroke-width:${L.ink}px">${L.strokes.map((d) => `<path d="${d}"/>`).join('')}</g></mask></defs><path class="signame" d="${L.fill}" mask="url(#chink)"/><path class="penline" d="${L.pen}"/></g></svg><i class="nibpen">${icon('pen', 22)}</i>` : '';
+    penLine = slot.querySelector('.penline'); nibPen = slot.querySelector('.nibpen');
+    penLen = penLine?.getTotalLength() ?? 0;
+    inks = [...slot.querySelectorAll('.inkpath path')].map((el) => ({ el, l: el.getTotalLength() }));
+    inkSum = 0; for (const s of inks) { s.at = inkSum; inkSum += s.l; }
+  };
+  // The same drawing step as an order: each stroke's dash grows in turn, and the pen icon sits at the tip.
+  const draw = (v) => {
+    p = Math.max(0, Math.min(1, v));
+    if (penLine) {
+      const done = inkSum * p;
+      for (const s of inks) { const d = Math.max(0, Math.min(s.l, done - s.at)); s.el.style.strokeDasharray = `${d.toFixed(1)}px ${(s.l + 10).toFixed(1)}px`; s.el.style.visibility = d > 0.5 ? 'visible' : 'hidden'; }
+      const pt = penLine.getPointAtLength(Math.min(penLen, done)).matrixTransform(penLine.getScreenCTM());
+      const r = sfield.getBoundingClientRect();
+      const k = sfield.offsetWidth / (r.width || 1);
+      nibPen.style.transform = `translate(${((pt.x - r.left) * k - 3).toFixed(1)}px, ${((pt.y - r.top) * k - 19).toFixed(1)}px) rotate(${(held ? -6 + 6 * Math.sin(p * 60) : 0).toFixed(1)}deg)`;
+      lastAt = lastAt ?? pt;
+      if (held) { sound.scribble(Math.min(1, Math.hypot(pt.x - lastAt.x, pt.y - lastAt.y) / 6), 0.5); }
+      lastAt = pt;
+    }
+    paper.style.setProperty('--sp', p.toFixed(3));
+    paper.classList.toggle('signing', p > 0);
+  };
+  const typed = () => {
+    const n = field.value.trim().slice(0, 24);
+    if (n === named) return;
+    named = n; build(); draw(0);
+    goBtn.classList.toggle('off', !n);
+    if (n) sound.sfx.type();
+  };
+  field.addEventListener('input', typed);
+  const frame = (now) => {
+    const dt = Math.min(50, now - last); last = now;
+    if (held) heldFor += dt;
+    const rate = (0.25 + 1.1 * (heldFor / 1000)) / 1000; // the same pace as an order: starts slow, then speeds up
+    draw(held ? p + dt * rate : p - dt / 260);
+    if (!held) sound.scribble(0);
+    if (held && p >= 1) return seal();
+    if (held || p > 0) raf = requestAnimationFrame(frame);
+    else { raf = 0; lastAt = null; paper.classList.remove('holding'); }
+  };
+  const press = () => {
+    if (!named || sealed || held) return;
+    sound.unlock();
+    held = true; heldFor = 0;
+    paper.classList.add('holding');
+    sound.sfx.penDown();
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+  const release = () => { if (!held || sealed) return; held = false; sound.scribble(0); paper.classList.remove('holding'); };
+  goBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); goBtn.setPointerCapture?.(e.pointerId); press(); });
+  goBtn.addEventListener('pointerup', release);
+  goBtn.addEventListener('pointercancel', release);
+  // Enter (in the name box) or Space (on the sign line) holds the pen down until the key is let go.
+  box.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || (e.key === ' ' && e.target === goBtn)) && !e.repeat) { e.preventDefault(); press(); } });
+  box.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') release(); });
+  box.addEventListener('submit', (e) => e.preventDefault());
+  function seal() {
+    sealed = true; held = false; raf = 0;
+    sound.scribble(0);
+    setName(named);
+    paper.classList.remove('holding');
+    paper.classList.add('signed');
+    box.classList.add('sealed');
+    sound.sfx.flourish();
+    setTimeout(() => sound.sfx.stamp(), 180);
+    setTimeout(() => { box.hidden = true; cine.classList.remove('naming'); start(); }, 1500);
+  }
+  const askName = () => {
+    sealed = false; named = ''; box.classList.remove('sealed'); paper.classList.remove('signed', 'signing', 'holding');
+    cine.classList.add('naming'); box.hidden = false;
+    document.fonts.ready.then(typed); // glyph paths need no font, but the field's value may be prefilled
+    setTimeout(() => field.focus(), 350);
+  };
+  cine.querySelector('#signedas').addEventListener('click', () => { sound.unlock(); sound.sfx.click(); askName(); });
   cine.querySelector('#go').addEventListener('click', () => {
     sound.unlock();
+    if (!getName()) { sound.sfx.click(); askName(); return; }
+    start();
+  });
+  function start() {
     sound.stopVoice();
     sound.sfx.whoosh();
     timers.forEach(clearTimeout);
     stars.warp(0.05);
     cine.classList.add('leaving');
     setTimeout(() => { stars.stop(); sound.sfx.hit(); sound.playAmbient(); onPlay(); }, 950);
-  });
+  }
   if (direct) sound.playAmbient();
 }
