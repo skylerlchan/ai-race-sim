@@ -1,5 +1,5 @@
 import { SOURCES } from './sources.js';
-import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
+import { TECHS, DILEMMAS, CRISES, GOAL, ROUNDS, newGame, buy, endTurn, answer, resolveCrisis, keepGoing, statusOf, costOf, unmet, after, score, yearOf, yearAt, moneyLevel, crisisPassed, METERS, DRAIN, SAFE_LEVEL, levelOf, level, drainOf, rivalSpeed, drainTurns, rivalLevel, rivalNext } from './game.js';
 import { WORDS as W } from './words.js';
 import { aiAvatar, stageOf } from './avatar.js';
 import { drawScene, drawWorld } from './scenes.js';
@@ -15,8 +15,8 @@ const hueOf = (c) => (c < 0.5 ? 38 + (185 - 38) * (c / 0.5) : 185 + (275 - 185) 
 const tintOf = (cap) => { const c = Math.max(0, Math.min(1, cap / 100)); return `--c:${c.toFixed(3)};--hue:${hueOf(c).toFixed(0)}`; };
 
 const ANGLE = { cap: -90, safety: 165, people: 15, geo: 90 };
-const ENDING_ART = { loss: 'loss', revolt: 'engineer', war: 'overtaken', overtaken: 'overtaken', aligned: 'held' };
-const ENDING_SFX = { loss: 'loss', revolt: 'loss', war: 'loss', overtaken: 'overtaken', aligned: 'held' };
+const ENDING_ART = { loss: 'loss', revolt: 'engineer', war: 'overtaken', overtaken: 'overtaken', broke: 'overtaken', aligned: 'held' };
+const ENDING_SFX = { loss: 'loss', revolt: 'loss', war: 'loss', overtaken: 'overtaken', broke: 'overtaken', aligned: 'held' };
 const BAD_WHEN_UP = new Set(['rival', 'rivalStep', ...METERS]);
 const MONEY = new Set(['compute', 'income']);
 const HEX = Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i - Math.PI / 2; return `${(Math.cos(a) * 29).toFixed(1)},${(Math.sin(a) * 29).toFixed(1)}`; }).join(' ');
@@ -138,12 +138,20 @@ function needText(n) {
   return n.tech ? W.techs[n.tech] : `${W.stats[n.stat]} ${W.levelMax(n.max)}`;
 }
 
+// The fourth indicator. Unlike the risks, more is better: a lab with no revenue falls behind.
+function moneyMeter(pv) {
+  const lv = moneyLevel(g);
+  const to = pv ? moneyLevel({ income: pv.income ?? g.income }) : lv;
+  return `<div class="meter money ml${lv}"><div class="grow"><span>${icon('money', 16)} ${esc(W.revenue)}</span><b>$${g.income}B${esc(W.perYear)}</b></div>${segs(lv, to, 5, 'cash')}</div>`;
+}
+
 function leftPanel() {
   const pv = preview();
   const drain = drainOf(g);
   return `<section class="riskbar">
     <h3>${esc(W.risks)}</h3>
     ${METERS.map((m) => meter(m, pv)).join('')}
+    ${moneyMeter(pv)}
     <span></span>
   </section>`;
 }
@@ -234,12 +242,12 @@ function crisis() {
   const did = t ? (ok ? W.crisisHad(name, g.when[c.needs.tech]) : W.crisisMissing(name))
     : W.crisisLevel(name, level(g, c.needs.stat), c.needs.max);
   return `<div class="veil"><div class="modal crisis ${ok ? 'won' : ''} enter">
-    <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${c.year}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
-    <div class="report"><small>${esc(W.newsDesk)} · ${c.year}</small><p>${esc(W.crisisNews[c.id] ?? '')}</p></div>
+    <div class="stage">${drawScene(c.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.crisisKicker)} · ${yearOf(g)}</small><h2>${esc(W.crises[c.id])}</h2></div></div>
+    <div class="report"><small>${esc(W.newsDesk)} · ${yearOf(g)}</small><p>${esc(W.crisisNews[c.id] ?? '')}</p></div>
     <div class="chain ${ok ? 'good' : 'bad'}">
       <div class="link1 ${t ? t.branch : ''}"><small>${esc(W.tested)}</small><span class="ibadge">${icon(t ? t.icon : c.needs.stat, 26)}</span><b>${esc(t ? name : `${name} ${W.levelMax(c.needs.max)}`)}</b></div>
       <div class="link2"><small>${esc(W.youDid)}</small><span class="stamp">${icon(ok ? 'check' : 'accident', 30)}</span><b>${esc(did)}</b></div>
-      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g)}</span></div>
+      <div class="link3"><small>${esc(ok ? W.soGain : W.soLose)}</small><span class="fx">${effects(ok ? c.pass : c.fail, g, W.whyCrisis[c.id]?.[ok ? 'pass' : 'fail'])}</span></div>
     </div>
     <div class="inline center"><button class="btn big" id="resolve">${esc(W.continue)}</button></div>
   </div></div>`;

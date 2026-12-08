@@ -120,7 +120,7 @@ export const sfx = {
 let layers = [];
 export function layer(key, { rate = 1, volume = 1 } = {}) {
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=9`);
+  const a = new Audio(`audio/${key}.mp3?v=10`);
   a.playbackRate = rate;
   a.volume = volume;
   layers.push(a);
@@ -143,7 +143,7 @@ const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim()
 export function say(key, text) {
   stopVoice();
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=9`);
+  const a = new Audio(`audio/${key}.mp3?v=10`);
   a.volume = 1;
   currentVoice = a;
   // lower the music while someone is speaking
@@ -250,7 +250,7 @@ function drum(t0, gain = 0.5) {
 }
 
 // The opening theme. "at" holds the cue times in seconds, so the pictures can follow the music.
-export const INTRO = { welcome: 0.6, news: 3.4, crisis: 37.5, question: 37.5, title: 41.9, menu: 45.1 };
+export const INTRO = { welcome: 0.6, news: 3.4, crisis: 22.0, question: 22.0, title: 26.4, menu: 29.6 };
 
 export function playIntro() {
   if (!ensureMusic() || !on) return;

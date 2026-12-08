@@ -29,6 +29,7 @@ function play(strategy, seed) {
 
 let bad = false;
 const seen = new Set();
+const results = {};
 for (const strategy of ['racer', 'careful', 'smart']) {
   const counts = {};
   let cap = 0;
@@ -42,12 +43,14 @@ for (const strategy of ['racer', 'careful', 'smart']) {
     for (const k of ['cap', 'compute', ...METERS]) if (!Number.isFinite(s[k]) || s[k] < 0) bad = true;
     if (seed === 9 && JSON.stringify(play(strategy, 9)) !== JSON.stringify(s)) bad = true;
   }
+  results[strategy] = counts;
   console.log(strategy.padEnd(8), 'avg AI level', (cap / 300).toFixed(1), JSON.stringify(counts));
 }
 for (const c of CRISES) if (c.needs.tech && !TECHS[c.needs.tech]) { console.log('crisis needs a missing ability:', c.id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (t.parent !== 'root' && !TECHS[t.parent]) { console.log('missing parent:', id); bad = true; }
 for (const [id, t] of Object.entries(TECHS)) if (![...METERS, 'income', 'compute'].some((k) => t.fx[k])) { console.log('every ability must move money or a risk level:', id); bad = true; }
 for (const d of Object.values(DILEMMAS)) for (const o of ['a', 'b']) if (!Object.keys(d[o]).length) { console.log('an option does nothing'); bad = true; }
+if (Object.values(results).length && (results.careful.aligned || results.racer.aligned)) { console.log('pure caution and pure racing must both fail'); bad = true; }
 if (seen.size < 3) { console.log('different play should reach different endings:', [...seen]); bad = true; }
 console.log(bad ? 'FAIL' : 'OK');
 process.exit(bad ? 1 : 0);

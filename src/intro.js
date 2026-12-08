@@ -50,7 +50,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     <div class="news">
       ${W.news.map((n, i) => `<article class="card" data-card="${i}">
         <div class="footage">${drawScene(n.art, { cap: 70, safety: 10 })}</div>
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=9" alt=""></div></div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(n.url.replace('https://', ''))}</span></div><div class="shot"><img src="img/n${i}.jpg?v=10" alt=""></div></div>
         <div class="third"><span class="tagb">${esc(W.newsTag)}</span><h2>${esc(n.head)}</h2><p><b>${esc(n.date)}</b> · ${esc(n.source)}</p></div>
       </article>`).join('')}
       <div class="bug"><i></i><span class="live">${esc(W.newsLive)} · ${esc(W.newsChannel)}</span><span class="sim">${esc(W.scenarioBug)}</span></div>
@@ -89,7 +89,7 @@ export function runIntro(root, { direct = false, onPlay }) {
     at(cue.welcome, () => sound.say('welcome', W.welcome));
     at(cue.news - 0.5, () => stars.warp(0.0015));
     // One headline at a time, back to back: the next card starts the moment the anchor before it stops talking.
-    const paces = [3.05, 3.28, 3.52, 3.77, 4.12, 4.54, 2.86, 4.13, 3.84]; // how long each sped-up read lasts, in seconds. Used when sound is off.
+    const paces = [3.05, 3.28, 3.52, 4.12, 3.84]; // how long each sped-up read lasts, in seconds. Used when sound is off.
     const RATE = 1.45; // fast reads sound urgent
     let live = true; // false once the player skips or the montage is over
     stop = () => { live = false; };

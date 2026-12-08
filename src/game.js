@@ -140,6 +140,8 @@ function fund(s) {
 // The game opens at the end of 2026. Each year after that takes two turns.
 // One turn is one month. The game opens in December 2026.
 export const monthOf = (turn) => ({ m: (11 + turn - 1) % 12, y: 2026 + Math.floor((11 + turn - 1) / 12) });
+// Money is the fourth indicator: yearly revenue shown as five levels. Level 1 means the lab never grew.
+export const moneyLevel = (s) => Math.max(1, Math.min(5, Math.ceil((s.income - 4) / 3)));
 export const yearAt = (turn) => 2026 + turn;
 export const yearOf = (s) => yearAt(s.turn);
 export const crisisPassed = (s, c) => (c.needs.tech ? !!s.owned[c.needs.tech] : level(s, c.needs.stat) <= c.needs.max);
@@ -214,7 +216,7 @@ export function endTurn(state) {
   if (s.turn >= ROUNDS && !s.endless) {
     s.hist.push(s.cap);
     const worst = METERS.reduce((x, m) => (s[m] > s[x] ? m : x), 'risk');
-    finish(s, level(s, worst) >= 5 ? ENDS[worst] : 'aligned', events);
+    finish(s, level(s, worst) >= 5 ? ENDS[worst] : moneyLevel(s) <= 1 ? 'broke' : 'aligned', events);
     return { state: s, events };
   }
 
