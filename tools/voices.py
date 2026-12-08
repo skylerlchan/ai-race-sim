@@ -1,5 +1,6 @@
-"""WARNING: the audio in audio/ now comes from ElevenLabs (voice "Walter - Serious News Anchor",
-model eleven_v4, recorded Dec 8, 2026 on the free plan). Running this script overwrites it with
+"""WARNING: the audio in audio/ now comes from ElevenLabs (model eleven_v4, free plan, Dec 8, 2026).
+Narrator: "Odom - Deep, Confident, Polished". News headlines 0 to 5: Walter, Madison Ray, Connery, Mira,
+Newscaster Steve, Jay. Scenario cards 0 to 2: Mattstead Anchor, Christopher, Madison Ray. Running this script overwrites it with
 Microsoft Edge voices. After a wording change, re-record the changed lines on ElevenLabs instead.
 
 Record every spoken line as audio/<key>.mp3 with a neural voice (Microsoft Edge TTS, free).
