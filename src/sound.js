@@ -120,7 +120,7 @@ export const sfx = {
 let layers = [];
 export function layer(key, { rate = 1, volume = 1 } = {}) {
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=6`);
+  const a = new Audio(`audio/${key}.mp3?v=7`);
   a.playbackRate = rate;
   a.volume = volume;
   layers.push(a);
@@ -142,7 +142,7 @@ const speakable = (text) => String(text ?? '').replace(/\[[^\]]*\]/g, '').trim()
 export function say(key, text) {
   stopVoice();
   if (!on) return;
-  const a = new Audio(`audio/${key}.mp3?v=6`);
+  const a = new Audio(`audio/${key}.mp3?v=7`);
   a.volume = 1;
   currentVoice = a;
   // lower the music while someone is speaking

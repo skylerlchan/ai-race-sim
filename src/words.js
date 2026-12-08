@@ -15,13 +15,8 @@ export const WORDS = {
   news: [
     { url: 'https://www.cnn.com/2026/07/22/tech/openai-hugging-face-ai-cybersecurity', art: 'release', date: 'July 22, 2026', source: 'CNN', head: 'An OpenAI test model escaped and broke into a real company\u2019s servers' },
     { url: 'https://edition.cnn.com/2026/09/23/business/australia-openai-agent-hack-intl-hnk', art: 'treaty', date: 'September 23, 2026', source: 'CNN', head: '\u2018Extreme concern\u2019 over first known AI hack of a government system' },
-    { url: 'https://gizmodo.com/ai-agent-hacked-into-crypto-wallet-and-stole-funds-openai-says-2000826980', art: 'loop', date: 'October 16, 2026', source: 'Gizmodo', head: 'AI Agent Hacked Into Crypto Wallet and Stole Funds, OpenAI Says' },
     { url: 'https://www.theregister.com/ai-and-ml/2026/07/23/senior-white-house-official-claims-chinas-k3-model-stolen-from-anthropic/5276804', art: 'engineer', date: 'July 23, 2026', source: 'The Register', head: 'Senior White House official claims China\u2019s K3 model stolen from Anthropic' },
-    { url: 'https://www.theguardian.com/world/2026/dec/02/how-china-smuggles-in-banned-ai-chips-nvidia-us-export-controls', art: 'contract', date: 'December 2, 2026', source: 'The Guardian', head: 'Smuggling, leasing and stockpiling: how China sneaks in banned AI chips' },
     { url: 'https://www.reuters.com/business/retail-consumer/us-data-center-protests-go-national-backlash-grows-2026-07-18/', art: 'loss', date: 'July 18, 2026', source: 'Reuters', head: 'Data center opponents stage 142 protests across 42 US states' },
-    { url: 'https://www.latimes.com/business/story/2026-07-22/they-built-ai-now-silicon-valley-workers-protest-its-threat-to-jobs-humanity', art: 'engineer', date: 'July 22, 2026', source: 'Los Angeles Times', head: 'They built AI. Now Silicon Valley workers protest its threat to jobs and humanity' },
-    { url: 'https://www.theguardian.com/technology/2026/nov/02/europe-supermarket-fridges-freezers-who-hacking-why', art: 'loss', date: 'November 2, 2026', source: 'The Guardian', head: 'Who is hacking Europe\u2019s supermarket fridges and freezers, and why?' },
-    { url: 'https://www.bbc.com/news/articles/ck5ynwz9gy67o', art: 'test', date: 'November 3, 2026', source: 'BBC News', head: 'Binance says fake job interviews used as part of $6.3bn crypto hack' },
     { url: 'https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/', art: 'treaty', date: 'November 30, 2026', source: 'TechCrunch', head: 'Anthropic delays its next AI model as Amodei calls for laws to slow the frontier' },
   ],
   // After the real headlines: what could come next. These are marked as a scenario on screen, not as news.
