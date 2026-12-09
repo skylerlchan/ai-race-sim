@@ -323,7 +323,7 @@ const signBox = (o, hint, cls = '', id = '') => {
   return `<div class="signline ${cls}" ${id ? `id="${id}"` : ''} data-sign="${o}"><span class="sring"><svg class="ringsvg" viewBox="0 0 64 64"><circle class="rtrack" cx="32" cy="32" r="29"/><circle class="rfill" cx="32" cy="32" r="29" pathLength="100"/></svg><i class="pen">${icon('pen', 26)}</i></span><span class="sfield"><span class="sflag">${esc(W.signFlag)}</span><span class="x">✕</span>${ink}<small>${hint}</small></span></div>`;
 };
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-const PHONE = matchMedia('(max-width: 700px)'); // the phone layout: the ability card is a sheet over the board
+const PHONE = matchMedia('(max-width: 900px)'); // the phone layout: the ability card is a sheet over the board
 
 function info() {
   if (!sel) return '<div class="info empty"></div>';
