@@ -282,7 +282,7 @@ function board() {
     const badge = st === 'owned' ? `<g class="tick" transform="translate(21 -21)"><circle r="9"/>${iconG('check', 0.55)}</g>`
       : st === 'locked' ? ''
       : st === 'gated' ? `<g class="gate" transform="translate(22 -22)"><circle r="11"/>${iconG('lock', 0.55)}</g>`
-      : `<g class="cost" transform="translate(22 -22)"><rect x="-15" y="-10" width="30" height="20" rx="10"/><text y="4">$${costOf(g, id)}</text></g>`;
+      : `<g class="cost" transform="translate(22 -22)${PHONE.matches ? ' scale(1.3)' : ''}"><rect x="-15" y="-10" width="30" height="20" rx="10"/><text y="4">$${costOf(g, id)}</text></g>`;
     const kills = st === 'ready' && shutBy(buy(g, id));
     const warnBadge = kills ? `<g class="doomtag" transform="translate(-22 -22)"><circle r="10"/>${iconG('accident', 0.55)}</g>` : '';
     nodes.push(`<g class="node ${t.branch} ${st} ${kills ? 'doom' : ''} ${g.owned[id] ? 'has' : ''} ${sel === id ? 'sel' : ''} ${just === id ? 'just' : ''}" data-tech="${id}" tabindex="0" role="button" aria-label="${esc(W.techs[id])}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
@@ -295,10 +295,11 @@ function board() {
   // Each branch name sits in open space past the tip of its branch, so no hexagon or price covers it.
   const TAG = { cap: [-67, -372], safety: [-288, 52], people: [288, 38], geo: [0, 306] };
   const labels = Object.entries(TAG).map(([b, [x, y]]) => {
+    const k = PHONE.matches ? 1.5 : 1; // on a phone the board is drawn at half size: the names grow to stay readable
     const w = W.branches[b].length * 10.4 + 26;
-    return `<g class="btag ${b}" transform="translate(${x} ${y})"><rect x="${(-w / 2).toFixed(0)}" y="-13" width="${w.toFixed(0)}" height="26" rx="13"/><text class="blabel" y="4.5" text-anchor="middle">${esc(W.branches[b])}</text></g>`;
+    return `<g class="btag ${b}" transform="translate(${(k > 1 ? (b === 'geo' ? 70 : x * 0.92) : x).toFixed(0)} ${y}) scale(${k})"><rect x="${(-w / 2).toFixed(0)}" y="-13" width="${w.toFixed(0)}" height="26" rx="13"/><text class="blabel" y="4.5" text-anchor="middle">${esc(W.branches[b])}</text></g>`;
   }).join('');
-  return `<svg class="board" viewBox="-400 -418 800 772" role="group" aria-label="${esc(W.title)}">
+  return `<svg class="board" viewBox="${PHONE.matches ? '-362 -418 724 772' : '-400 -418 800 772'}" role="group" aria-label="${esc(W.title)}">
     <circle class="halo" r="58"/>
     ${links.join('')}${labels}
     <g class="core tint ${flash === 'evolve' ? 'evolved' : ''}" style="${tintOf(g.cap * 10)}"><g class="pop"><g transform="translate(-70 -70)">${aiAvatar(g.cap * 10, (5 - g.risk) * 25, 140)}</g></g></g>
@@ -324,6 +325,14 @@ const signBox = (o, hint, cls = '', id = '') => {
 };
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const PHONE = matchMedia('(max-width: 900px)'); // the phone layout: the ability card is a sheet over the board
+// Letting go after a hold to sign fires a click on whatever is under the finger by then (End turn, an ability).
+// That click is not the player's: swallow it.
+let signHeld = false, swallowUntil = 0; // signHeld: set when a signature commits under a finger that is still down
+const letGo = () => { if (signHeld) { signHeld = false; swallowUntil = performance.now() + 450; } };
+document.addEventListener('pointerup', letGo, true);
+document.addEventListener('pointercancel', letGo, true);
+document.addEventListener('click', (e) => { if (performance.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+const tap = (s) => (TOUCH && typeof s === 'string' ? s.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap') : s); // touch screens tap
 
 function info() {
   if (!sel) return '<div class="info empty"></div>';
@@ -478,7 +487,7 @@ function helpSlide() {
   return `<div class="tut slidemode"><div class="hslide enter">
     <div class="stage">${drawScene(d.art, sceneState())}<div class="caption"><small class="kicker">${esc(W.example)}</small><h2>${esc(w.title)}</h2></div></div>
     <div class="hopts">${opt('a', 1)}${opt('b', 2)}</div>
-    <p class="hline">${esc(W.tutHelp[4])}</p>
+    <p class="hline">${esc(tap(W.tutHelp[4]))}</p>
     <div class="inline center"><button class="tnext" id="tutnext">${esc(W.start)}</button></div>
   </div></div>`;
 }
@@ -489,7 +498,7 @@ function tutorial() {
   if (tut == null || paused) return '';
   if (tutHelp && tut === 4) return helpSlide();
   const done = Object.keys(g.owned).length - 1;
-  const line = tutHelp ? W.tutHelp[tut] : tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut];
+  const line = tap(tutHelp ? W.tutHelp[tut] : tut === 2 && sel && statusOf(g, sel) === 'ready' ? W.tutUnlock : W.tutorial[tut]);
   const pips = ''; // no progress dashes: they read as clutter next to the words
   const lastHelp = W.tutHelp.length - 1;
   const next = tut <= 1 || tutHelp ? `<button class="tnext" id="tutnext">${esc(tutHelp && tut === lastHelp ? W.start : W.next)}</button>` : '';
@@ -649,7 +658,7 @@ function endReport() {
         <section class="part"><h3><em>03</em>${esc(R.parts[2])}</h3><p class="argtext">${esc(P.text)}</p></section>
         <section class="part"><h3><em>04</em>${esc(R.parts[3])}</h3><div>
           <div class="elegend">${KEYS.map((k) => `<span style="--c:var(--m-${k})"><i></i>${esc(W.stats[k])}</span>`).join('')}</div>
-          <svg class="echart" viewBox="0 -4 ${CW} 210">${chart}</svg>
+          <div class="echart-scroll"><svg class="echart" viewBox="0 -4 ${CW} 210">${chart}</svg></div>
           <div class="eorders">${orders}</div>
         </div></section>
         <div class="signoff"><div class="line"><span class="cursive">${esc(getName() || '')}</span><small>${esc(R.director)}</small></div><span class="stamp">${esc(aligned ? R.survived : R.shutStamp)}</span></div>
@@ -743,6 +752,10 @@ function renderPlay() {
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
     // On a phone the ability card is a sheet: the tag sits above it, so it covers none of its rows.
     const aims = tut === 4 ? [app.querySelector('.opt-a .signline')] : [(unlockBtn && PHONE.matches ? target : unlockBtn) || (tut === 2 && !tutHelp ? app.querySelector('.node.ready') : target)];
+    if (tut === 4 && PHONE.matches) setTimeout(() => { // the scenario scrolls: lift the sign line so the tag under it is on screen
+      const t = app.querySelector('.opt-a .signline'), md = t?.closest('.modal');
+      if (md) md.scrollTop += t.getBoundingClientRect().top - (md.getBoundingClientRect().top + md.clientHeight * 0.4);
+    }, 450);
     const tutEl = app.querySelector('.tut');
     app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
     // The screen slides in when a game starts, so the spotlight follows its target every frame
@@ -784,7 +797,7 @@ function renderPlay() {
           pt.classList.toggle('inside', inside);
           if (inside) a = { ...a, bottom: a.top + 16 };
           const half = Math.min(innerWidth / 2, (pt.offsetWidth || 280) / 2 + 16); // keep the whole tag on screen, however wide it is
-          pt.style.cssText = `left:${Math.min(innerWidth - half, Math.max(half, a.left + a.width / 2))}px;top:${below ? a.bottom + 8 : a.top - 6}px`;
+          pt.style.cssText = `left:${Math.min(innerWidth - half, Math.max(half, a.left + a.width / 2))}px;top:${below ? Math.min(a.bottom + 8, innerHeight - (pt.offsetHeight || 120) - 8) : a.top - 6}px`;
         });
       }
       tutFollow = requestAnimationFrame(place);
@@ -829,7 +842,6 @@ function renderPlay() {
     btn.addEventListener('click', press);
     holdEnd = () => press();
   }
-  document.getElementById('end').addEventListener('click', turn);
   document.getElementById('iclose')?.addEventListener('click', () => { sel = null; sound.sfx.click(); render(); });
   // An order is not clicked. The player signs it: press and hold, and the pen writes the signature for you.
   // Let go early and the ink pulls back. The scratch of the pen follows its speed.
@@ -876,6 +888,7 @@ function renderPlay() {
     };
     const commit = () => {
       busy = true; held = false;
+      signHeld = true; // the finger is still down: the click its release makes is not the player's
       cancelAnimationFrame(raf);
       sound.scribble(0);
       order.classList.remove('holding');
@@ -888,6 +901,7 @@ function renderPlay() {
       setTimeout(() => {
         sound.stopVoice();
         trail.push({ state: g, act: ['sign', opt] });
+        sel = null;
         const r = answer(g, opt);
         g = r.state;
         shipped = r.events.some((e) => e.shipped);
@@ -950,7 +964,7 @@ function renderPlay() {
   bindEnding();
   document.getElementById('more')?.addEventListener('click', () => { sound.sfx.click(); g = keepGoing(g); sound.playAmbient(); render(); });
   document.getElementById('help').addEventListener('click', () => { tut = 0; tutHelp = true; render(); });
-  document.getElementById('pause').addEventListener('click', () => { sound.sfx.click(); paused = true; render(); });
+  document.getElementById('pause').addEventListener('click', () => { sound.sfx.click(); paused = true; if (PHONE.matches) sel = null; render(); });
   document.getElementById('resume')?.addEventListener('click', () => { sound.sfx.click(); paused = false; render(); });
   document.getElementById('films')?.addEventListener('click', () => { sound.sfx.click(); openGallery(); });
   document.getElementById('replayfilms')?.addEventListener('change', (e) => { sound.sfx.click(); setSkipFilms(e.target.checked); });
@@ -981,6 +995,7 @@ function bindEnding() {
     const games = previewGames ?? (savedRun === g ? runs.length : runs.length + 1);
     v.querySelector('.eguide').outerHTML = atlasGuide(atlasSel, found, games);
     bindPlay();
+    if (matchMedia('(max-width: 860px)').matches) v.querySelector('.eguide')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   bindPlay();
 }
@@ -1016,7 +1031,8 @@ function placeGuide(box) {
   const m = document.querySelector('.veil.decide .modal')?.getBoundingClientRect();
   const W = innerWidth, H = innerHeight, pad = 16, top = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stripB')) || 150) + 10;
   let css = '', cls = '';
-  if (m && m.width) {
+  if (PHONE.matches) { css = `left:8px;right:8px;width:auto;top:${top - 4}px;bottom:auto;`; cls = 'mini'; }
+  else if (m && m.width) {
     const right = W - m.right - pad * 2, left = m.left - pad * 2, side = Math.max(right, left);
     if (side >= 200) {
       const w = Math.min(360, side), x = right >= left ? m.right + pad : m.left - pad - w;
@@ -1029,10 +1045,11 @@ function placeGuide(box) {
   }
   if (box.style.cssText !== css) box.style.cssText = css;
   box.classList.toggle('tall', cls === 'tall'); box.classList.toggle('mini', cls === 'mini');
+  if (PHONE.matches) document.documentElement.style.setProperty('--gbotH', `${box.offsetHeight}px`);
 }
 function applyGuide() {
   cancelAnimationFrame(guideRaf);
-  document.querySelector('.gbot')?.remove(); document.querySelector('.gpoint')?.remove();
+  document.querySelector('.gbot')?.remove(); document.querySelector('.gpoint')?.remove(); document.documentElement.style.removeProperty('--gbotH');
   document.querySelectorAll('.gtarget').forEach((x) => x.classList.remove('gtarget'));
   const st = guideStep();
   if (!st) { offAt = null; return; }
@@ -1043,10 +1060,10 @@ function applyGuide() {
   const box = document.createElement('div');
   box.className = `gbot ${st.off ? 'off' : ''} ${!st.off && st.why ? 'haswhy' : ''}`;
   box.title = W.guide.head(headOf(guide));
-  box.innerHTML = `<div class="ghead"><span class="gav">${icon('bot', 16)}</span><b class="gstep">${esc(st.off ? W.guide.head(headOf(guide)) : W.guide.year(st.y, st.n, st.of))}</b><button class="gx" id="gstop" aria-label="${esc(W.guide.stop)}" title="${esc(W.guide.stop)}">${icon('close', 14)}</button></div><p class="gmsg">${esc(st.off ? W.guide.off : st.text)}</p>${!st.off && st.why ? `<p class="gwhy"><b>${esc(W.guide.why)}:</b> ${esc(st.why)}</p>` : ''}${st.off ? `<button class="gundo" id="gundo">${icon('restart', 14)} ${esc(W.guide.undo)}</button>` : ''}`;
+  box.innerHTML = `<div class="ghead"><span class="gav">${icon('bot', 16)}</span><b class="gstep">${esc(st.off ? W.guide.head(headOf(guide)) : W.guide.year(st.y, st.n, st.of))}</b><button class="gx" id="gstop" aria-label="${esc(W.guide.stop)}" title="${esc(W.guide.stop)}">${icon('close', 14)}</button></div><p class="gmsg">${esc(tap(st.off ? W.guide.off : st.text))}</p>${!st.off && st.why ? `<p class="gwhy"><b>${esc(W.guide.why)}:</b> ${esc(st.why)}</p>` : ''}${st.off ? `<button class="gundo" id="gundo">${icon('restart', 14)} ${esc(W.guide.undo)}</button>` : ''}`;
   // While building, the guide sits in the top-right corner of the skill map, just under the indicators. An order card covers the map, so then it stays at the bottom.
   const wrap = g.phase === 'build' && document.querySelector('.boardwrap');
-  if (wrap && wrap.clientWidth >= 400) { box.classList.add('inboard'); wrap.append(box); } else { document.body.append(box); placeGuide(box); }
+  if (wrap && wrap.clientWidth >= 400 && !PHONE.matches) { box.classList.add('inboard'); wrap.append(box); } else { document.body.append(box); placeGuide(box); }
   box.querySelector('#gstop').addEventListener('click', () => { sound.sfx.click(); guide = null; offAt = null; applyGuide(); });
   box.querySelector('#gundo')?.addEventListener('click', () => { sound.sfx.click(); const t = trail.pop(); if (t) { g = t.state; sel = null; } offAt = null; render(); });
   if (st.off) return;

@@ -135,13 +135,15 @@ export function playCutscene(film, { lines, at, dur, voiceKey, kicker, title, sk
     if (li !== lineI) { lineI = li; sub.textContent = li >= 0 ? lines[li] : ''; sub.classList.remove('in'); void sub.offsetWidth; if (li >= 0) sub.classList.add('in'); }
     if (!titled && t >= N.end + 0.35) { titled = true; el.classList.add('titled'); sound.sfx.slam(); }
 
-    const sx = canvas.width / FW, sy = canvas.height / FH;
+    // Cover the frame: on a wide screen the frame has the film's own shape; on a phone it is taller, so the film is cropped at the sides, not squashed.
+    const sc = Math.max(canvas.width / FW, canvas.height / FH), sx = sc, sy = sc;
+    const ox = (canvas.width - FW * sc) / 2, oy = (canvas.height - FH * sc) / 2;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.fillStyle = '#000'; c.fillRect(0, 0, canvas.width, canvas.height);
     trauma = Math.max(0, trauma - dt * 1.3);
     const sh = trauma * trauma * 26;
-    c.setTransform(sx, 0, 0, sy, (Math.random() - 0.5) * sh * sx, (Math.random() - 0.5) * sh * sy);
+    c.setTransform(sx, 0, 0, sy, ox + (Math.random() - 0.5) * sh * sx, oy + (Math.random() - 0.5) * sh * sy);
     c.save();
     shot.draw(c, k.lt, k);
     drawParts(dt);

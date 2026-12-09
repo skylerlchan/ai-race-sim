@@ -44,7 +44,7 @@ export function runIntro(root, { direct = false, onPlay }) {
   const letters = [...W.title].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
   root.innerHTML = `<div class="cine ${direct ? 'phase-menu' : 'phase-gate'}">
     <canvas class="sky"></canvas><div class="vignette"></div>
-    <button class="gate"><i></i><span>${esc(W.begin)}</span></button>
+    <button class="gate"><i></i><span>${esc(matchMedia('(pointer: coarse)').matches ? W.begin.replace(/^Click/, 'Tap') : W.begin)}</span></button>
     <div class="welcome">${esc(W.welcome)}</div>
     <p class="question" aria-label="${esc(W.subtitle)}">${W.subtitle.split(' ').map((w, i, all) => `<span class="${i >= all.length - 2 ? 'hot' : ''}" style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
     <h1 class="logo" aria-label="${esc(W.title)}">${letters}</h1>
@@ -73,6 +73,7 @@ export function runIntro(root, { direct = false, onPlay }) {
         <p class="ch-terms">${esc(W.nameWhy)}</p>
         <label class="ch-field"><span>${esc(W.namePrint)}</span><input id="signname" maxlength="24" autocomplete="name" spellcheck="false" placeholder="${esc(W.namePh)}" value="${esc(getName())}"></label>
         <div class="signline ch-sign off" id="namego" tabindex="0" role="button"><span class="sring"><svg class="ringsvg" viewBox="0 0 64 64"><circle class="rtrack" cx="32" cy="32" r="29"/><circle class="rfill" cx="32" cy="32" r="29" pathLength="100"/></svg><i class="pen">${icon('pen', 26)}</i></span><span class="sfield"><span class="sflag">${esc(W.signFlag)}</span><span class="x">✕</span><span class="ch-ink"></span><small>${esc(W.signHere)}</small></span></div>
+        <button class="ch-keep" id="namekeep" type="button" hidden>${esc(W.nameKeep ?? 'Keep my name')}</button>
         <div class="ch-stamp">${esc(W.charterSigned)}</div>
       </div>
     </form>
@@ -200,7 +201,8 @@ export function runIntro(root, { direct = false, onPlay }) {
     raf = requestAnimationFrame(frame);
   };
   const release = () => { if (!held || sealed) return; held = false; sound.scribble(0); paper.classList.remove('holding'); };
-  goBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); goBtn.setPointerCapture?.(e.pointerId); press(); });
+  goBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { goBtn.setPointerCapture?.(e.pointerId); } catch { /* fine without */ } press(); });
+  goBtn.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press must not open the phone's menu
   goBtn.addEventListener('pointerup', release);
   goBtn.addEventListener('pointercancel', release);
   // Enter (in the name box) or Space (on the sign line) holds the pen down until the key is let go.
@@ -209,6 +211,9 @@ export function runIntro(root, { direct = false, onPlay }) {
   box.addEventListener('submit', (e) => e.preventDefault());
   function seal() {
     sealed = true; held = false; raf = 0;
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+    document.addEventListener('click', eat, true);
+    setTimeout(() => document.removeEventListener('click', eat, true), 1700);
     sound.scribble(0);
     setName(named);
     paper.classList.remove('holding');
@@ -218,7 +223,11 @@ export function runIntro(root, { direct = false, onPlay }) {
     setTimeout(() => sound.sfx.stamp(), 180);
     setTimeout(() => { box.hidden = true; cine.classList.remove('naming'); start(); }, 1500);
   }
+  const keep = box.querySelector('#namekeep');
+  const closeName = () => { box.hidden = true; cine.classList.remove('naming'); };
+  keep.addEventListener('click', () => { sound.sfx.click(); closeName(); });
   const askName = () => {
+    keep.hidden = !getName(); // changing a name can be called off; a first name cannot
     sealed = false; named = ''; box.classList.remove('sealed'); paper.classList.remove('signed', 'signing', 'holding');
     cine.classList.add('naming'); box.hidden = false;
     document.fonts.ready.then(typed); // glyph paths need no font, but the field's value may be prefilled
@@ -230,7 +239,10 @@ export function runIntro(root, { direct = false, onPlay }) {
     if (!getName()) { sound.sfx.click(); askName(); return; }
     start();
   });
+  let started = false;
   function start() {
+    if (started) return; // a second tap (or the click a long sign leaves behind) must not start the game twice
+    started = true;
     sound.stopVoice();
     sound.sfx.whoosh();
     timers.forEach(clearTimeout);
