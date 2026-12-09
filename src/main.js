@@ -286,7 +286,7 @@ function board() {
     const kills = st === 'ready' && shutBy(buy(g, id));
     const warnBadge = kills ? `<g class="doomtag" transform="translate(-22 -22)"><circle r="10"/>${iconG('accident', 0.55)}</g>` : '';
     nodes.push(`<g class="node ${t.branch} ${st} ${kills ? 'doom' : ''} ${g.owned[id] ? 'has' : ''} ${sel === id ? 'sel' : ''} ${just === id ? 'just' : ''}" data-tech="${id}" tabindex="0" role="button" aria-label="${esc(W.techs[id])}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
-      <polygon class="ring" points="${HEX}"/><polygon class="disc" points="${HEX}"/>
+      <circle class="hit" r="40"/><polygon class="ring" points="${HEX}"/><polygon class="disc" points="${HEX}"/>
       ${iconG(t.icon, 1.05)}${badge}${warnBadge}
       ${t.repeat && n ? `<g class="count" transform="translate(-22 -22)"><circle r="10"/><text y="4">×${n}</text></g>` : ''}
       ${want === id && !g.owned[id] ? `<g class="wanted" transform="translate(0 -40)">${iconG('accident', 0.6)}</g>` : ''}
@@ -322,6 +322,8 @@ const signBox = (o, hint, cls = '', id = '') => {
     : `<svg class="sig" viewBox="0 0 220 50" preserveAspectRatio="none"><path pathLength="100" d="${SIG}"/></svg>`;
   return `<div class="signline ${cls}" ${id ? `id="${id}"` : ''} data-sign="${o}"><span class="sring"><svg class="ringsvg" viewBox="0 0 64 64"><circle class="rtrack" cx="32" cy="32" r="29"/><circle class="rfill" cx="32" cy="32" r="29" pathLength="100"/></svg><i class="pen">${icon('pen', 26)}</i></span><span class="sfield"><span class="sflag">${esc(W.signFlag)}</span><span class="x">✕</span>${ink}<small>${hint}</small></span></div>`;
 };
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const PHONE = matchMedia('(max-width: 700px)'); // the phone layout: the ability card is a sheet over the board
 
 function info() {
   if (!sel) return '<div class="info empty"></div>';
@@ -334,6 +336,7 @@ function info() {
     : st === 'gated' ? `<span class="cant gatedmsg">${icon('lock', 14)} ${esc(W.gated)}. ${unmet(g, sel).map((u) => `${esc(W.needs)} ${esc(W.stats[u.stat])} ${esc(W.levelMax(u.max))}`).join('. ')}</span>`
     : `<span class="cant">${esc(st === 'owned' ? W.legend.owned : W.locked)}</span>`;
   return `<div class="info ${t.branch} ${kills ? 'doomed' : ''}">
+    <button class="iclose" id="iclose" aria-label="${esc(W.close ?? 'Close')}">✕</button>
     <div class="ihead"><span class="ibadge">${icon(t.icon, 22)}</span><div><b>${esc(W.techs[sel])}</b><small>${esc(W.branches[t.branch])}</small>${kills ? `<em class="shutnote">${esc(W.willShut)}</em>` : ''}</div></div>
     <div class="ibody"><p class="quote">${esc(W.techInfo[sel] ?? '')}</p><span class="fx">${effects(t.fx, st === 'owned' ? null : g, W.why[sel], sel, true)}</span>${PH.techs[sel] ? `<p class="lensline"><b>${esc(PH.techs[sel].lens)}:</b> ${esc(PH.techs[sel].line)}</p>` : ''}</div>
     ${action}
@@ -703,6 +706,7 @@ function unlockSelected() {
   trail.push({ state: g, act: ['buy', sel] });
   g = buy(g, sel);
   just = sel;
+  if (PHONE.matches) sel = null; // the sheet closes, so the player sees the ability light up on the board
   sound.sfx.buy();
   if (stageOf(g.cap * 10) > before) { flash = 'evolve'; setTimeout(() => sound.sfx.evolve(), 250); }
   sound.setTension(Math.min(1, g.cap / 10));
@@ -737,7 +741,8 @@ function renderPlay() {
     // everything is blacked out except the one thing to press, and an arrow points at it
     const unlockBtn = tut === 2 && !tutHelp && document.getElementById('unlock');
     const target = (unlockBtn && app.querySelector('.info')) || app.querySelector(TUT_TARGETS[tut]) || app.querySelector('.boardwrap');
-    const aims = tut === 4 ? [app.querySelector('.opt-a .signline')] : [unlockBtn || (tut === 2 && !tutHelp ? app.querySelector('.node.ready') : target)];
+    // On a phone the ability card is a sheet: the tag sits above it, so it covers none of its rows.
+    const aims = tut === 4 ? [app.querySelector('.opt-a .signline')] : [(unlockBtn && PHONE.matches ? target : unlockBtn) || (tut === 2 && !tutHelp ? app.querySelector('.node.ready') : target)];
     const tutEl = app.querySelector('.tut');
     app.appendChild(tutEl); // out of .game: its slide-in transform would shift a fixed overlay sideways
     // The screen slides in when a game starts, so the spotlight follows its target every frame
@@ -772,8 +777,9 @@ function renderPlay() {
           const pt = pointers[i];
           if (!pt) return;
           // A big target (the whole board) has no room above or below it: the tag sits inside its top edge, with no arrow.
-          const inside = a.width * (a.bottom - a.top) > innerWidth * innerHeight * 0.3;
-          const below = inside || tut === 4 || tut <= 1 || a.top < 170; // under the order cards (so no text is covered), or no room above
+          const sheet = unlockBtn && PHONE.matches; // the phone's ability sheet: the tag sits above it
+          const inside = !sheet && a.width * (a.bottom - a.top) > innerWidth * innerHeight * 0.3;
+          const below = !sheet && (inside || tut === 4 || tut <= 1 || a.top < 170); // under the order cards (so no text is covered), or no room above
           pt.classList.toggle('below', below);
           pt.classList.toggle('inside', inside);
           if (inside) a = { ...a, bottom: a.top + 16 };
@@ -823,6 +829,8 @@ function renderPlay() {
     btn.addEventListener('click', press);
     holdEnd = () => press();
   }
+  document.getElementById('end').addEventListener('click', turn);
+  document.getElementById('iclose')?.addEventListener('click', () => { sel = null; sound.sfx.click(); render(); });
   // An order is not clicked. The player signs it: press and hold, and the pen writes the signature for you.
   // Let go early and the ink pulls back. The scratch of the pen follows its speed.
   signOrder = null; signAbility = null;
@@ -910,10 +918,11 @@ function renderPlay() {
     const press = (e) => {
       if (busy || e.target.closest('a, .more')) return; // a row opens its reason, it does not sign
       e.preventDefault();
-      order.setPointerCapture?.(e.pointerId);
+      try { order.setPointerCapture?.(e.pointerId); } catch { /* the hold still works without capture */ }
       held = true; heldFor = 0;
       order.classList.add('holding');
       sound.sfx.penDown();
+      if (navigator.vibrate) navigator.vibrate(8);
       cancelAnimationFrame(raf);
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -924,7 +933,9 @@ function renderPlay() {
       sound.scribble(0);
       order.classList.remove('holding');
     };
-    (ability ? line : order).addEventListener('pointerdown', press);
+    // On a touch screen the card scrolls, so only the signature line takes the pen.
+    (ability || TOUCH ? line : order).addEventListener('pointerdown', press);
+    line.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press must not open the phone's menu
     order.addEventListener('pointerup', release);
     order.addEventListener('pointercancel', release);
     order.addEventListener('lostpointercapture', release);
